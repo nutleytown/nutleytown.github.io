@@ -49,7 +49,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #news b{color:var(--gold)}#news p{margin:4px 0}
 </style>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
-<div id="tt" class="pill"><label for="ff">Preview only · fast-forward: <b id="ffl">today</b></label><input id="ff" type="range" min="0" max="60" step="0.25" value="0"></div>
+<div id="tt" class="pill" style="display:none"><label for="ff">Preview only · fast-forward: <b id="ffl">today</b></label><input id="ff" type="range" min="0" max="60" step="0.25" value="0"></div>
 <button id="histbtn" aria-expanded="false" aria-controls="hist">History</button>
 <button id="newsbtn" aria-expanded="false" aria-controls="news">News</button>
 <div id="hist" class="pill"></div>
@@ -95,8 +95,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 <!-- TOWN DATA: places, characters, jobs, costs, levels and unlocks. Later this becomes town.json -->
 <script id="town-data" type="application/json">
 {
-  "start": "2026-12-17T00:00:00Z",
-  "paused": true,
+  "start": "2026-12-17T15:00:00Z",
   "townTimezoneHours": 3,
   "cycleSeconds": 600,
   "currency": "acorn (economy comes later)",
@@ -107,7 +106,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "biome": "meadow",
   "rule": "Every addition gets a 'since' date. Never change old numbers backwards, so past views stay exactly as they were.",
   "episodes": [
-    { "id": "start", "title": "Founding day", "date": "2026-12-17T09:00:00Z" }
+    { "id": "ep1", "title": "Ep. 1 · Tired of Monarchy?", "date": "2026-12-17T15:00:00Z" }
   ],
   "seasons": {
     "autumn": { "grow": 1, "wakeLater": 0, "sleepEarlier": 0, "drinkFaster": 0, "acornHarvest": true,  "note": "Acorn harvest: Nutley gathers acorns." },
@@ -206,7 +205,7 @@ const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
 /* ---------- time helpers (town clock is the same for every viewer) ---------- */
 let offsetDays=0;
 let view=null;
-const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(D.paused)return START+6*3600e3+(Date.now()%3600e3);return Date.now()+offsetDays*864e5};
+const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(Date.now()<START)return START+(Date.now()%3600e3);return Date.now()+offsetDays*864e5};
 const townHour=t=>(((t/36e5+TZ)%24)+24)%24;
 const dayOf=t=>Math.floor((t-START)/864e5)+1;
 const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/28)%4];
@@ -516,6 +515,7 @@ function frame(){
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
+if(location.hash==='#dev'){document.getElementById('tt').style.display=''}
 window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
 }
 </script>
