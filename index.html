@@ -119,19 +119,21 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "fox", "name": "The Fox", "job": "Woodcutter", "diet": "Berries, worms, fish", "drinkEvery": 4, "eatEvery": 6, "speed": 7, "awake": [6, 22] },
     { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] }
   ],
+  "startProgress": 12,
   "projects": [
+    { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
     { "place": "camp", "level": 2, "wood": 80, "news": "Nutley's log cabin is finished. Nutley moved in. The fox kept the tent." },
     { "place": "depot", "level": 2, "wood": 60, "news": "Depot upgraded: room for 100 logs." },
     { "place": "court", "level": 2, "wood": 150, "news": "Courthouse level 2: columns! Very democratic." }
   ],
   "places": [
-    { "id": "sign", "name": "The Sign", "purpose": "The town's first 'building'. Every newcomer reads it on the way in.", "runBy": "Nutley (he painted it)", "firstSeen": "Episode 1 (planned)", "box": [151, 236, 86, 54], "level": 1 },
-    { "id": "camp", "name": "Founders' Camp", "purpose": "Home for both founders, for now.", "runBy": "Nutley & the fox", "firstSeen": "Episode 1 (planned)", "box": [226, 208, 40, 30], "level": 1 },
-    { "id": "depot", "name": "Depot", "purpose": "Raw materials live here. Every building is paid for from this pile. When it's full, nobody chops.", "runBy": "The fox (does all the carrying)", "firstSeen": "Episode 1 (planned)", "box": [212, 152, 52, 44], "level": 1 },
-    { "id": "court", "name": "Courthouse", "purpose": "Where the town's decisions are made. Democracy! Probably.", "runBy": "Nutley (self-appointed)", "firstSeen": "Episode 1 (planned)", "box": [278, 128, 52, 60], "level": 1 },
-    { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "firstSeen": "Episode 1 (planned)", "box": [100, 142, 44, 112], "level": 1 },
-    { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "firstSeen": "Episode 1 (planned)", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
-    { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "firstSeen": "Episode 1 (planned)", "box": [370, 236, 26, 22], "level": 1 }
+    { "id": "sign", "name": "The Sign", "purpose": "The town's first 'building'. Every newcomer reads it on the way in.", "runBy": "Nutley (he painted it)", "box": [151, 236, 86, 54], "level": 1 },
+    { "id": "camp", "name": "Founders' Camp", "purpose": "Home for both founders, for now.", "runBy": "Nutley & the fox", "box": [226, 208, 40, 30], "level": 1 },
+    { "id": "depot", "name": "Depot", "purpose": "Raw materials live here. Every building is paid for from this pile. When it's full, nobody chops.", "runBy": "The fox (does all the carrying)", "box": [212, 152, 52, 44], "level": 1 },
+    { "id": "court", "name": "Courthouse", "purpose": "Where the town's decisions are made. Democracy! Probably.", "runBy": "Nutley (self-appointed)", "box": [278, 128, 52, 60], "level": 0 },
+    { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
+    { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
+    { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
 </script>
@@ -202,7 +204,7 @@ const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
 /* ---------- time helpers (town clock is the same for every viewer) ---------- */
 let offsetDays=0;
 let view=null;
-const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(D.paused)return START+6*3600e3+(Date.now()%(4*3600e3));return Date.now()+offsetDays*864e5};
+const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(D.paused)return START+6*3600e3+(Date.now()%3600e3);return Date.now()+offsetDays*864e5};
 const townHour=t=>(((t/36e5+TZ)%24)+24)%24;
 const dayOf=t=>Math.floor((t-START)/864e5)+1;
 const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/28)%4];
@@ -224,7 +226,7 @@ function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.len
 function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
 function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
 function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);
-  return{c:0,stock:0,cap:D.depotCap[0],pi:0,prog:0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,last:{fox:{drink:0,eat:0},nutley:{drink:0,eat:0}},news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
+  return{c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,last:{fox:{drink:0,eat:0},nutley:{drink:0,eat:0}},news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
 function step(st){
   const c=st.c,t=START+c*CYC;
   const gr=D.seasons[seasonOf(t)].grow;for(const tr of st.trees)if(tr.s==='sap'){tr.g+=CYC*gr;if(tr.g>=GROW){tr.s='tree';tr.hp=D.forest.logsPerTree}}
@@ -403,7 +405,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
   if(shown.kind==='place'){const d=D.places.find(x=>x.id===shown.id);frontView(d,st,pt);$('needs').innerHTML='';
     const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${D.laws.length} law(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
     if(pr&&pr.place===d.id)status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
-    const rows=[['Run by',d.runBy],['First seen',d.firstSeen],['Status',status]];
+    const rows=[['Run by',d.runBy],['Status',status]];
     if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
     if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Laws',D.laws.map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
