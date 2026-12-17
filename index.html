@@ -363,9 +363,12 @@ function tags(g,st,t){const pr=activeProject(st,t);
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
     if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`;
     if(p.id==='sign'||p.id==='well')continue;levelTag(g,at[p.id][0],at[p.id][1],s,pr&&pr.place===p.id?'#f7e6bb':'#f2c14e')}}
-function lionCameo(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3,x=40+f*560,y=44+Math.sin(f*6)*4,st=Math.floor(t/200)%2;
-  E(g,x,y+4,9,2,'#00000030');E(g,x+6,y-1,3,2,'#c89a5a');R(g,x+9,y-3,2,3,'#7a4a2a');E(g,x,y,7,4,'#d8b070');R(g,x-4,y+3+(st?1:0),2,2,'#b88a50');R(g,x+3,y+3+(st?0:1),2,2,'#b88a50');
-  E(g,x-7,y-2,5,5,'#8a4a22');E(g,x-7,y-2,3,3,'#e0b878');R(g,x-8,y-3,1,1,'#1b0c09')}
+function lionCameo(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3;
+  // walks in from the woods, stops to look at the town, turns round and goes back
+  let x,dir,mv;if(f<0.4){x=30+(f/0.4)*250;dir=1;mv=1}else if(f<0.62){x=280;dir=f<0.58?1:-1;mv=0}else{x=280-((f-0.62)/0.38)*250;dir=-1;mv=1}
+  const y=46+(mv?Math.sin(f*40)*0.6:0),st=mv?Math.floor(t/200)%2:0,X=dx=>x+dir*dx,Rx=(dx,yy,ww,hh,c)=>R(g,dir>0?x+dx:x-dx-ww,yy,ww,hh,c);
+  E(g,x,y+4,9,2,'#00000030');E(g,X(-6),y-1,3,2,'#c89a5a');Rx(-11,y-3,2,3,'#7a4a2a');E(g,x,y,7,4,'#d8b070');Rx(-5,y+3+(st?1:0),2,2,'#b88a50');Rx(2,y+3+(st?0:1),2,2,'#b88a50');
+  E(g,X(7),y-2,5,5,'#8a4a22');E(g,X(7),y-2,3,3,'#e0b878');Rx(8,y-3,1,1,'#1b0c09')}
 function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*H;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
 function snow(g,t){for(let i=0;i<120;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*H+t/40*(.5+hash(i,52)))%H;R(g,x,y,1,1,'#ffffff')}}
 
