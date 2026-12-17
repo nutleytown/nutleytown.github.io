@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nutley &amp; Co. town map</title>
+<meta name="claude:search" content="A living pixel-art town map for the Nutley &amp; Co. cartoon. Viewers pan and pinch-zoom a top-down settlement by a river where the fox hauls wood, drinks and fishes while the squirrel naps and wanders; buildings level up as wood arrives. Tap places for a front view, or characters for their thirst, hunger and mood. Like a tiny shared city-builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--panel:#2a1a14;--edge:#5a3a24;--ink:#f7e6bb;--dim:#c9b38a;--gold:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#1b120e;color:var(--ink);font:15px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow:hidden;touch-action:none}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#map{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#map.drag{cursor:grabbing}
+.pill{position:fixed;background:var(--panel);border:2px solid var(--edge);border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 #0006}
+#title{top:12px;left:12px;max-width:calc(100% - 24px)}
+#title b{font-size:20px;color:var(--gold);display:block;line-height:1.1}
+#title span{color:var(--dim);font-size:13px}
+#stock{top:12px;right:12px;display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:15px}
+#stock i{font-style:normal;color:var(--dim)}
+@media(max-width:560px){#title{top:10px;left:10px;right:10px}#stock{top:104px;right:10px;font-size:14px}}
+</style>
+<canvas id="map" aria-label="Town map"></canvas>
+<div id="title" class="pill"><b>Nutley &amp; Co.</b><span>Town map · drag · pinch or scroll to zoom · tap a place or a character</span></div>
+<div id="stock" class="pill" aria-live="polite"></div>
+
+<style>
+#zoom{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button,#card .x,#newsbtn{width:44px;height:44px;border-radius:10px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font-weight:700;font-size:22px;cursor:pointer}
+button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#tt{position:fixed;left:68px;bottom:12px;width:min(300px,calc(100% - 140px));font-size:13px;color:var(--dim)}
+#tt label{display:block;margin-bottom:2px}
+#tt input{width:100%;accent-color:var(--gold);height:28px}
+#newsbtn{position:fixed;right:12px;bottom:12px;width:auto;padding:0 12px;font-size:15px}
+#histbtn{position:fixed;right:84px;bottom:12px;height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+#hist{bottom:64px;right:12px;width:min(320px,calc(100% - 24px));display:none;font-size:14px}#hist.on{display:block}#hist b{color:var(--gold)}
+#hist button{display:block;width:100%;text-align:left;min-height:40px;margin-top:6px;padding:6px 10px;border-radius:8px;border:2px solid var(--edge);background:#3a2418;color:var(--ink);font-size:14px;cursor:pointer}
+#histbar{top:64px;left:50%;transform:translateX(-50%);display:none;font-size:14px;white-space:nowrap}#histbar.on{display:flex;gap:10px;align-items:center}#histbar button{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--gold);background:#3a2418;color:var(--gold);font-weight:700;cursor:pointer}
+@media(max-width:560px){#histbar{top:auto;bottom:118px;white-space:normal;width:calc(100% - 24px)}}
+#news{bottom:64px;right:12px;width:min(320px,calc(100% - 24px));display:none;font-size:14px}
+#news.on{display:block}
+#news b{color:var(--gold)}#news p{margin:4px 0}
+</style>
+<div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+<div id="tt" class="pill"><label for="ff">Preview only · fast-forward: <b id="ffl">today</b></label><input id="ff" type="range" min="0" max="60" step="0.25" value="0"></div>
+<button id="histbtn" aria-expanded="false" aria-controls="hist">History</button>
+<button id="newsbtn" aria-expanded="false" aria-controls="news">News</button>
+<div id="hist" class="pill"></div>
+<div id="histbar" class="pill" aria-live="polite"></div>
+<div id="news" class="pill" aria-live="polite"></div>
+<div id="follow" class="pill" aria-live="polite"></div>
+<div id="cell" class="pill"></div>
+
+<style>
+#card{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:none;padding:12px 14px 14px}
+#card.on{display:block}
+#card h2{margin:0 44px 2px 0;font-size:22px;color:var(--gold);line-height:1.15}
+#card p{margin:4px 0}
+#card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:14px}
+#card dt{color:var(--dim)}#card dd{margin:0}
+#card .x{position:absolute;top:8px;right:8px;width:40px;height:40px;font-size:18px}
+#front{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:2px solid var(--edge);image-rendering:pixelated;margin-top:8px;background:#000}
+#card small{color:var(--dim);font-size:12px}
+.bar{height:10px;border-radius:5px;background:#4a3020;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%}
+#needs{display:grid;gap:6px;margin-top:8px}
+#needs div{font-size:14px}
+#res{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#res:empty{display:none}#res b{width:100%;color:var(--dim);font-weight:500;font-size:14px}
+#res button{min-height:40px;padding:0 12px;border-radius:8px;border:2px solid var(--edge);background:#3a2418;color:var(--ink);font-size:15px;cursor:pointer}
+#cell{top:64px;left:50%;transform:translateX(-50%);display:none;font-size:14px}#cell.on{display:block}
+#follow{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:none;font-size:14px}#follow.on{display:block}
+@media(max-width:560px){#follow{top:auto;bottom:66px}}
+@media(max-width:560px){#card{bottom:66px}}
+</style>
+<div id="card" class="pill" role="dialog" aria-live="polite">
+  <button class="x" id="cx" aria-label="Close">✕</button>
+  <h2 id="cn"></h2><p id="cp"></p>
+  <div id="fwrap"><canvas id="front" width="200" height="112" aria-label="Front view"></canvas><small>Front view</small></div>
+  <div id="needs"></div><div id="res"></div>
+  <dl id="cdl"></dl>
+</div>
+
+<style>
+#report{position:fixed;inset:0;display:none;background:#1b120ef2;padding:20px;overflow:auto;font:15px/1.6 ui-monospace,monospace;white-space:pre-wrap;z-index:5}
+#report.on{display:block}
+</style>
+<div id="report"></div>
+
+<!-- TOWN DATA: places, characters, jobs, costs, levels and unlocks. Later this becomes town.json -->
+<script id="town-data" type="application/json">
+{
+  "start": "2026-12-17T00:00:00Z",
+  "townTimezoneHours": 3,
+  "cycleSeconds": 600,
+  "currency": "acorn (economy comes later)",
+  "laws": ["NOBODY EATS ANYBODY"],
+  "depotCap": [40, 100, 200],
+  "forest": { "trees": 24, "logsPerTree": 4, "growHours": 36, "plantEvery": 1 },
+  "grid": 8,
+  "biome": "meadow",
+  "rule": "Every addition gets a 'since' date. Never change old numbers backwards, so past views stay exactly as they were.",
+  "episodes": [
+    { "id": "start", "title": "Founding day", "date": "2026-12-17T09:00:00Z" }
+  ],
+  "seasons": {
+    "autumn": { "grow": 1, "wakeLater": 0, "sleepEarlier": 0, "drinkFaster": 0, "acornHarvest": true,  "note": "Acorn harvest: Nutley gathers acorns." },
+    "winter": { "grow": 0, "wakeLater": 1, "sleepEarlier": 1, "drinkFaster": 0, "ice": true,           "note": "Saplings stop growing, days are shorter, the river edge freezes." },
+    "spring": { "grow": 2, "wakeLater": 0, "sleepEarlier": 0, "drinkFaster": 0,                        "note": "Saplings grow twice as fast." },
+    "summer": { "grow": 1, "wakeLater": -1, "sleepEarlier": -1, "drinkFaster": 1,                      "note": "Long days, more trips to the river." }
+  },
+  "characters": [
+    { "id": "fox", "name": "The Fox", "job": "Woodcutter", "diet": "Berries, worms, fish", "drinkEvery": 4, "eatEvery": 6, "speed": 7, "awake": [6, 22] },
+    { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] }
+  ],
+  "projects": [
+    { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
+    { "place": "depot", "level": 2, "wood": 60, "news": "Depot upgraded: room for 100 logs." },
+    { "place": "camp", "level": 2, "wood": 80, "news": "The tent became a log cabin." },
+    { "place": "court", "level": 2, "wood": 150, "news": "Courthouse level 2: columns! Very democratic." }
+  ],
+  "places": [
+    { "id": "sign", "name": "The Sign", "purpose": "The town's first 'building'. Every newcomer reads it on the way in.", "runBy": "Nutley (he painted it)", "firstSeen": "Episode 1 (planned)", "box": [151, 236, 86, 54], "level": 1 },
+    { "id": "camp", "name": "Founders' Camp", "purpose": "Home for both founders, for now.", "runBy": "Nutley & the fox", "firstSeen": "Episode 1 (planned)", "box": [226, 208, 40, 30], "level": 1 },
+    { "id": "depot", "name": "Depot", "purpose": "Raw materials live here. Every building is paid for from this pile. When it's full, nobody chops.", "runBy": "The fox (does all the carrying)", "firstSeen": "Episode 1 (planned)", "box": [212, 152, 52, 44], "level": 1 },
+    { "id": "court", "name": "Courthouse", "purpose": "Where the town's decisions are made. Democracy! Probably.", "runBy": "Nutley (self-appointed)", "firstSeen": "Episode 1 (planned)", "box": [278, 128, 52, 60], "level": 0 },
+    { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "firstSeen": "Episode 1 (planned)", "box": [100, 142, 44, 112], "level": 1 },
+    { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "firstSeen": "Episode 1 (planned)", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
+    { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "firstSeen": "Episode 1 (planned)", "box": [370, 236, 26, 22], "level": 1 }
+  ]
+}
+</script>
+
+<script>
+{
+const D=JSON.parse(document.getElementById('town-data').textContent);
+const W=640,H=400,START=Date.parse(D.start),CYC=D.cycleSeconds*1000,TZ=D.townTimezoneHours;
+const cv=document.getElementById('map'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- pixel helpers ---------- */
+const hash=(x,y)=>{let h=(x|0)*374761393+(y|0)*668265263;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function E(g,cx,cy,rx,ry,c){g.fillStyle=c;rx=Math.round(rx);ry=Math.max(1,Math.round(ry));for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
+function poly(g,pts,c){g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+const FONT={"A": ".#.#.#####.##.#", "B": "##.#.###.#.###.", "C": ".###..#..#...##", "D": "##.#.##.##.###.", "E": "####..##.#..###", "F": "####..##.#..#..", "G": ".###..#.##.#.##", "H": "#.##.#####.##.#", "I": "###.#..#..#.###", "K": "#.##.###.#.##.#", "L": "#..#..#..#..###", "M": "#.########.##.#", "N": "##.#.##.##.##.#", "O": ".#.#.##.##.#.#.", "P": "##.#.###.#..#..", "R": "##.#.###.#.##.#", "S": ".###...#...###.", "T": "###.#..#..#..#.", "U": "#.##.##.##.####", "V": "#.##.##.##.#.#.", "W": "#.##.########.#", "Y": "#.##.#.#..#..#.", "Z": "###..#.#.#..###", "?": "##...#.#.....#.", ".": ".............#.", "!": ".#..#..#.....#.", ":": "....#.....#....", "-": "......###......", " ": "...............", "/": "..#..#.#.#..#..", ">": "#...#...#.#.#..", "#": "#.#####.#####.#", "0": "####.##.##.####", "1": ".#.##..#..#.###", "2": "##...#.#.#..###", "3": "##...#.#...###.", "4": "#.##.####..#..#", "5": "####..##...###.", "6": ".###..####.####", "7": "###..#.#..#..#.", "8": "####.#####.####", "9": "####.####..###."};
+function text(g,s,x,y,c){for(const ch of s){const f=(FONT[ch]||FONT[" "]).padEnd(15,'.');for(let i=0;i<15;i++)if(f[i]==='#')R(g,x+i%3,y+((i/3)|0),1,1,c);x+=4}}
+const tw=s=>s.length*4-1;
+
+/* ---------- geography (fixed forever: river, paths, landmarks) ---------- */
+const riverX=y=>404+Math.sin(y*0.016)*30+y*0.06;
+const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4;
+const REVEAL={x:275,y:225,rx:250,ry:175};
+const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,r=(x-(riverX(y)+16))/22;return Math.max(e,r>0?1+r:0)};
+const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],fire:[256,232],hammock:[[288,214],[320,214]],
+  depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
+  slots:[]};
+const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
+const GROW=D.forest.growHours*36e5;
+const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
+  /* town streets: straight, on the 8px grid */
+  [[200,248],[384,248]],[[264,152],[264,248]],[[216,200],[344,200]]];
+const PALETTE={autumn:{c:'#c8552a',h:'#e0782a',s:'#7a2e18',hi:'#f29a52',g:['#7aa048','#82a64e','#76994a'],tuft:'#5e8a3a'},
+  winter:{c:'#5a6a56',h:'#e8ecf0',s:'#3a4a3a',hi:'#ffffff',g:['#dfe6ea','#e8eef2','#d6dee4'],tuft:'#c4ced6'},
+  spring:{c:'#3f8a48',h:'#e8a0c0',s:'#2a5a2c',hi:'#f6c6da',g:['#6fae4a','#78b552','#69a444'],tuft:'#5a9a3a'},
+  summer:{c:'#2f6b3a',h:'#3f8a48',s:'#1f4a24',hi:'#5aa35c',g:['#6a9e45','#71a64c','#679a42'],tuft:'#5a8c3a'}};
+const SEASONS=['spring','summer','autumn','winter'];
+const cap1=w=>w[0].toUpperCase()+w.slice(1);
+const dateOf=t=>{const d=Math.max(1,dayOf(t));return`${cap1(seasonOf(t))} ${((d-1)%28)+1} · Year ${Math.floor((d-1)/112)+1}`};
+const worlds={};
+function drawTree(g,x,y,r,P){E(g,x+2,y+3,r,r*0.7,'#00000040');E(g,x,y,r,r,P.c);E(g,x-r*0.3,y-r*0.35,r*0.55,r*0.5,P.h);R(g,x-r*0.4,y-r*0.6,2,1,P.hi)}
+function buildWorld(season){
+  const P=PALETTE[season],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const n=hash(x>>2,y>>2);R(g,x,y,2,2,P.g[n<.33?0:n<.66?1:2])}
+  for(let i=0;i<1300;i++)R(g,hash(i,1)*W,hash(i,2)*H,1,2,P.tuft);
+  if(season!=='winter')for(let i=0;i<220;i++){const x=hash(i,3)*W,y=hash(i,4)*H;if(x>forestEdge(y)+8&&Math.abs(x-riverX(y))>22)R(g,x,y,1,1,season==='spring'?'#f6c6da':hash(i,5)<.5?'#f4e27a':'#f7f2e8')}
+  for(let i=0;i<90;i++){const x=500+hash(i,6)*136,y=6+hash(i,7)*130;if(x>riverX(y)+24){E(g,x,y+1,4,2,'#00000033');E(g,x,y,3+hash(i,8)*3,2+hash(i,9)*2,'#8a8a86');R(g,x-1,y-1,2,1,season==='winter'?'#ffffff':'#b4b4ae')}}
+  const seg=(a,b,w,col)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=d;t++){const x=a[0]+(b[0]-a[0])*t/d,y=a[1]+(b[1]-a[1])*t/d;R(g,x-w/2,y-w/2,w,w,col)}};
+  const segs=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)segs.push([r[i],r[i+1]]);
+  for(const [a,b] of segs)seg(a,b,7,season==='winter'?'#b8a890':'#8a6a42');for(const [a,b] of segs)seg(a,b,5,season==='winter'?'#d8ccb8':'#b08a5a');
+  for(let y=0;y<H;y++){const cx=riverX(y);R(g,cx-13,y,26,1,season==='winter'?'#e8eef2':'#d9c58f');R(g,cx-10,y,20,1,season==='winter'?'#9cc8e8':'#3f86c6');R(g,cx-6,y,12,1,season==='winter'?'#b8dcf4':'#4a93d1')}
+  for(let i=0;i<4;i++)E(g,riverX(238)-12+i*4,246+(i%2),2,1,'#9c9c96');
+  const trees=[];
+  for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
+  for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
+  trees.push([SP.oak[0],SP.oak[1],9]);
+  trees.sort((a,b)=>a[1]-b[1]);
+  for(const [x,y,r] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;drawTree(g,x,y,r,P)}
+  for(let i=0;i<5;i++)E(g,SP.oak[0]-6+hash(i,26)*12,SP.oak[1]+10+hash(i,27)*3,1,1,'#8a5a2a');           // acorns under the oak
+  for(const [bx,by] of SP.berries){E(g,bx,by,6,4,season==='winter'?'#4a5a46':'#2f5a2a');if(season!=='winter')for(let i=0;i<6;i++)R(g,bx-4+hash(i,bx)*8,by-2+hash(i,by)*4,1,1,'#3a2a8a')}
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const d=revealed(x,y);if(d>1.0+hash(x>>1,y>>1)*0.25)R(g,x,y,2,2,d>1.35?'#e9e4dc':(hash(x,y)<.5?'#e9e4dc':'#d6d0c6'))}
+  return c;
+}
+const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
+
+/* ---------- time helpers (town clock is the same for every viewer) ---------- */
+let offsetDays=0;
+let view=null;
+const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}return Date.now()+offsetDays*864e5};
+const townHour=t=>(((t/36e5+TZ)%24)+24)%24;
+const dayOf=t=>Math.floor((t-START)/864e5)+1;
+const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/28)%4];
+const isNight=t=>{const h=townHour(t);return h>=22||h<6};
+
+/* ---------- plans: what each character does in a cycle ---------- */
+function plan(id,c,st){
+  const t=START+c*CYC,ch=D.characters.find(x=>x.id===id);
+  const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch.awake[0]+S.wakeLater||h>=ch.awake[1]-S.sleepEarlier)return'sleep';
+  if(c%(ch.drinkEvery-S.drinkFaster)===1)return'drink';
+  if(c%ch.eatEvery===3)return'eat';
+  if(id==='fox'){if(st.full)return c%2&&firstStump(st)>=0?'plant':'fish';if(chooseTree(st)<0)return c%2&&firstStump(st)>=0?'plant':'fish';return'chop'}
+  const r=hash(c,77);if(S.acornHarvest&&r<.12)return'gather';return r<.55?'nap':r<.75?'wander':r<.88?'inspect':'pose';
+}
+
+/* ---------- simulation: replays every cycle since day 1 (deterministic) ---------- */
+let sim={c:-1};
+function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.length;if(st.trees[i].s==='tree')return i}return -1}
+function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
+function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
+function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);
+  return{c:0,stock:0,cap:D.depotCap[0],pi:0,prog:0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,last:{fox:{drink:0,eat:0},nutley:{drink:0,eat:0}},news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
+function step(st){
+  const c=st.c,t=START+c*CYC;
+  const gr=D.seasons[seasonOf(t)].grow;for(const tr of st.trees)if(tr.s==='sap'){tr.g+=CYC*gr;if(tr.g>=GROW){tr.s='tree';tr.hp=D.forest.logsPerTree}}
+  while(st.fells.length&&st.fells[0]<c-144)st.fells.shift();
+  while(st.chops.length&&st.chops[0]<c-144)st.chops.shift();while(st.plants.length&&st.plants[0]<c-144)st.plants.shift();
+  st.full=st.stock>=st.cap&&!activeProject(st,t);
+  for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){st.acorns+=2;st.gathered+=2}
+    if(ch.id==='fox'){
+      if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const pr=activeProject(st,t);
+        if(pr){st.prog++;if(st.prog>=pr.wood){st.lv[pr.place]=pr.level;if(pr.place==='depot')st.cap=D.depotCap[pr.level-1];st.news.push({c,txt:`${dateOf(t)}: ${pr.news}`});st.pi++;st.prog=0}}
+        else{st.stock=Math.min(st.cap,st.stock+1);if(st.stock>=st.cap&&!st.wasFull){st.news.push({c,txt:`${dateOf(t)}: Depot full! The fox went fishing.`});st.wasFull=true}}}
+      if(p==='plant')plantOne(st,t+CYC,c);
+      if(chooseTree(st)<0&&!st.noTrees){st.noTrees=true;if(c-st.lastNoTree>144){st.lastNoTree=c;st.news.push({c,txt:`${dateOf(t)}: The grove is empty! The fox is planting and waiting.`})}}else if(chooseTree(st)>=0)st.noTrees=false;
+    }}
+  const ns=seasonOf(t+CYC),os=seasonOf(t);if(ns!==os)st.news.push({c,txt:`${dateOf(t+CYC)}: ${ns[0].toUpperCase()+ns.slice(1)} has arrived. ${D.seasons[ns].note}`});
+  st.c++;
+}
+function activeProject(st,t){return D.projects[st.pi]||null}
+function rates(st){const win=Math.min(st.c,144)||1,hrs=win*CYC/36e5;return{chopH:st.chops.length/hrs,fellH:st.fells.length/hrs,plantH:st.plants.length/hrs,hrs}}
+const fmtH=h=>!isFinite(h)?'never at this pace':h<1?`${Math.max(1,Math.round(h*60))} min`:h<48?`${Math.round(h)} h`:`${Math.round(h/24)} days`;
+function forestInfo(st,t){const n={tree:0,stump:0,sap:0};let next=Infinity;for(const tr of st.trees){n[tr.s]++;if(tr.s==='sap'){const gr=D.seasons[seasonOf(t)].grow;next=Math.min(next,gr?(GROW-tr.g)/gr/36e5:Infinity)}}
+  const r=rates(st),net=(r.fellH-r.plantH)*24;let outlook;
+  if(st.c<6)outlook='Just started – watching the pace…';else if(net<=0.01)outlook='Sustainable: planting keeps up with chopping.';else outlook=`⚠ At this pace the grove runs out in ~${fmtH(n.tree/(net/24))}.`;
+  return{n,next,r,outlook}}
+function stateAt(t){const target=Math.max(0,Math.floor((t-START)/CYC));
+  if(sim.c<0||target<sim.c){sim=freshState()}
+  while(sim.c<target)step(sim);
+  return sim;
+}
+
+/* ---------- moving a character through its current cycle ---------- */
+function route(id,c,act,st){
+  const H0=SP.home[id],sp=D.characters.find(x=>x.id===id).speed,wp=[];let t=0,pos=H0;
+  const go=(to,carry)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);wp.push({t0:t,t1:t+d/sp,a:pos,b:to,act:carry||'walk'});t+=d/sp;pos=to};
+  const stay=(s,a)=>{wp.push({t0:t,t1:t+s,a:pos,b:pos,act:a});t+=s};
+  const ti=act==='plant'?firstStump(st):chooseTree(st),slot=LOG[Math.max(0,ti)],near=[slot[0]+8,slot[1]+2];
+  if(act==='sleep'){stay(600,'sleep')}
+  else if(act==='chop'){go(near);stay(150,'chop');go(SP.depot,'carry');stay(3,'drop');go(H0);stay(600,'rest')}
+  else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');go(H0);stay(600,id==='nutley'?'nap':'rest')}
+  else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');go(H0);stay(600,'nap')}
+  else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');go(H0);stay(600,id==='nutley'?'nap':'rest')}
+  else if(act==='fish'){go(SP.fish);stay(600,'fish');go(H0);stay(600,'rest')}
+  else if(act==='plant'){go(near);stay(40,'plant');go(H0);stay(600,'rest')}
+  else if(act==='nap'){stay(600,'nap')}
+  else if(act==='wander'){for(let i=0;i<6;i++)go([250+hash(c,i*2)*110,200+hash(c,i*2+1)*90]);go(H0);stay(600,'nap')}
+  else if(act==='inspect'){go([SP.depot[0]+12,SP.depot[1]+10]);stay(40,'inspect');go(H0);stay(600,'nap')}
+  else if(act==='pose'){go([SP.court[0],SP.court[1]+10]);stay(40,'pose');go(H0);stay(600,'nap')}
+  return wp;
+}
+function where(id,t,st){
+  const c=Math.floor((t-START)/CYC),u=(t-START-c*CYC)/1000,act=plan(id,c,st),wp=route(id,c,act,st);
+  for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,flip:w.b[0]<w.a[0],u,c}}
+  const l=wp[wp.length-1];return{x:l.b[0],y:l.b[1],act:l.act,plan:act,u,c};
+}
+function needs(id,t,st,w){
+  const ch=D.characters.find(x=>x.id===id),c=w.c,u=w.u/600;
+  const dLast=w.plan==='drink'&&w.u>60?c:st.last[id].drink,eLast=w.plan==='eat'&&w.u>60?c:st.last[id].eat;
+  const thirst=Math.round(100-Math.min(1,(c-dLast+u)/ch.drinkEvery)*78),hunger=Math.round(100-Math.min(1,(c-eLast+u)/ch.eatEvery)*78);
+  let mood=id==='nutley'?(w.act==='nap'||w.act==='sleep'?95:80):70+(st.full?15:0)-(w.act==='carry'?10:0);
+  mood=Math.max(5,Math.min(100,Math.round(mood-(thirst<30?15:0)-(hunger<30?15:0))));
+  return{thirst,hunger,mood};
+}
+const LABEL={ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
+
+/* ---------- sprites ---------- */
+function fox(g,f,t){
+  const x=Math.round(f.x),y=Math.round(f.y),d=f.flip?-1:1,mv=f.act==='walk'||f.act==='carry',step=mv&&Math.floor(t/150)%2;
+  if(f.act==='sleep'){return}
+  E(g,x,y+3,5,2,'#00000040');
+  E(g,x-6*d,y,3,2,'#d8572a');R(g,x-9*d-(d<0?0:1),y-1,2,2,'#f7f2e8');
+  E(g,x,y,4,3,'#d8572a');R(g,x-1,y+(step?1:0),2,1,'#3a2420');
+  const hy=f.act==='drink'?1:0;E(g,x+4*d,y-2+hy,3,3,'#e06a34');R(g,x+5*d-(d<0?1:0),y-1+hy,2,2,'#f7f2e8');
+  R(g,x+3*d,y-6+hy,1,2,'#d8572a');R(g,x+5*d,y-6+hy,1,2,'#d8572a');R(g,x+6*d,y-2+hy,1,1,'#1b0c09');
+  if(f.act==='carry'||f.act==='drop'){R(g,x-5,y-6,11,3,'#8a5a2a');R(g,x-5,y-6,11,1,'#a87440');R(g,x+5,y-6,1,3,'#d8b07a')}
+  if(f.act==='chop'){const up=Math.floor(t/250)%2;R(g,x+6*d,y-(up?7:3),1,5,'#7a5a3a');R(g,x+6*d-(d>0?0:2),y-(up?8:3),3,2,'#b8b8b8');if(!up){R(g,x+9*d,y-4,1,1,'#d8b07a');R(g,x+10*d,y-6,1,1,'#d8b07a')}}
+  if(f.act==='plant'){R(g,x+6*d,y+1,1,2,'#4a8a3a');R(g,x+5*d,y,3,1,'#5aa35c')}
+  if(f.act==='fish'){R(g,x+6,y-4,10,1,'#7a5a3a');const bob=Math.floor(t/500)%2;R(g,x+16,y-3,1,5,'#e8e8e8');R(g,x+16,y+2+bob,2,2,'#c83a2a')}
+  if(f.act==='drink'){const r=(t/300)%3;R(g,x+8*d-1,y+1,3,1,'#9fcdf0');if(r<1)R(g,x+9*d,y+3,1,1,'#ffffff')}
+  if(f.act==='eat'){R(g,x+7*d,y-3,2,2,'#3a2a8a')}
+  if(f.act==='ice'){const up=Math.floor(t/200)%2;R(g,x+7*d,y-(up?4:0),2,2,'#d8572a');if(!up){R(g,x+9*d,y+2,1,1,'#ffffff');R(g,x+10*d,y,1,1,'#e8f4ff')}}
+}
+function nutley(g,n,t){
+  const x=Math.round(n.x),y=Math.round(n.y),d=n.flip?-1:1,step=n.act==='walk'&&Math.floor(t/170)%2;
+  if(n.act==='nap'||n.act==='sleep')return;
+  E(g,x,y+3,4,2,'#00000040');E(g,x-5*d,y-1,3,3,'#e0782a');E(g,x-6*d,y-3,2,1,'#f29a52');
+  E(g,x,y,3,2,'#e0782a');R(g,x-1,y+(step?1:0),2,1,'#f7e6bb');E(g,x+3*d,y-2,2,2,'#e0782a');R(g,x+4*d,y-2,1,1,'#1b0c09');R(g,x+2*d,y-5,1,2,'#e0782a');
+  if(n.act==='inspect')text(g,'?',x-1,y-12,'#f7f2e8');
+  if(n.act==='pose'){R(g,x+4*d,y-7,1,3,'#e0782a');if(Math.floor(t/400)%2)text(g,'!',x-1,y-13,'#f2c14e')}
+  if(n.act==='eat')E(g,x+5*d,y,1,1,'#8a5a2a');
+  if(n.act==='gather'){const k=Math.floor(t/300)%3;E(g,x+5*d,y+1-k,1,1,'#8a5a2a');E(g,x-2*d,y-4,2,2,'#a87440')}
+  if(n.act==='drink')R(g,x+6*d,y+1,2,1,'#9fcdf0');
+}
+function hammock(g,t,napping,P){
+  const [a,b]=SP.hammock,y=a[1];drawTree(g,a[0]-3,y-4,5,P);drawTree(g,b[0]+3,y-4,5,P);
+  const sw=napping?Math.round(Math.sin(t/900)):0;for(let x=a[0];x<=b[0];x++){const k=(x-a[0])/(b[0]-a[0]);R(g,x,y+Math.round(Math.sin(k*Math.PI)*4)+sw,1,1,'#c8823a')}
+  if(!napping)return;const cx=(a[0]+b[0])/2,cy=y+4+sw;E(g,cx+6,cy-1,4,3,'#e0782a');E(g,cx+7,cy-2,2,1,'#f29a52');E(g,cx,cy,4,2,'#e0782a');R(g,cx-1,cy,3,1,'#f7e6bb');E(g,cx-5,cy-1,2,2,'#e0782a');R(g,cx-6,cy-2,1,1,'#1b0c09');
+  const z=(t/700)%3;text(g,'Z',cx-6+z*2,cy-10-z*4,'#f7f2e8');
+}
+function campfire(g,t,strong){const [x,y]=SP.fire,b=0.5+0.5*Math.sin(t/420);for(let r=10;r>2;r-=3){g.globalAlpha=(strong?.12:.06)+0.06*b;E(g,x,y,r+2,r,'#f2c14e')}g.globalAlpha=1;
+  R(g,x-4,y+1,8,2,'#6d421f');R(g,x-2,y-1,4,2,'#e8762a');R(g,x-1,y-3,2,2,Math.floor(t/180)%2?'#f2c14e':'#f7e6bb');const sm=(t/1200)%1;g.globalAlpha=.5*(1-sm);E(g,x+sm*3,y-6-sm*12,2,2,'#c8c0b8');g.globalAlpha=1}
+function camp(g,lv,foxSleeping){const [x,y]=SP.tent;
+  if(lv<2){poly(g,[[x-12,y+8],[x,y-8],[x+12,y+8]],'#5a7a3a');poly(g,[[x-12,y+8],[x,y-8],[x-2,y+8]],'#6f9448');R(g,x-1,y,3,8,'#2a3a1a')}
+  else{R(g,x-14,y-6,28,14,'#a87440');for(let i=0;i<14;i+=3)R(g,x-14,y-6+i,28,1,'#8a5a2a');poly(g,[[x-17,y-5],[x,y-15],[x+17,y-5]],'#7a3a22');R(g,x-2,y+2,5,6,'#4a2a1a');R(g,x+6,y-2,4,3,'#f2c14e')}
+  if(foxSleeping){const z=(performance.now()/800)%3;text(g,'Z',x+8+z,y-14-z*4,'#f7f2e8')}}
+/* sign stands beside the trail, square (90°) to it, facing travellers from Oakview */
+const SIGN_A=Math.atan2(248-282,200-188)+Math.PI/2,SIGN_C=[194,262];
+let signCv=null;function sign(g){if(!signCv){signCv=document.createElement('canvas');signCv.width=90;signCv.height=30;const q=signCv.getContext('2d'),x=4,y=2;
+  R(q,x+6,y+12,2,12,'#6d421f');R(q,x+74,y+12,2,12,'#6d421f');R(q,x,y,82,14,'#c89a5a');R(q,x,y,82,1,'#e0b878');R(q,x,y+13,82,1,'#8a6a3a');
+  text(q,'TIRED OF MONARCHY?',x+5,y+2,'#2a1a10');text(q,'COME TRY DEMOCRACY.',x+3,y+8,'#a8322a')}
+  g.save();g.translate(SIGN_C[0],SIGN_C[1]);g.rotate(SIGN_A);g.imageSmoothingEnabled=false;g.drawImage(signCv,-45,-15);g.restore()}
+function oakview(g){const x=6,y=350;R(g,x+8,y+6,2,10,'#6d421f');poly(g,[[x,y+3],[x+5,y],[x+30,y],[x+30,y+7],[x+5,y+7]],'#a87a4a');text(g,'OAKVIEW',x+5,y+1,'#2a1a10')}
+function depot(g,st){const lv=st.lv.depot,w=lv<2?38:46,h=lv<2?26:32,x=216,y=160;
+  R(g,x,y,w,h,'#7a5c3a33');for(let i=0;i<=w;i+=6){R(g,x+i,y-2,1,4,'#6d421f');R(g,x+i,y+h-2,1,4,'#6d421f')}R(g,x,y-1,w+1,1,'#8a6a3a');R(g,x,y+h-1,w+1,1,'#8a6a3a');
+  if(lv>=2){R(g,x+2,y+2,w-4,6,'#7a3a22');R(g,x+2,y+7,w-4,1,'#5a2a18')}
+  const n=Math.min(st.stock,lv<2?40:60),per=lv<2?8:10;for(let i=0;i<n;i++){const row=Math.floor(i/per),col=i%per;R(g,x+3+col*4+(row%2)*2,y+h-7-row*3,4,2,'#8a5a2a');R(g,x+3+col*4+(row%2)*2,y+h-7-row*3,1,2,'#d8b07a')}
+  if(st.full){R(g,x+w-10,y+2,8,7,'#a8322a');text(g,'!',x+w-8,y+3,'#f7f2e8')}}
+function court(g,st,t){const lv=st.lv.court,x=280,y=144,pr=activeProject(st,t),building=pr&&pr.place==='court',p=building?st.prog/pr.wood:0;
+  for(const [sx,sy] of [[0,0],[46,0],[0,38],[46,38]])R(g,x+sx,y+sy-3,2,5,'#6d421f');
+  if(lv<1){for(let i=0;i<46;i+=2){R(g,x+i,y,1,1,'#e8d8a8');R(g,x+i,y+38,1,1,'#e8d8a8')}for(let i=0;i<38;i+=2){R(g,x,y+i,1,1,'#e8d8a8');R(g,x+46,y+i,1,1,'#e8d8a8')}
+    if(p<=0){R(g,x+14,y+14,20,9,'#c89a5a');text(g,'SOON',x+16,y+16,'#2a1a10');return}
+    R(g,x+6,y+8,36,26,'#a87a4a');for(let i=0;i<36;i+=4)R(g,x+6+i,y+8,1,26,'#8a5a2a');if(p>=.5){for(const [fx,fy] of [[6,8],[40,8],[6,32],[40,32],[23,8],[23,32]])R(g,x+fx,y+fy-6,2,8,'#6d421f')}return}
+  poly(g,[[x+3,y+30],[x+3,y+8],[x+24,y-4],[x+45,y+8],[x+45,y+30]],'#b85a3a');poly(g,[[x+24,y-4],[x+45,y+8],[x+45,y+30],[x+24,y+18]],'#9a4a2e');R(g,x+20,y+22,8,10,'#4a2a1a');
+  R(g,x+24,y-12,1,8,'#3a2a1a');R(g,x+25,y-12,lv>=2?9:6,4,Math.floor(t/400)%2?'#f2c14e':'#e8b03a');text(g,'COURT',x+14,y+12,'#f7e6bb');
+  if(lv>=2)for(const cx of [6,12,36,42])R(g,x+cx,y+18,2,14,'#e8d8a8');
+  R(g,x+50,y+22,22,12,'#c89a5a');R(g,x+52,y+34,2,5,'#6d421f');R(g,x+66,y+34,2,5,'#6d421f');text(g,'#1',x+52,y+24,'#a8322a');R(g,x+61,y+25,9,1,'#2a1a10');R(g,x+61,y+28,7,1,'#2a1a10')}
+function slotTrees(g,st,t,P){const c=Math.floor((t-START)/CYC),fx=where('fox',t,st),ci=fx.plan==='chop'&&chooseTree(st)>=0&&st.trees[chooseTree(st)].hp<=1?chooseTree(st):-1,done=fx.act==='carry'||fx.act==='drop'||fx.act==='rest'||(fx.act==='walk'&&fx.u>100);
+  LOG.forEach(([x,y],i)=>{let tr=st.trees[i];if(i===ci&&done)tr={s:'stump'};
+    if(tr.s==='tree')drawTree(g,x,y,7,P);
+    else if(tr.s==='sap'){const f=Math.max(0,(tr.g||0)/GROW);if(f<0.5){R(g,x,y,1,3,'#4a8a3a');R(g,x-1,y,3,1,'#5aa35c')}else drawTree(g,x,y,3+Math.round(f*3),P)}
+    else{E(g,x,y,3,2,'#8a5a2a');E(g,x,y,1,1,'#d8b07a')}})}
+function levelTag(g,x,y,s,col){const w=tw(s)+4;R(g,x-w/2,y,w,7,'#2a1a14e6');text(g,s,x-w/2+2,y+1,col||'#f2c14e')}
+function tags(g,st,t){const pr=activeProject(st,t);
+  const at={court:[304,120],depot:[238,150],camp:[240,206],sign:[196,312],well:[383,234]};
+  for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
+    if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`;
+    if(p.id==='sign'||p.id==='well')continue;levelTag(g,at[p.id][0],at[p.id][1],s,pr&&pr.place===p.id?'#f7e6bb':'#f2c14e')}}
+function lionCameo(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3,x=40+f*560,y=44+Math.sin(f*6)*4,st=Math.floor(t/200)%2;
+  E(g,x,y+4,9,2,'#00000030');E(g,x+6,y-1,3,2,'#c89a5a');R(g,x+9,y-3,2,3,'#7a4a2a');E(g,x,y,7,4,'#d8b070');R(g,x-4,y+3+(st?1:0),2,2,'#b88a50');R(g,x+3,y+3+(st?0:1),2,2,'#b88a50');
+  E(g,x-7,y-2,5,5,'#8a4a22');E(g,x-7,y-2,3,3,'#e0b878');R(g,x-8,y-3,1,1,'#1b0c09')}
+function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*H;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
+function snow(g,t){for(let i=0;i<120;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*H+t/40*(.5+hash(i,52)))%H;R(g,x,y,1,1,'#ffffff')}}
+
+/* ---------- camera ---------- */
+let cam={x:0,y:0,z:2},dpr=1;
+function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;cam.y=REVEAL.y-vh/2/cam.z;clampCam()}
+function clampCam(){const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(Math.min(0,W-vw)-20,Math.min(cam.x,Math.max(W-vw,0)+20));cam.y=Math.max(Math.min(0,H-vh)-20,Math.min(cam.y,Math.max(H-vh,0)+20))}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;clampCam()}
+function zoomAt(f,sx,sy){const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;cam.z=Math.max(.8,Math.min(10,cam.z*f));cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;clampCam()}
+const toWorld=(sx,sy)=>[cam.x+sx/cam.z,cam.y+sy/cam.z];
+const ptrs=new Map();let moved=0,pinch=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(follow){const sx=e.clientX,sy=e.clientY;setTimeout(()=>{if(moved>8)stopFollow()},120)}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;cv.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId)){if(e.pointerType==='mouse')hover(e.clientX,e.clientY);return}
+  const p=ptrs.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+  if(ptrs.size===1){if(follow&&moved>8)stopFollow();cam.x-=dx/cam.z;cam.y-=dy/cam.z;clampCam()}else if(ptrs.size===2&&pinch){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y);zoomAt(d/pinch.d,(a.x+b.x)/2,(a.y+b.y)/2);pinch.d=d}});
+function up(e){if(ptrs.has(e.pointerId)){ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size)cv.classList.remove('drag');if(moved<8&&e.type==='pointerup')tap(e.clientX,e.clientY)}}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+$('zin').onclick=()=>zoomAt(1.3,innerWidth/2,innerHeight/2);$('zout').onclick=()=>zoomAt(1/1.3,innerWidth/2,innerHeight/2);
+
+/* ---------- picking: characters first, then places ---------- */
+let hot=null,pinned=null,shown=null,pos={};
+function pick(sx,sy){const [x,y]=toWorld(sx,sy);
+  for(const id of ['fox','nutley']){const p=pos[id];if(p&&Math.hypot(p.x-x,p.y-y)<9)return{kind:'char',id}}
+  const st=stateAt(nowT());const p=D.places.find(p=>(!p.needs||st.lv[p.needs]>0)&&x>=p.box[0]&&x<=p.box[0]+p.box[2]&&y>=p.box[1]&&y<=p.box[1]+p.box[3]);return p?{kind:'place',id:p.id}:null}
+function hover(sx,sy){if(planMode){const [x,y]=toWorld(sx,sy),cx=Math.floor(x/G),cy=Math.floor(y/G);$('cell').textContent=`Plan mode · cell ${cx},${cy} · ${cellInfo(cx,cy)}`}const p=pick(sx,sy);hot=p;cv.style.cursor=p?'pointer':'';if(!pinned)show(p)}
+function tap(sx,sy){const p=pick(sx,sy);pinned=p;hot=p;show(p);if(p&&p.kind==='char')startFollow(p.id);else if(p)stopFollow()}
+let follow=null;function startFollow(id){follow=id;cam.z=Math.max(cam.z,4);$('follow').textContent=`Following ${D.characters.find(c=>c.id===id).name} · drag the map to stop`;$('follow').classList.add('on')}
+function stopFollow(){follow=null;$('follow').classList.remove('on')}
+$('cx').onclick=()=>{pinned=null;hot=null;show(null)};
+$('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;pinned={kind:'char',id};hot=pinned;show(pinned);startFollow(id)});
+function show(p){shown=p;$('card').classList.toggle('on',!!p);$('res').innerHTML='';if(!p)return;
+  if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+D.characters.length+') · tap to follow</b>'+D.characters.map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  if(p.kind==='place'){const d=D.places.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent=d.purpose;$('fwrap').style.display='';}
+  else{const d=D.characters.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent='';$('fwrap').style.display='none'}}
+function cardUpdate(st,t,pt){if(!shown)return;
+  if(shown.kind==='place'){const d=D.places.find(x=>x.id===shown.id);frontView(d,st,pt);$('needs').innerHTML='';
+    const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${D.laws.length} law(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
+    if(pr&&pr.place===d.id)status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
+    const rows=[['Run by',d.runBy],['First seen',d.firstSeen],['Status',status]];
+    if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
+    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Laws',D.laws.map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
+    $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
+  else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
+    $('cp').textContent=LABEL[w.act]||w.act;
+    const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
+    $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
+    $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${d.awake[1]}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
+
+/* ---------- front views (side view, like the videos) ---------- */
+const fc=$('front'),fg=fc.getContext('2d');
+let TT=0;function frontView(p,st,t){const g=fg,P=PALETTE[seasonOf(nowT())];
+  for(let y=0;y<112;y++)R(g,0,y,200,1,y<70?`hsl(${30-y*0.15},70%,${72-y*0.35}%)`:'#5a7a3a');
+  for(let i=0;i<8;i++){const x=i*28+hash(i,60)*10;R(g,x+8,26,6,46,'#4a2a1e');E(g,x+11,24,16,12,P.c);E(g,x+6,20,9,7,P.h)}
+  R(g,0,72,200,4,'#4a6a2e');for(let i=0;i<40;i++)R(g,hash(i,61)*200,74+hash(i,62)*36,2,1,'#6a8a44');
+  const big=(s,cx,y,c)=>{g.save();g.translate(cx-tw(s),y);g.scale(2,2);text(g,s,0,0,c);g.restore()};
+  if(p.id==='sign'){R(g,46,62,4,34,'#6d421f');R(g,150,62,4,34,'#6d421f');R(g,26,40,148,30,'#c89a5a');R(g,26,40,148,2,'#e0b878');big('TIRED OF MONARCHY?',100,46,'#2a1a10');big('COME TRY DEMOCRACY.',100,58,'#a8322a')}
+  if(p.id==='camp'){const lv=st.lv.camp;if(lv<2){poly(g,[[30,96],[62,52],[94,96]],'#5a7a3a');poly(g,[[30,96],[62,52],[58,96]],'#6f9448');R(g,58,74,9,22,'#2a3a1a')}
+    else{R(g,24,58,76,38,'#a87440');for(let i=0;i<38;i+=5)R(g,24,58+i,76,2,'#8a5a2a');poly(g,[[18,60],[62,36],[106,60]],'#7a3a22');R(g,54,76,14,20,'#4a2a1a');R(g,80,68,10,8,'#f2c14e')}
+    const b=.5+.5*Math.sin(t/420);g.globalAlpha=.15+.15*b;E(g,130,92,20,12,'#f2c14e');g.globalAlpha=1;R(g,120,94,20,4,'#6d421f');R(g,126,86,8,8,'#e8762a');R(g,128,80,4,6,Math.floor(t/180)%2?'#f2c14e':'#f7e6bb');
+    R(g,156,50,4,46,'#4a2a1e');R(g,192,50,4,46,'#4a2a1e');for(let x=160;x<192;x++)R(g,x,66+Math.round(Math.sin((x-160)/32*Math.PI)*6),1,2,'#c8823a')}
+  if(p.id==='depot'){for(let i=0;i<=200;i+=14)R(g,i,78,3,18,'#6d421f');R(g,0,82,200,2,'#8a6a3a');if(st.lv.depot>=2){R(g,30,40,140,6,'#7a3a22');R(g,34,46,3,40,'#6d421f');R(g,163,46,3,40,'#6d421f')}
+    const n=Math.min(st.stock,40);for(let i=0;i<n;i++){const row=Math.floor(i/8),col=i%8;const x=44+col*14+(row%2)*7,y=88-row*8;E(g,x,y,7,4,'#8a5a2a');E(g,x-5,y,2,4,'#d8b07a')}
+    if(!n)big('EMPTY',100,80,'#f7e6bb');if(st.full){R(g,160,52,24,16,'#a8322a');big('FULL',172,56,'#f7e6bb')}}
+  if(p.id==='court'){const lv=st.lv.court,pr=activeProject(st,TT),pp=pr&&pr.place==='court'?st.prog/pr.wood:0;R(g,40,92,120,6,'#a87a4a');
+    if(lv<1){if(pp<=0){R(g,84,70,32,14,'#c89a5a');text(g,'SOON',92,74,'#2a1a10')}else{const h=Math.round(pp*40);for(const x of [44,80,116,152])R(g,x,92-h,4,h,'#6d421f');if(pp>=.5)R(g,44,52,112,3,'#8a5a2a')}}
+    else{R(g,46,54,108,40,'#c89a5a');poly(g,[[38,56],[100,28],[162,56]],'#b85a3a');R(g,90,70,20,24,'#4a2a1a');if(lv>=2)for(const x of [54,70,130,146])R(g,x,58,4,36,'#e8d8a8');text(g,'COURT',90,60,'#2a1a10');
+      R(g,166,64,30,22,'#c89a5a');R(g,170,86,2,8,'#6d421f');R(g,190,86,2,8,'#6d421f');text(g,'#1',168,66,'#a8322a');text(g,'NOBODY',168,72,'#2a1a10');text(g,'EATS',168,78,'#2a1a10')}}
+  if(p.id==='forest'){R(g,0,72,200,40,'#4a6a2e');st.trees.slice(0,12).forEach((tr,i)=>{const x=10+i*16,y=90;if(tr.s==='tree'){R(g,x+5,y-34,5,34,'#4a2a1e');E(g,x+7,y-38,10,10,P.c);E(g,x+4,y-42,6,5,P.h)}else if(tr.s==='sap'){R(g,x+7,y-8,1,8,'#4a8a3a');E(g,x+7,y-9,3,2,'#5aa35c')}else{R(g,x+3,y-5,9,5,'#8a5a2a');R(g,x+3,y-5,9,1,'#d8b07a')}})}
+  if(p.id==='laws'){R(g,40,20,120,70,'#c89a5a');R(g,40,20,120,3,'#e0b878');R(g,40,87,120,3,'#8a6a3a');R(g,56,90,5,22,'#6d421f');R(g,139,90,5,22,'#6d421f');big('LAWS',100,26,'#2a1a10');
+    D.laws.forEach((l,i)=>{text(g,`#${i+1} ${l}`,48,44+i*8,'#a8322a')})}
+  if(p.id==='well'){for(let y=70;y<112;y++)R(g,0,y,200,1,y<76?'#d9c58f':'#3f86c6');for(let i=0;i<20;i++)R(g,hash(i,70)*200,80+hash(i,71)*30,6,1,'#6aa9dd');R(g,0,68,200,6,'#d9c58f');text(g,'SHARED WATER',72,58,'#2a1a10')}
+}
+
+/* ---------- news / report ---------- */
+function goLive(){view=null;$('histbar').classList.remove('on');sim={c:-1};if(location.hash.startsWith('#ep-'))history.replaceState(null,'',location.pathname+location.search)}
+function showEp(ep){view={kind:'hist',t:Date.parse(ep.date),at:Date.now()};sim={c:-1};$('histbar').innerHTML=`<span>🕰️ ${esc(ep.title)} · <b id="hbd"></b></span><button id="hlive">Back to live</button>`;$('histbar').classList.add('on');$('hlive').onclick=goLive}
+function lapse(){view={kind:'lapse',at:Date.now(),ms:60000,end:Date.now()+offsetDays*864e5};sim={c:-1};$('histbar').innerHTML=`<span>⏩ Timelapse · <b id="hbd"></b></span><button id="hlive">Stop</button>`;$('histbar').classList.add('on');$('hlive').onclick=goLive}
+let histOpen=false;$('histbtn').onclick=()=>{histOpen=!histOpen;$('hist').classList.toggle('on',histOpen);$('histbtn').setAttribute('aria-expanded',histOpen);
+  if(histOpen)$('hist').innerHTML='<b>Look back in time</b>'+D.episodes.map(e=>`<button data-ep="${esc(e.id)}">${esc(e.title)} · ${esc(dateOf(Date.parse(e.date)))}</button>`).join('')+'<button data-ep="__lapse">⏩ Timelapse: founding → today (60 s)</button>'};
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;histOpen=false;$('hist').classList.remove('on');if(b.dataset.ep==='__lapse')return lapse();const ep=D.episodes.find(x=>x.id===b.dataset.ep);if(ep){showEp(ep);history.replaceState(null,'','#ep-'+ep.id)}});
+let newsOpen=false;$('newsbtn').onclick=()=>{newsOpen=!newsOpen;$('news').classList.toggle('on',newsOpen);$('newsbtn').setAttribute('aria-expanded',newsOpen)};
+let lastNews='';function newsUpdate(st){const items=st.news.slice(-4).reverse(),k=items.map(n=>n.txt).join('|');if(k===lastNews)return;lastNews=k;
+  $('news').innerHTML='<b>Town news</b>'+items.map(n=>`<p>${esc(n.txt)}</p>`).join('')}
+function report(){const t=nowT(),st=stateAt(t),f=where('fox',t,st),n=where('nutley',t,st);$('report').textContent=
+`NUTLEY & CO. – TOWN REPORT
+${dateOf(t)} (day ${dayOf(t)}) · town time ${String(Math.floor(townHour(t))).padStart(2,'0')}:00
+Population ${D.characters.length}: ${D.characters.map(c=>c.name).join(', ')}
+Fox: ${LABEL[f.act]} · Nutley: ${LABEL[n.act]}
+Depot: ${st.stock}/${st.cap} logs${st.full?' (FULL, chopping stopped)':''} · logs cut so far: ${st.logs} · saplings planted: ${st.planted}
+Buildings: ${D.places.map(p=>`${p.name} LV${st.lv[p.id]}`).join(' · ')}
+Building now: ${activeProject(st,t)?`${activeProject(st,t).place} LV${activeProject(st,t).level} (${st.prog}/${activeProject(st,t).wood} wood)`:'nothing queued'}
+Acorns: ${st.acorns} (gathered ${st.gathered})
+Season effect: ${D.seasons[seasonOf(t)].note}
+Laws: ${st.lv.court>0?D.laws.join(' · '):'none yet'}
+Latest news: ${st.news.slice(-3).map(n=>n.txt).join(' | ')}`}
+let planMode=false,gridCv=null;const G=D.grid;
+function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l));return Math.hypot(px-a[0]-k*dx,py-a[1]-k*dy)}
+function cellInfo(cx,cy){const x=cx*G+G/2,y=cy*G+G/2;
+  if(revealed(x,y)>1)return'fog (not explored)';if(Math.abs(x-riverX(y))<16)return'river';if(x<forestEdge(y)+2)return'forest';
+  if(LOG.some(([lx,ly])=>Math.abs(lx-x)<G&&Math.abs(ly-y)<G))return'logging grove';
+  const p=D.places.find(p=>x+G/2>p.box[0]&&x-G/2<p.box[0]+p.box[2]&&y+G/2>p.box[1]&&y-G/2<p.box[1]+p.box[3]);if(p)return p.name;
+  for(const r of ROADS)for(let i=0;i<r.length-1;i++)if(segDist(x,y,r[i],r[i+1])<6)return'road';return'free'}
+function buildGrid(){const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+  for(let cy=0;cy<H/G;cy++)for(let cx=0;cx<W/G;cx++){const k=cellInfo(cx,cy);if(k.startsWith('fog'))continue;g.fillStyle=k==='free'?'#3ad06a44':'#e0404044';g.fillRect(cx*G,cy*G,G,G);g.fillStyle='#00000040';g.fillRect(cx*G,cy*G,G,1);g.fillRect(cx*G,cy*G,1,G)}
+  return c}
+function routeHash(){if(location.hash.startsWith('#ep-')){const ep=D.episodes.find(x=>'#ep-'+x.id===location.hash);if(ep)showEp(ep)}planMode=location.hash==='#plan';if(planMode&&!gridCv)gridCv=buildGrid();$('cell').classList.toggle('on',planMode);if(planMode)$('cell').textContent='Plan mode · hover a cell';
+  const on=location.hash==='#report';$('report').classList.toggle('on',on);if(on)report()}
+addEventListener('hashchange',routeHash);
+
+$('ff').addEventListener('input',e=>{offsetDays=+e.target.value;$('ffl').textContent=offsetDays?`+${offsetDays} days`:'today'});
+
+/* ---------- main loop ---------- */
+function frame(){
+  const t=nowT(),pt=performance.now(),st=stateAt(t);TT=t;const _=0,season=seasonOf(t),P=PALETTE[season];
+  if(follow&&pos[follow]){const tx=pos[follow].x-innerWidth/2/cam.z,ty=pos[follow].y-innerHeight/2/cam.z;cam.x+=(tx-cam.x)*0.1;cam.y+=(ty-cam.y)*0.1;clampCam()}
+  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e9e4dc';ctx.fillRect(0,0,cv.width,cv.height);
+  const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(worldFor(season),0,0);
+  for(let i=0;i<34;i++){const y=((hash(i,30)*H+pt/60)%H),x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
+  slotTrees(ctx,st,t,P);
+  sign(ctx);oakview(ctx);depot(ctx,st);court(ctx,st,pt);
+  const f=where('fox',t,st),n=where('nutley',t,st);pos={fox:f,nutley:n};
+  camp(ctx,st.lv.camp,f.act==='sleep');campfire(ctx,pt,isNight(t));hammock(ctx,pt,n.act==='nap'||n.act==='sleep',P);
+  [[f,fox],[n,nutley]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,fn])=>fn(ctx,p,pt));
+  if(n.act==='nap'||n.act==='sleep')pos.nutley={x:(SP.hammock[0][0]+SP.hammock[1][0])/2,y:SP.hammock[0][1]+4};
+  if(f.act==='sleep')pos.fox={x:SP.tent[0],y:SP.tent[1]};
+  tags(ctx,st,t);
+  if(planMode&&gridCv)ctx.drawImage(gridCv,0,0);
+  if(season==='winter')snow(ctx,pt);
+  lionCameo(ctx,t);clouds(ctx,pt);
+  const hr=townHour(t),night=hr<6||hr>=21?.38:hr<7?.38*(7-hr):hr>=20?.38*(hr-20):0;
+  if(night>0){ctx.globalAlpha=night;R(ctx,-50,-50,W+100,H+100,'#14204a');ctx.globalAlpha=1;campfire(ctx,pt,true)}
+  const sel=pinned||hot;
+  if(sel&&sel.kind==='place'){const [bx,by,bw,bh]=D.places.find(p=>p.id===sel.id).box,bl=Math.floor(pt/400)%2?'#f2c14e':'#fff';for(let i=0;i<bw;i+=3){R(ctx,bx+i,by,2,1,bl);R(ctx,bx+i,by+bh,2,1,bl)}for(let i=0;i<bh;i+=3){R(ctx,bx,by+i,1,2,bl);R(ctx,bx+bw,by+i,1,2,bl)}}
+  if(sel&&sel.kind==='char'){const p=pos[sel.id];poly(ctx,[[p.x-3,p.y-16],[p.x+3,p.y-16],[p.x,p.y-12]],'#f2c14e')}
+  cardUpdate(st,t,pt);newsUpdate(st);if(view&&$('hbd'))$('hbd').textContent=dateOf(t)+' '+String(Math.floor(townHour(t))).padStart(2,'0')+':00';
+  const pr=activeProject(st,t);
+  $('stock').innerHTML=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${D.characters.length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Acorns</i><span>${st.acorns}</span><i>Building</i><span>${pr?`${pr.place} ${st.prog}/${pr.wood}`:'—'}</span>`;
+  requestAnimationFrame(frame);
+}
+addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
+window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
+}
+</script>
+</body>
+</html>
