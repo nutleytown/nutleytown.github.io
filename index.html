@@ -120,6 +120,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] }
   ],
   "startProgress": 12,
+  "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
+  "firewood": { "hour": 21, "logs": 2, "winterLogs": 4 },
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
     { "place": "camp", "level": 2, "wood": 80, "news": "Nutley's log cabin is finished. Nutley moved in. The fox kept the tent." },
@@ -216,7 +218,7 @@ function plan(id,c,st){
   const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch.awake[0]+S.wakeLater||h>=ch.awake[1]-S.sleepEarlier)return'sleep';
   if(c%(ch.drinkEvery-S.drinkFaster)===1)return'drink';
   if(c%ch.eatEvery===3)return'eat';
-  if(id==='fox'){if(st.full)return c%2&&firstStump(st)>=0?'plant':'fish';if(chooseTree(st)<0)return c%2&&firstStump(st)>=0?'plant':'fish';return'chop'}
+  if(id==='fox'){const W=D.foxWork,onShift=!W||W.shifts.some(([a,b])=>h>=a&&h<b);if(!onShift||(W&&c%W.chopEvery))return c%3===0&&firstStump(st)>=0?'plant':'fish';if(st.full)return c%2&&firstStump(st)>=0?'plant':'fish';if(chooseTree(st)<0)return c%2&&firstStump(st)>=0?'plant':'fish';return'chop'}
   const r=hash(c,77);if(S.acornHarvest&&r<.12)return'gather';return r<.55?'nap':r<.75?'wander':r<.88?'inspect':'pose';
 }
 
@@ -232,6 +234,7 @@ function step(st){
   const gr=D.seasons[seasonOf(t)].grow;for(const tr of st.trees)if(tr.s==='sap'){tr.g+=CYC*gr;if(tr.g>=GROW){tr.s='tree';tr.hp=D.forest.logsPerTree}}
   while(st.fells.length&&st.fells[0]<c-144)st.fells.shift();
   while(st.chops.length&&st.chops[0]<c-144)st.chops.shift();while(st.plants.length&&st.plants[0]<c-144)st.plants.shift();
+  if(D.firewood){const fw=D.firewood,hh=townHour(t),prev=townHour(t-CYC);if(Math.floor(hh)===fw.hour&&Math.floor(prev)!==fw.hour){const n=seasonOf(t)==='winter'?fw.winterLogs:fw.logs;st.stock=Math.max(0,st.stock-n);if(st.stock<st.cap*0.75)st.wasFull=false}}
   st.full=st.stock>=st.cap&&!activeProject(st,t);
   for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){st.acorns+=2;st.gathered+=2}
     if(ch.id==='fox'){
