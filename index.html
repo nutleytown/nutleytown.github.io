@@ -96,6 +96,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 <script id="town-data" type="application/json">
 {
   "start": "2026-12-17T00:00:00Z",
+  "paused": true,
   "townTimezoneHours": 3,
   "cycleSeconds": 600,
   "currency": "acorn (economy comes later)",
@@ -202,7 +203,7 @@ const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
 /* ---------- time helpers (town clock is the same for every viewer) ---------- */
 let offsetDays=0;
 let view=null;
-const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}return Date.now()+offsetDays*864e5};
+const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(D.paused)return START+6*3600e3+(Date.now()%(4*3600e3));return Date.now()+offsetDays*864e5};
 const townHour=t=>(((t/36e5+TZ)%24)+24)%24;
 const dayOf=t=>Math.floor((t-START)/864e5)+1;
 const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/28)%4];
