@@ -337,7 +337,7 @@ let signCv=null;function sign(g){if(!signCv){signCv=document.createElement('canv
   R(q,x+6,y+12,2,12,'#6d421f');R(q,x+74,y+12,2,12,'#6d421f');R(q,x,y,82,14,'#c89a5a');R(q,x,y,82,1,'#e0b878');R(q,x,y+13,82,1,'#8a6a3a');
   text(q,'TIRED OF MONARCHY?',x+5,y+2,'#2a1a10');text(q,'COME TRY DEMOCRACY.',x+3,y+8,'#a8322a')}
   g.save();g.translate(SIGN_C[0],SIGN_C[1]);g.rotate(SIGN_A);g.imageSmoothingEnabled=false;g.drawImage(signCv,-45,-15);g.restore()}
-function oakview(g){const x=6,y=350;R(g,x+8,y+6,2,10,'#6d421f');poly(g,[[x,y+3],[x+5,y],[x+30,y],[x+30,y+7],[x+5,y+7]],'#a87a4a');text(g,'OAKVIEW',x+5,y+1,'#2a1a10')}
+function oakview(g){const x=120,y=330;R(g,x+20,y+6,2,10,'#6d421f');poly(g,[[x,y+3],[x+5,y],[x+34,y],[x+34,y+7],[x+5,y+7]],'#a87a4a');text(g,'OAKVIEW',x+6,y+1,'#2a1a10')}
 function depot(g,st){const lv=st.lv.depot,w=lv<2?38:46,h=lv<2?26:32,x=216,y=160;
   R(g,x,y,w,h,'#7a5c3a33');for(let i=0;i<=w;i+=6){R(g,x+i,y-2,1,4,'#6d421f');R(g,x+i,y+h-2,1,4,'#6d421f')}R(g,x,y-1,w+1,1,'#8a6a3a');R(g,x,y+h-1,w+1,1,'#8a6a3a');
   if(lv>=2){R(g,x+2,y+2,w-4,6,'#7a3a22');R(g,x+2,y+7,w-4,1,'#5a2a18')}
@@ -372,9 +372,11 @@ function snow(g,t){for(let i=0;i<120;i++){const x=(hash(i,50)*W+Math.sin(t/900+i
 /* ---------- camera ---------- */
 let cam={x:0,y:0,z:2},dpr=1;
 function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;cam.y=REVEAL.y-vh/2/cam.z;clampCam()}
-function clampCam(){const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(Math.min(0,W-vw)-20,Math.min(cam.x,Math.max(W-vw,0)+20));cam.y=Math.max(Math.min(0,H-vh)-20,Math.min(cam.y,Math.max(H-vh,0)+20))}
+const BND={x0:30,y0:44,x1:478,y1:400};
+function minZ(){return Math.max(innerWidth/(BND.x1-BND.x0),innerHeight/(BND.y1-BND.y0))}
+function clampCam(){cam.z=Math.max(cam.z,minZ());const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(BND.x0,Math.min(cam.x,BND.x1-vw));cam.y=Math.max(BND.y0,Math.min(cam.y,BND.y1-vh))}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;clampCam()}
-function zoomAt(f,sx,sy){const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;cam.z=Math.max(.8,Math.min(10,cam.z*f));cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;clampCam()}
+function zoomAt(f,sx,sy){const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;cam.z=Math.max(minZ(),Math.min(10,cam.z*f));cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;clampCam()}
 const toWorld=(sx,sy)=>[cam.x+sx/cam.z,cam.y+sy/cam.z];
 const ptrs=new Map();let moved=0,pinch=null;
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);if(follow){const sx=e.clientX,sy=e.clientY;setTimeout(()=>{if(moved>8)stopFollow()},120)}ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;cv.classList.add('drag');if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
