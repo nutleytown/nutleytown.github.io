@@ -40,6 +40,22 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #tt input{width:100%;accent-color:var(--gold);height:28px}
 #newsbtn{position:fixed;right:12px;bottom:12px;width:auto;padding:0 12px;font-size:15px}
 #histbtn{position:fixed;right:84px;bottom:12px;height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+#pollbtn{position:fixed;right:186px;bottom:12px;height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--gold);background:var(--panel);color:var(--gold);font-weight:700;font-size:15px;cursor:pointer}
+#pollbtn.new::after{content:'';position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#e8604f;border:2px solid var(--panel)}
+#pollbg{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:50;padding:12px}#pollbg.on{display:flex}
+#poll{position:relative;width:min(560px,100%);max-height:calc(100% - 24px);overflow:auto;background:var(--panel);border:3px solid var(--edge);border-radius:14px;padding:16px 16px 14px;box-shadow:0 5px 0 #0008;text-align:center}
+#poll h2{margin:0 36px 2px;font-size:22px;color:var(--gold)}#poll .sub{color:var(--dim);font-size:13px;margin:0 0 12px}
+#poll .x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:10px;border:2px solid var(--edge);background:#3a2418;color:var(--ink);font-size:20px;font-weight:700;cursor:pointer}
+#poll .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#poll .opt{position:relative;padding:0;border:3px solid var(--edge);border-radius:10px;background:#3a2418;cursor:pointer;overflow:hidden;color:var(--ink);font:inherit}
+#poll .opt img{display:block;width:100%;height:auto;image-rendering:pixelated}
+#poll .opt:hover:not(:disabled){border-color:var(--gold);transform:translateY(-2px)}#poll .opt:disabled{cursor:default}
+#poll .opt.mine{border-color:var(--gold)}
+#poll .bar{height:26px;background:#2a1a12;position:relative;font-weight:700;font-size:15px;line-height:26px}
+#poll .bar i{position:absolute;left:0;top:0;bottom:0;background:#6a8a3a;transition:width .6s}#poll .opt.win .bar i{background:#c8962a}
+#poll .bar span{position:relative}
+#poll .note{margin:12px 0 0;font-size:14px;color:var(--ink)}#poll .note b{color:var(--gold)}
+@media(max-width:560px){#pollbtn{right:auto;left:68px}#poll h2{font-size:19px}#poll .opts{gap:6px}}
 #hist{bottom:64px;right:12px;width:min(320px,calc(100% - 24px));display:none;font-size:14px}#hist.on{display:block}#hist b{color:var(--gold)}
 #hist button{display:block;width:100%;text-align:left;min-height:40px;margin-top:6px;padding:6px 10px;border-radius:8px;border:2px solid var(--edge);background:#3a2418;color:var(--ink);font-size:14px;cursor:pointer}
 #histbar{top:64px;left:50%;transform:translateX(-50%);display:none;font-size:14px;white-space:nowrap}#histbar.on{display:flex;gap:10px;align-items:center}#histbar button{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--gold);background:#3a2418;color:var(--gold);font-weight:700;cursor:pointer}
@@ -50,6 +66,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 </style>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 <div id="tt" class="pill" style="display:none"><label for="ff">Preview only · fast-forward: <b id="ffl">today</b></label><input id="ff" type="range" min="0" max="60" step="0.25" value="0"></div>
+<button id="pollbtn" aria-haspopup="dialog">🗳️ Polls</button>
 <button id="histbtn" aria-expanded="false" aria-controls="hist">History</button>
 <button id="newsbtn" aria-expanded="false" aria-controls="news">News</button>
 <div id="hist" class="pill"></div>
@@ -57,6 +74,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 <div id="news" class="pill" aria-live="polite"></div>
 <div id="follow" class="pill" aria-live="polite"></div>
 <div id="cell" class="pill"></div>
+<div id="pollbg"><div id="poll" role="dialog" aria-modal="true" aria-labelledby="pollq"><button class="x" aria-label="Close">✕</button><div id="pollin"></div></div></div>
 
 <style>
 #card{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(440px,calc(100% - 24px));display:none;padding:12px 14px 14px}
@@ -536,6 +554,59 @@ addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFra
 if(location.hash==='#dev'){document.getElementById('tt').style.display=''}
 window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
 }
+</script>
+<script>
+/* ===== Polls: votes are counted as GoatCounter events; results are shown as percentages only ===== */
+const POLL = {
+  id: "ep1-newcomer",
+  open: true,                                   // set to false to close the poll (shows the final result)
+  q: "Who moves in next?",
+  sub: "Vote for the town's next resident. The winner arrives soon and lives in a tent for a while.",
+  opts: [ { id: "beaver", name: "Beaver", img: "poll/beaver.png" },
+          { id: "rabbit", name: "Rabbit", img: "poll/rabbit.png" },
+          { id: "badger", name: "Badger", img: "poll/badger.png" } ],
+  extra: { beaver: 0, rabbit: 0, badger: 0 }    // votes from the YouTube / Instagram polls, added in by hand
+};
+(function(){
+  const $p = id => document.getElementById(id), KEY = 'nutpoll-' + POLL.id;
+  let mine = null; try { mine = localStorage.getItem(KEY) } catch (e) {}
+  const bg = $p('pollbg'), box = $p('pollin'), btn = $p('pollbtn');
+  let seen = false; try { seen = localStorage.getItem(KEY + '-seen') } catch (e) {}
+  if (!seen && !mine && POLL.open) btn.classList.add('new');
+  async function counts() {
+    const out = {};
+    await Promise.all(POLL.opts.map(async o => {
+      let n = 0;
+      try { const r = await fetch('https://nutley.goatcounter.com/counter/' + encodeURIComponent('poll-' + POLL.id + '-' + o.id) + '.json', { cache: 'no-store' });
+            if (r.ok) { const j = await r.json(); n = parseInt(String(j.count_unique || j.count || '0').replace(/[^0-9]/g, '')) || 0; } } catch (e) {}
+      if (mine === o.id && n === 0) n = 1;      // your own vote shows straight away
+      out[o.id] = n + (POLL.extra[o.id] || 0);
+    }));
+    return out;
+  }
+  function render(res) {
+    const showRes = !!mine || !POLL.open, tot = res ? Object.values(res).reduce((a, b) => a + b, 0) : 0;
+    const best = res && tot ? Math.max(...Object.values(res)) : -1;
+    box.innerHTML = '<h2 id="pollq">' + (POLL.open ? '' : 'Closed: ') + POLL.q + '</h2><p class="sub">' + POLL.sub + '</p><div class="opts">' +
+      POLL.opts.map(o => { const pc = res && tot ? Math.round(100 * res[o.id] / tot) : 0, win = !POLL.open && res && res[o.id] === best && tot;
+        return '<button class="opt' + (mine === o.id ? ' mine' : '') + (win ? ' win' : '') + '" data-id="' + o.id + '"' + (showRes ? ' disabled' : '') + ' aria-label="' + o.name + (showRes ? ' ' + pc + ' percent' : '') + '">' +
+          '<img src="' + o.img + '" alt="">' + (showRes ? '<div class="bar"><i style="width:' + pc + '%"></i><span>' + (res ? pc + '%' : '…') + '</span></div>' : '') + '</button>'; }).join('') +
+      '</div><p class="note">' + (!POLL.open ? '<b>The poll is closed.</b> Thanks for voting!' : mine ? '<b>Thanks for voting!</b> You can check back any time.' : 'Tap an animal to vote. One vote per visitor.') + '</p>';
+    box.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => vote(b.dataset.id));
+  }
+  function vote(id) {
+    if (mine || !POLL.open) return; mine = id; try { localStorage.setItem(KEY, id) } catch (e) {}
+    try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'poll-' + POLL.id + '-' + id, title: 'Poll vote: ' + id, event: true }); } catch (e) {}
+    render(null); setTimeout(() => counts().then(render), 1200);
+  }
+  function open() { bg.classList.add('on'); btn.classList.remove('new'); try { localStorage.setItem(KEY + '-seen', '1') } catch (e) {}
+    render(null); if (mine || !POLL.open) counts().then(render); else render(null); box.parentNode.querySelector('.x').focus(); }
+  function close() { bg.classList.remove('on'); btn.focus(); }
+  btn.onclick = open; bg.querySelector('.x').onclick = close;
+  bg.addEventListener('click', e => { if (e.target === bg) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && bg.classList.contains('on')) close(); });
+  if (location.hash === '#poll') setTimeout(open, 300);
+})();
 </script>
 <script data-goatcounter="https://nutley.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
