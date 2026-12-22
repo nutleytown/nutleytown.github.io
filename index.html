@@ -170,9 +170,9 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
     { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
     { "id": "townwell", "name": "The Well", "purpose": "Voted 3–1 at the first town meeting (Nutley wanted a statue). Built from the badgers' stones and the fox's logs.", "runBy": "The town (Nutley 'inspects')", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
-    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [306, 82, 52, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [348, 50, 54, 38], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [362, 104, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
+    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [100, -246, 54, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -302, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -217, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -206,16 +206,17 @@ const tw=s=>s.length*4-1;
 
 /* ---------- geography (fixed forever: river, paths, landmarks) ---------- */
 const riverX=y=>404+Math.sin(y*0.016)*30+y*0.06;
-const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4;
-const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:300,y:72,rx:135,ry:52};
-const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,r=(x-(riverX(y)+16))/22;return Math.max(Math.min(e,e2),r>0?1+r:0)};
+const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4-(y<-20?(-20-y)*0.7:0);
+const NY=320; /* the map reaches 320 px (40 m) north of the old edge: the badgers' north rocks are up there */
+const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:130,y:-262,rx:175,ry:66},REVEAL_P={x:200,y:-60,rx:120,ry:175};
+const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=Math.min(((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,((x-REVEAL_P.x)/REVEAL_P.rx)**2+((y-REVEAL_P.y)/REVEAL_P.ry)**2),r=(x-(riverX(y)+16))/22;return Math.max(Math.min(e,e2),r>0?1+r:0)};
 const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],fire:[256,232],hammock:[[288,214],[320,214]],
   depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
   slots:[]};
 /* the badgers' north camp, at the foot of the big mountain (Ep. 2) */
-const NB={tent:[318,94],chest:[334,100],beds:[[350,98],[350,104],[350,110]],pool:[250,80],quarry:[[364,80],[372,71],[380,62]],pile:[372,92],house:[376,116],
-  path:[[264,152],[270,136],[288,118],[312,102]],well:[300,270],cart:[316,276]};
-Object.assign(SP.home,{dadbadger:[324,100],mombadger:[312,101],kid1:[318,105],kid2:[326,106]});
+const NB={tent:[112,-236],chest:[128,-230],beds:[[146,-238],[146,-232],[146,-226]],pool:[178,-258],quarry:[[52,-268],[60,-277],[68,-286]],pile:[80,-258],house:[96,-206],
+  path:[[264,152],[256,96],[236,30],[204,-50],[166,-130],[136,-190],[118,-224]],well:[300,270],cart:[316,276]};
+Object.assign(SP.home,{dadbadger:[118,-228],mombadger:[106,-227],kid1:[112,-223],kid2:[120,-222]});
 const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
 const GROW=D.forest.growHours*36e5;
 const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
@@ -231,42 +232,45 @@ const dateOf=t=>{const d=Math.max(1,dayOf(t));return`${cap1(seasonOf(t))} ${((d-
 const worlds={};
 function drawTree(g,x,y,r,P){E(g,x+2,y+3,r,r*0.7,'#00000040');E(g,x,y,r,r,P.c);E(g,x-r*0.3,y-r*0.35,r*0.55,r*0.5,P.h);R(g,x-r*0.4,y-r*0.6,2,1,P.hi)}
 function buildWorld(season){
-  const P=PALETTE[season],c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
-  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const n=hash(x>>2,y>>2);R(g,x,y,2,2,P.g[n<.33?0:n<.66?1:2])}
+  const P=PALETTE[season],c=document.createElement('canvas');c.width=W;c.height=H+NY;const g=c.getContext('2d');g.translate(0,NY);
+  for(let y=-NY;y<H;y+=2)for(let x=0;x<W;x+=2){const n=hash(x>>2,y>>2);R(g,x,y,2,2,P.g[n<.33?0:n<.66?1:2])}
+  for(let i=0;i<1000;i++)R(g,hash(i,101)*W,-NY+hash(i,102)*NY,1,2,P.tuft);
   for(let i=0;i<1300;i++)R(g,hash(i,1)*W,hash(i,2)*H,1,2,P.tuft);
   if(season!=='winter')for(let i=0;i<220;i++){const x=hash(i,3)*W,y=hash(i,4)*H;if(x>forestEdge(y)+8&&Math.abs(x-riverX(y))>22)R(g,x,y,1,1,season==='spring'?'#f6c6da':hash(i,5)<.5?'#f4e27a':'#f7f2e8')}
   for(let i=0;i<90;i++){const x=500+hash(i,6)*136,y=6+hash(i,7)*130;if(x>riverX(y)+24){E(g,x,y+1,4,2,'#00000033');E(g,x,y,3+hash(i,8)*3,2+hash(i,9)*2,'#8a8a86');R(g,x-1,y-1,2,1,season==='winter'?'#ffffff':'#b4b4ae')}}
   const seg=(a,b,w,col)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let t=0;t<=d;t++){const x=a[0]+(b[0]-a[0])*t/d,y=a[1]+(b[1]-a[1])*t/d;R(g,x-w/2,y-w/2,w,w,col)}};
   const segs=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)segs.push([r[i],r[i+1]]);
   for(const [a,b] of segs)seg(a,b,7,season==='winter'?'#b8a890':'#8a6a42');for(const [a,b] of segs)seg(a,b,5,season==='winter'?'#d8ccb8':'#b08a5a');
-  for(let y=0;y<H;y++){const cx=riverX(y);R(g,cx-13,y,26,1,season==='winter'?'#e8eef2':'#d9c58f');R(g,cx-10,y,20,1,season==='winter'?'#9cc8e8':'#3f86c6');R(g,cx-6,y,12,1,season==='winter'?'#b8dcf4':'#4a93d1')}
+  for(let y=-NY;y<H;y++){const cx=riverX(y);R(g,cx-13,y,26,1,season==='winter'?'#e8eef2':'#d9c58f');R(g,cx-10,y,20,1,season==='winter'?'#9cc8e8':'#3f86c6');R(g,cx-6,y,12,1,season==='winter'?'#b8dcf4':'#4a93d1')}
   for(let i=0;i<4;i++)E(g,riverX(238)-12+i*4,246+(i%2),2,1,'#9c9c96');
   drawCliff(g,season);
   const trees=[];
   for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
+  for(let i=0;i<260;i++){const y=-NY+hash(i,103)*NY,fe=forestEdge(y);if(fe>2)trees.push([hash(i,104)*fe,y,6+hash(i,105)*4])}
+  for(let i=0;i<26;i++){const x=200+hash(i,106)*200,y=-230+hash(i,107)*200;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
   for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
   trees.push([SP.oak[0],SP.oak[1],9]);
   trees.sort((a,b)=>a[1]-b[1]);
   for(const [x,y,r] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;drawTree(g,x,y,r,P)}
   for(let i=0;i<5;i++)E(g,SP.oak[0]-6+hash(i,26)*12,SP.oak[1]+10+hash(i,27)*3,1,1,'#8a5a2a');           // acorns under the oak
   for(const [bx,by] of SP.berries){E(g,bx,by,6,4,season==='winter'?'#4a5a46':'#2f5a2a');if(season!=='winter')for(let i=0;i<6;i++)R(g,bx-4+hash(i,bx)*8,by-2+hash(i,by)*4,1,1,'#3a2a8a')}
-  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const d=revealed(x,y);if(d>1.0+hash(x>>1,y>>1)*0.25)R(g,x,y,2,2,d>1.35?'#e9e4dc':(hash(x,y)<.5?'#e9e4dc':'#d6d0c6'))}
+  for(let y=-NY;y<H;y+=2)for(let x=0;x<W;x+=2){const d=revealed(x,y);if(d>1.0+hash(x>>1,y>>1)*0.25)R(g,x,y,2,2,d>1.35?'#e9e4dc':(hash(x,y)<.5?'#e9e4dc':'#d6d0c6'))}
   return c;
 }
 const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
-function cliffBase(x){return 60+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x<200?Math.round((200-x)*0.5):0)-(x>380?Math.round((x-380)*2.2):0)}
+function cliffBase(x){return -270+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x>230?Math.round((x-230)*1.6):0)}
 function drawCliff(g,season){const win=season==='winter';
-  for(let x=140;x<=404;x++){const b=cliffBase(x);if(b<=0)continue;
-    for(let y=0;y<b;y++){const n=hash(x>>1,(y+(x>>3))>>1),band=((y+Math.round(Math.sin(x*0.05)*3))%9)===0;R(g,x,y,1,1,band?'#7e5038':n<.45?'#a8735a':n<.8?'#9a6a50':'#b88466')}
-    R(g,x,b,1,1,'#6a4430');R(g,x,b+1,1,1,'#00000033');if(win&&hash(x,3)<.6)R(g,x,0,1,6+Math.round(hash(x,4)*6),'#f4f6f8')}
-  for(let i=0;i<10;i++){const x=150+hash(i,80)*240,y=8+hash(i,81)*30;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
+  for(let x=0;x<=300;x++){const b=cliffBase(x);if(b<=-NY)continue;
+    for(let y=-NY;y<b;y++){const n=hash(x>>1,(y+(x>>3))>>1),band=((y+Math.round(Math.sin(x*0.05)*3))%9)===0;R(g,x,y,1,1,band?'#7e5038':n<.45?'#a8735a':n<.8?'#9a6a50':'#b88466')}
+    R(g,x,b,1,1,'#6a4430');R(g,x,b+1,1,1,'#00000033');if(win&&hash(x,3)<.6)R(g,x,-NY,1,6+Math.round(hash(x,4)*6),'#f4f6f8')}
+  for(let i=0;i<10;i++){const x=10+hash(i,80)*220,y=-NY+8+hash(i,81)*30;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
   // waterfall into a little pool
-  for(let y=6;y<cliffBase(250);y++){R(g,248,y,3,1,'#cfe8f8');if(hash(y,7)<.4)R(g,249,y,1,1,'#ffffff')}
-  E(g,250,80,9,4,win?'#b8dcf4':'#3f86c6');E(g,249,79,5,2,win?'#e8f4ff':'#6aa9dd');for(let i=0;i<6;i++)E(g,242+hash(i,82)*16,84+hash(i,83)*2,1,1,'#8a8a86');
+  const wx=NB.pool[0];for(let y=-NY+6;y<cliffBase(wx);y++){R(g,wx-2,y,3,1,'#cfe8f8');if(hash(y,7)<.4)R(g,wx-1,y,1,1,'#ffffff')}
+  E(g,wx,NB.pool[1],9,4,win?'#b8dcf4':'#3f86c6');E(g,wx-1,NB.pool[1]-1,5,2,win?'#e8f4ff':'#6aa9dd');for(let i=0;i<6;i++)E(g,wx-8+hash(i,82)*16,NB.pool[1]+4+hash(i,83)*2,1,1,'#8a8a86');
   // stepped quarry cut into the rock, ladder and wooden crane
-  for(let i=0;i<3;i++){const x=352+i*7,y=82-i*9,w=44-i*12;R(g,x,y-6,w,6,'#c89a72');R(g,x,y-6,w,1,'#e8c8a0');R(g,x,y-1,w,1,'#8a6248');for(let k=4;k<w;k+=7)R(g,x+k,y-5,1,4,'#b4876a')}
-  R(g,356,64,1,20,'#6d421f');R(g,360,64,1,20,'#6d421f');for(let y=66;y<84;y+=3)R(g,356,y,5,1,'#a87a4a');
-  R(g,394,46,2,38,'#6d421f');R(g,380,46,16,2,'#6d421f');R(g,388,48,1,1,'#6d421f');R(g,381,48,1,10,'#c8c0b8');R(g,379,58,5,3,'#7a5a3a');
+  const qx=40,qy=-264;for(let i=0;i<3;i++){const x=qx+i*7,y=qy-i*9,w=44-i*12;R(g,x,y-6,w,6,'#c89a72');R(g,x,y-6,w,1,'#e8c8a0');R(g,x,y-1,w,1,'#8a6248');for(let k=4;k<w;k+=7)R(g,x+k,y-5,1,4,'#b4876a')}
+  R(g,qx+4,qy-18,1,20,'#6d421f');R(g,qx+8,qy-18,1,20,'#6d421f');for(let y=qy-16;y<qy+2;y+=3)R(g,qx+4,y,5,1,'#a87a4a');
+  R(g,qx+42,qy-36,2,38,'#6d421f');R(g,qx+28,qy-36,16,2,'#6d421f');R(g,qx+29,qy-34,1,10,'#c8c0b8');R(g,qx+27,qy-24,5,3,'#7a5a3a');
 }
 
 /* ---------- time helpers (town clock is the same for every viewer) ---------- */
@@ -393,7 +397,7 @@ function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth){const H0
   if(act==='quarry'){const q=NB.quarry[c%3];go(q);stay(600,'quarry');return wp}
   if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();go(H0);stay(600,'rest');return wp}
   if(act==='worms'){const b=NB.beds[c%3];go([b[0]-6,b[1]+1]);stay(600,'worms');return wp}
-  if(act==='mushroom'){for(let i=0;i<4;i++)go([300+hash(c,i*3+9)*70,112+hash(c,i*3+10)*22],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
+  if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
   if(act==='play'){const m=CH.mombadger&&where('mombadger',START+c*CYC+1,st),cx=m&&m.x>0?m.x:H0[0],cy=m&&m.y>0?m.y:H0[1];for(let i=0;i<8;i++)go([cx-14+hash(c,i*5+id.length)*28,cy-6+hash(c,i*5+id.length+1)*16],'play');go(H0);stay(600,'rest');return wp}
   stay(600,'rest');return wp}
 function where(id,t,st){
@@ -556,13 +560,13 @@ function townWell(g,st,t,pt){if(!VOTE||t<VOTE.t1)return;const [x,y]=NB.well,q=pr
   const [cx,cy]=NB.cart;R(g,cx-5,cy-2,10,4,'#8a5a2a');R(g,cx-5,cy-2,10,1,'#a87440');R(g,cx-4,cy+2,2,2,'#3a2a1a');R(g,cx+2,cy+2,2,2,'#3a2a1a');for(let i=0;i<Math.min(5,st.stone);i++)E(g,cx-3+(i%3)*3,cy-3-Math.floor(i/3)*2,1,1,'#a8a8a2')}
 function ballot(g,pt){const [x,y]=VOTE.spot;R(g,x-3,y-3,7,6,'#8a5a2a');R(g,x-3,y-3,7,1,'#a87440');R(g,x-1,y-2,3,1,'#2a1a10');
   for(const [bx,lbl,c] of [[-22,'WELL','#b83a2a'],[16,'STATUE','#f2c14e']]){R(g,x+bx+3,y-8,1,6,'#6d421f');R(g,x+bx-2,y-18,tw(lbl)+3,10,'#f7f2e8');R(g,x+bx,y-16,5,3,c);text(g,lbl,x+bx-1,y-13,'#2a1a10')}}
-function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*H;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
-function snow(g,t){for(let i=0;i<120;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*H+t/40*(.5+hash(i,52)))%H;R(g,x,y,1,1,'#ffffff')}}
+function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*(H+NY)-NY;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
+function snow(g,t){for(let i=0;i<180;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*(H+NY)+t/40*(.5+hash(i,52)))%(H+NY)-NY;R(g,x,y,1,1,'#ffffff')}}
 
 /* ---------- camera ---------- */
 let cam={x:0,y:0,z:2},dpr=1;
 function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;cam.y=REVEAL.y-vh/2/cam.z;clampCam()}
-const BND={x0:30,y0:30,x1:478,y1:400};
+const BND={x0:0,y0:-NY+4,x1:478,y1:400};
 function minZ(){return Math.max(innerWidth/(BND.x1-BND.x0),innerHeight/(BND.y1-BND.y0))}
 function clampCam(){cam.z=Math.max(cam.z,minZ());const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(BND.x0,Math.min(cam.x,BND.x1-vw));cam.y=Math.max(BND.y0,Math.min(cam.y,BND.y1-vh))}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;clampCam()}
@@ -695,8 +699,8 @@ function frame(){
   if(follow&&pos[follow]){const tx=pos[follow].x-innerWidth/2/cam.z,ty=pos[follow].y-innerHeight/2/cam.z;cam.x+=(tx-cam.x)*0.1;cam.y+=(ty-cam.y)*0.1;clampCam()}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e9e4dc';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(worldFor(season),0,0);
-  for(let i=0;i<34;i++){const y=((hash(i,30)*H+pt/60)%H),x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
+  ctx.drawImage(worldFor(season),0,-NY);
+  for(let i=0;i<46;i++){const y=((hash(i,30)*(H+NY)+pt/60)%(H+NY))-NY,x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
   slotTrees(ctx,st,t,P);
   sign(ctx);oakview(ctx);depot(ctx,st);court(ctx,st,pt);
   pos={};for(const c of present(t))pos[c.id]=where(c.id,t,st);const f=pos.fox,n=pos.nutley;
@@ -712,7 +716,7 @@ function frame(){
   if(season==='winter')snow(ctx,pt);
   lionCameo(ctx,t);clouds(ctx,pt);
   const hr=townHour(t),night=hr<6||hr>=21?.38:hr<7?.38*(7-hr):hr>=20?.38*(hr-20):0;
-  if(night>0){ctx.globalAlpha=night;R(ctx,-50,-50,W+100,H+100,'#14204a');ctx.globalAlpha=1;campfire(ctx,pt,true)}
+  if(night>0){ctx.globalAlpha=night;R(ctx,-50,-NY-50,W+100,H+NY+100,'#14204a');ctx.globalAlpha=1;campfire(ctx,pt,true)}
   const sel=pinned||hot;
   if(sel&&sel.kind==='place'){const [bx,by,bw,bh]=D.places.find(p=>p.id===sel.id).box,bl=Math.floor(pt/400)%2?'#f2c14e':'#fff';for(let i=0;i<bw;i+=3){R(ctx,bx+i,by,2,1,bl);R(ctx,bx+i,by+bh,2,1,bl)}for(let i=0;i<bh;i+=3){R(ctx,bx,by+i,1,2,bl);R(ctx,bx+bw,by+i,1,2,bl)}}
   if(sel&&sel.kind==='char'){const p=pos[sel.id];poly(ctx,[[p.x-3,p.y-16],[p.x+3,p.y-16],[p.x,p.y-12]],'#f2c14e')}
