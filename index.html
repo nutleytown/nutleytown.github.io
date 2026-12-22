@@ -201,7 +201,7 @@ function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),w,h
 function E(g,cx,cy,rx,ry,c){g.fillStyle=c;rx=Math.round(rx);ry=Math.max(1,Math.round(ry));for(let y=-ry;y<=ry;y++){const w=Math.round(rx*Math.sqrt(Math.max(0,1-(y*y)/(ry*ry))));g.fillRect(Math.round(cx-w),Math.round(cy+y),w*2+1,1)}}
 function poly(g,pts,c){g.fillStyle=c;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
 const FONT={"A": ".#.#.#####.##.#", "B": "##.#.###.#.###.", "C": ".###..#..#...##", "D": "##.#.##.##.###.", "E": "####..##.#..###", "F": "####..##.#..#..", "G": ".###..#.##.#.##", "H": "#.##.#####.##.#", "I": "###.#..#..#.###", "K": "#.##.###.#.##.#", "L": "#..#..#..#..###", "M": "#.########.##.#", "N": "##.#.##.##.##.#", "O": ".#.#.##.##.#.#.", "P": "##.#.###.#..#..", "R": "##.#.###.#.##.#", "S": ".###...#...###.", "T": "###.#..#..#..#.", "U": "#.##.##.##.####", "V": "#.##.##.##.#.#.", "W": "#.##.########.#", "Y": "#.##.#.#..#..#.", "Z": "###..#.#.#..###", "?": "##...#.#.....#.", ".": ".............#.", "!": ".#..#..#.....#.", ":": "....#.....#....", "-": "......###......", " ": "...............", "/": "..#..#.#.#..#..", ">": "#...#...#.#.#..", "#": "#.#####.#####.#", "0": "####.##.##.####", "1": ".#.##..#..#.###", "2": "##...#.#.#..###", "3": "##...#.#...###.", "4": "#.##.####..#..#", "5": "####..##...###.", "6": ".###..####.####", "7": "###..#.#..#..#.", "8": "####.#####.####", "9": "####.####..###."};
-function text(g,s,x,y,c){for(const ch of s){const f=(FONT[ch]||FONT[" "]).padEnd(15,'.');for(let i=0;i<15;i++)if(f[i]==='#')R(g,x+i%3,y+((i/3)|0),1,1,c);x+=4}}
+let TXQ=null;function text(g,s,x,y,c){if(TXQ&&g===LG){TXQ.push([g.getTransform(),s,x,y,c]);return}for(const ch of s){const f=(FONT[ch]||FONT[" "]).padEnd(15,'.');for(let i=0;i<15;i++)if(f[i]==='#')R(g,x+i%3,y+((i/3)|0),1,1,c);x+=4}}
 const tw=s=>s.length*4-1;
 
 /* ---------- geography (fixed forever: river, paths, landmarks) ---------- */
@@ -303,14 +303,61 @@ function buildWorldHD(season){
   // 4) mountain wall in the north
   for(let wx=0;wx<=300;wx+=1/K){const b=cliffBase(wx);if(b<=-NY)continue;const fx=Math.round(wx*K);for(let fy=0;fy<FY(b);fy++){const wy=fy/K-NY,band=Math.abs(((wy+Math.sin(wx*.05)*3)%9+9)%9-4.5)<.45,t=.55+(fbm(wx*.08,wy*.05,21)-.5)*.7+(fy>FY(b)-4?-.35:0)-(band?.3:0);put(fx,fy,tone(HC.cliff,t,fx,fy,.5))}
     for(let k=0;k<K*2;k++)shade(fx,FY(b)+k,.72)}
+  // 4b) a full meadow (22 Dec 2026): flower patches, garden beds, bushes, mushrooms, stumps, stones, tall grass, reeds, lilies, a lily pond
+  const GROVES=[];{const KEEP=[];const add=v=>{if(Array.isArray(v)&&typeof v[0]==='number')KEEP.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(add)};add(SP.home);add([SP.tent,SP.cabin,SP.fire,SP.depot,SP.court,SP.water,SP.fish,SP.sign,SP.oak,...SP.hammock,...SP.berries]);
+   add([NB.tent,NB.chest,NB.pool,NB.pile,NB.house,NB.well,NB.cart,...NB.beds,...NB.quarry]);
+   const sp=season==='spring',su=season==='summer',au=season==='autumn';
+   const near=(x,y,r)=>{if(revealed(x,y)>.95)return true;if(y<cliffBase(x)+8)return true;if(Math.abs(x-riverX(y))<14+r)return true;
+     for(const [a,b] of segs)if(segDist(x,y,a,b)<4+r)return true;for(const p of NB.path)if(Math.abs(p[0]-x)<9+r&&Math.abs(p[1]-y)<9+r&&Math.hypot(p[0]-x,p[1]-y)<5+r)return true;
+     for(const p of KEEP)if(Math.hypot(p[0]-x,p[1]-y)<16+r)return true;for(const p of LOG)if(Math.hypot(p[0]-x,p[1]-y)<7+r)return true;return false};
+   const core=(x,y)=>x>196&&x<392&&y>146&&y<262;
+   const FL={spring:[[251,180,200],[255,250,240],[244,214,90],[196,160,230]],summer:[[226,64,58],[246,206,62],[150,98,210],[90,140,226],[255,250,240]],autumn:[[232,130,40],[214,170,40],[150,80,170],[190,60,50]],winter:[]}[season];
+   const STEM=[[46,98,43],[70,120,45]];
+   const flower=(X,Y,c,big)=>{const d=c.map(v=>v*.72);put(X,Y+2,STEM[0]);put(X,Y+3,STEM[1]);put(X+1,Y+3,STEM[0]);for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])put(X+a,Y+b,(a+b>0)?d:c);if(big){put(X-2,Y,c);put(X+2,Y,d);put(X,Y-2,c)}put(X,Y,sp?[255,236,150]:[250,200,60])};
+   // wild flower patches: clustered by noise, everywhere open
+   if(FL.length)for(let i=0;i<60000;i++){const x=hh(i,31,9)*W,y=hh(i,32,9)*(H+NY)-NY,f=fbm(x*.03,y*.03,41);if(f<.5&&hh(i,36,9)>.06)continue;if(core(x,y)&&f<.6)continue;if(x<forestEdge(y)+4||near(x,y,0))continue;
+     const c=FL[(fbm(x*.05,y*.05,42)*FL.length*1.6+hh(i,33,9)*1.2|0)%FL.length];flower(x*K+(hh(i,34,9)*3|0),FY(y),c,hh(i,35,9)<.3)}
+   // garden beds in town: tilled soil, rows of flowers or vegetables, a little edge of stones
+   const beds=[[372,226,10,7],[218,268,12,6],[344,266,12,6],[282,176,12,6],[222,176,10,6],[372,176,10,8],[250,268,10,6],[384,262,8,6]];
+   for(const [bx,by,bw,bhh] of beds){if(near(bx,by,2)||near(bx+bw,by+bhh,0))continue;const X0=bx*K,Y0=FY(by);
+     for(let y=0;y<bhh*K;y++)for(let x=0;x<bw*K;x++){const e=x===0||y===0||x===bw*K-1||y===bhh*K-1;put(X0+x,Y0+y,e?tone(HC.rock,.55+((x+y)&1)*.2,x,y,0):tone(win?HC.snow:HC.soil,.35+((y%4)<2?.15:0)+(vn(x*.4,y*.4,bx)-.5)*.3,x,y,.4))}
+     if(!win){const veg=hh(bx,by,5)<.35;for(let r=2;r<bhh*K-2;r+=4)for(let x=2;x<bw*K-2;x+=3){const X=X0+x,Y=Y0+r;if(veg){put(X,Y,[64,140,52]);put(X-1,Y+1,[46,110,44]);put(X+1,Y+1,[46,110,44]);if(au)put(X,Y+1,[226,120,40])}else flower(X,Y+1,FL[(r/4+x/3|0)%FL.length],false)}}}
+   // bushes (round, lit from the top-left), some flowering
+   const bush=(x,y,r)=>{const X=x*K,Y=FY(y),R=r*K;for(let b=-R;b<=R+3;b++)for(let a=-R-1;a<=R+1;a++){const q=(a/R)**2+(b/(R*.8))**2+(vn(a*.35,b*.35,x)-.5)*.35;if(q<1)put(X+a,Y+b,tone(LF,.45-(a+b)/(R*2.6)+(vn((X+a)*.3,(Y+b)*.3,7)-.5)*.5-(q>.8?.25:0),X+a,Y+b,.4));else if(((a-2)/R)**2+((b-3)/(R*.8))**2<1)shade(X+a,Y+b,.7)}
+     if(FL.length&&hh(x,y,3)<.4){const c=FL[(hh(x,y,4)*FL.length)|0];for(let k=0;k<6;k++){const a=(hh(k,x,5)-.5)*R*1.4,b=(hh(k,y,6)-.6)*R;put(X+a,Y+b,c);put(X+a+1,Y+b,c)}}
+     if(win)for(let a=-R+2;a<R-2;a++)put(X+a,Y-R*.7+Math.abs(a)*.3,HC.snow[2])};
+   for(let i=0;i<520;i++){const x=hh(i,51,9)*W,y=hh(i,52,9)*(H+NY)-NY,r=2+hh(i,53,9)*2.5;if(x<forestEdge(y)+6||core(x,y)||near(x,y,r))continue;bush(x,y,r)}
+   for(let i=0;i<70;i++){const cx0=hh(i,55,9)*W,cy0=hh(i,56,9)*(H+NY)-NY,n=2+(hh(i,57,9)*5|0);for(let k=0;k<n;k++){const x=cx0+(hh(k,i,58)-.5)*30,y=cy0+(hh(k,i,59)-.5)*22,r=4+hh(k,i,60)*3;if(x<forestEdge(y)+10||core(x,y)||near(x,y,r+2))continue;GROVES.push([x,y,r,hh(i,54,9)<.4])}}
+   // forest-edge undergrowth: ferns and mushrooms
+   for(let i=0;i<900;i++){const y=hh(i,61,9)*(H+NY)-NY,x=forestEdge(y)+hh(i,62,9)*14-4;if(near(x,y,0))continue;const X=x*K,Y=FY(y);
+     if(hh(i,63,9)<(au?.45:.25)){const red=hh(i,64,9)<.5,c=red?[200,52,40]:[176,120,70];put(X,Y+1,[236,226,206]);put(X,Y+2,[236,226,206]);for(let a=-2;a<=2;a++)put(X+a,Y,c);for(let a=-1;a<=1;a++)put(X+a,Y-1,c);if(red){put(X-1,Y,[255,255,255]);put(X+1,Y-1,[255,255,255])}}
+     else for(let k=-3;k<=3;k++){put(X+k,Y-Math.abs(k)*.6,tone(LF,.6-Math.abs(k)*.06,0,0,0));put(X+k*.6,Y+1-Math.abs(k),tone(LF,.35,0,0,0))}}
+   // stumps, logs, stones
+   for(let i=0;i<70;i++){const x=hh(i,71,9)*W,y=hh(i,72,9)*(H+NY)-NY;if(x<forestEdge(y)+6||core(x,y)||near(x,y,3))continue;const X=x*K,Y=FY(y);
+     if(i%3){for(let b=-4;b<=4;b++)for(let a=-6;a<=6;a++){const q=(a/6)**2+(b/4)**2;if(q<1)put(X+a,Y+b,tone(HC.rock,.6-(a+b*1.4)/14,a,b,.4));else if(((a-1)/6)**2+((b-2)/4)**2<1)shade(X+a,Y+b,.72)}if(win)for(let a=-4;a<=4;a++)put(X+a,Y-3,HC.snow[2])}
+     else{for(let b=-3;b<=5;b++)for(let a=-4;a<=4;a++)if(a*a/16+(b>0?0:b*b/9)<1)put(X+a,Y+b,b<=-1?[(196),(150),(98)]:tone(HC.soil,.35-a/14,a,b,.3));for(let a=-2;a<=2;a++)put(X+a,Y-2,[150,108,64]);put(X,Y-2,[120,84,50])}}
+   // tall grass tufts
+   for(let i=0;i<5000;i++){const x=hh(i,81,9)*W,y=hh(i,82,9)*(H+NY)-NY;if(fbm(x*.04,y*.04,43)>.47||x<forestEdge(y)+4||core(x,y)||near(x,y,0))continue;const X=x*K,Y=FY(y);
+     for(let k=-2;k<=2;k++){const L=4+(2-Math.abs(k))*2;for(let j=0;j<L;j++)put(X+k*1.2+(j>L*.6?k*.5:0),Y-j,tone(win?HC.snow:GR,.18+j/L*.55,0,0,0))}}
+   // reeds and cattails on the river banks, lily pads in the slack water
+   for(let wy=-NY+2;wy<H;wy+=1.2){if(revealed(riverX(wy)-12,wy)>.95)continue;for(const side of [-1,1]){if(fbm(wy*.04,side,44)<.5)continue;if(segs.some(([a,b])=>segDist(riverX(wy)+side*11,wy,a,b)<8))continue;
+     const X=(riverX(wy)+side*(10.5+hh(wy*9|0,side,1)*2))*K,Y=FY(wy);const L=6+(hh(wy*7|0,side,2)*6|0);for(let j=0;j<L;j++)put(X+(j>L-3?side:0),Y-j,j<2?[46,90,50]:tone(win?HC.berry:LF,.3+j/L*.5,0,0,0));
+     if(!win&&hh(wy*5|0,side,3)<.35){put(X,Y-L,[110,62,30]);put(X,Y-L-1,[110,62,30]);put(X,Y-L-2,[140,84,40])}
+     if(!win&&hh(wy*3|0,side,4)<.18){const LX=(riverX(wy)+side*8)*K,LY=FY(wy);for(let b=-2;b<=2;b++)for(let a=-3;a<=3;a++)if(a*a/9+b*b/4<1&&!(a>0&&b===0))put(LX+a,LY+b,a+b<0?[96,160,70]:[64,124,56]);if(su||sp)put(LX-1,LY-1,[255,190,210])}}}
+   // a small lily pond west of the village
+   {const px=152,py=274,rx=13,ry=8;if(!near(px,py,0)||true){const X=px*K,Y=FY(py),RX=rx*K,RY=ry*K;
+     for(let b=-RY-4;b<=RY+4;b++)for(let a=-RX-4;a<=RX+4;a++){const q=(a/RX)**2+(b/RY)**2+(vn(a*.08,b*.08,45)-.5)*.25;if(q<1)put(X+a,Y+b,tone(win?HC.ice:HC.water,.3+(1-q)*.25+(b<-RY*.5?.15:0),X+a,Y+b,.45));else if(q<1.22)put(X+a,Y+b,tone(win?HC.snow:HC.sand,.45-(b/RY)*.2,X+a,Y+b,.5))}
+     if(!win)for(let i=0;i<9;i++){const a=(hh(i,91,9)-.5)*RX*1.4,b=(hh(i,92,9)-.5)*RY*1.2,LX=X+a,LY=Y+b;for(let v=-2;v<=2;v++)for(let u=-3;u<=3;u++)if(u*u/9+v*v/4<1&&!(u>0&&v===0))put(LX+u,LY+v,u+v<0?[96,160,70]:[64,124,56]);if(i%3===0)put(LX-1,LY-1,[255,190,210])}
+     for(let i=0;i<40;i++){const ang=hh(i,93,9)*6.28,X2=X+Math.cos(ang)*(RX+5),Y2=Y+Math.sin(ang)*(RY+5);if(Math.sin(ang)>.2)continue;const L=7+(i%4)*2;for(let j=0;j<L;j++)put(X2,Y2-j,tone(win?HC.berry:LF,.3+j/L*.5,0,0,0));if(i%4===0&&!win){put(X2,Y2-L,[110,62,30]);put(X2,Y2-L-1,[140,84,40])}}}}
+  }
   // 5) trees: shadow, round canopy lit from top-left, leaf clusters
   const trees=[];
   for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
   for(let i=0;i<260;i++){const y=-NY+hash(i,103)*NY,fe=forestEdge(y);if(fe>2)trees.push([hash(i,104)*fe,y,6+hash(i,105)*4])}
   for(let i=0;i<60;i++){const x=150+hash(i,106)*300,y=-470+hash(i,107)*460;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
   for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
-  trees.push([SP.oak[0],SP.oak[1],9]);trees.sort((a,b)=>a[1]-b[1]);
-  for(const [x,y,r] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,LF,season,x*7+y)}
+  for(const g of GROVES)trees.push(g);trees.push([SP.oak[0],SP.oak[1],9]);trees.sort((a,b)=>a[1]-b[1]);
+  for(const [x,y,r,fruit] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,LF,season,x*7+y);if(fruit&&(season==='summer'||season==='autumn'))for(let k=0;k<9;k++){const X=x*K+(hh(k,x,61)-.5)*r*K*1.4,Y=FY(y)+(hh(k,y,62)-.55)*r*K*1.3;put(X,Y,[214,46,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,[160,30,30])}}
   // 6) berry bushes, acorns under the oak, boulders north-east
   for(const [bx,by] of SP.berries){const X=bx*K,Y=FY(by);for(let y=-12;y<=12;y++)for(let x=-18;x<=18;x++){const q=(x/18)**2+(y/12)**2+(vn(x*.3,y*.3,bx)-.5)*.4;if(q<1)put(X+x,Y+y,tone(HC.berry,.7-(x+y)/40,x,y,.5))}if(!win)for(let i=0;i<14;i++)put(X-12+hh(i,bx,3)*24,Y-7+hh(i,by,3)*14,[58,42,138])}
   for(let i=0;i<5;i++){const X=(SP.oak[0]-6+hash(i,26)*12)*K,Y=FY(SP.oak[1]+10+hash(i,27)*3);put(X,Y,[138,90,42]);put(X+1,Y,[168,116,64]);put(X,Y+1,[106,66,30])}
@@ -782,9 +829,35 @@ function layerEnd(v){const w=v.vw,h=v.vh,src=new Uint32Array(LG.getImageData(0,0
       if(D===B)e0=D;if((D===B&&E!==C)||(B===F&&E!==Aa))e1=B;if(B===F)e2=F;if((D===B&&E!==G)||(D===H&&E!==Aa))e3=D;if((B===F&&E!==I)||(H===F&&E!==C))e5=F;if(D===H)e6=D;if((D===H&&E!==I)||(H===F&&E!==G))e7=H;if(H===F)e8=F}
     O[o]=e0;O[o+1]=e1;O[o+2]=e2;O[o+W3]=e3;O[o+W3+1]=E;O[o+W3+2]=e5;O[o+2*W3]=e6;O[o+2*W3+1]=e7;O[o+2*W3+2]=e8}}
   // dark contour one fine pixel outside every solid shape
-  const H3=h*3;for(let y=1;y<H3-1;y++)for(let x=1;x<W3-1;x++){const i=y*W3+x;if(O[i])continue;let n=O[i-1];if(A(n)<255)n=O[i+1];if(A(n)<255)n=O[i-W3];if(A(n)<255)n=O[i+W3];if(A(n)===255)O[i]=(0xff000000|(((n>>>16&255)*.28)<<16)|(((n>>>8&255)*.28)<<8)|((n&255)*.28))>>>0}
+  const H3=h*3,S=O.slice();for(let y=1;y<H3-1;y++)for(let x=1;x<W3-1;x++){const i=y*W3+x;if(S[i])continue;let n=S[i-1];if(A(n)<255)n=S[i+1];if(A(n)<255)n=S[i-W3];if(A(n)<255)n=S[i+W3];if(A(n)===255)O[i]=(0xff000000|(((n>>>16&255)*.28)<<16)|(((n>>>8&255)*.28)<<8)|((n&255)*.28))>>>0}
   FG.putImageData(OUT,0,0);ctx.drawImage(FC,v.vx,v.vy,w,h)}
 
+/* ---------- small life on the map (22 Dec 2026): butterflies, bees, birds, fish rings, fireflies; drawn in fine pixels ---------- */
+let LIFE=null;
+function lifeSpots(){const ok=(x,y)=>revealed(x,y)<.9&&x>forestEdge(y)+6&&Math.abs(x-riverX(y))>16&&y>cliffBase(x)+10,S=[];
+  for(let i=0;S.length<260&&i<6000;i++){const x=hash(i,301)*W,y=hash(i,302)*(H+NY)-NY;if(ok(x,y)&&fbm(x*.03,y*.03,41)>.48)S.push([x,y,i])}
+  const F=[];for(let i=0;F.length<40&&i<2000;i++){const y=hash(i,303)*(H+NY)-NY;if(revealed(riverX(y),y)<.9)F.push([riverX(y)+(hash(i,304)-.5)*10,y,i])}F.push([152,274,7],[146,276,8]);return{S,F}}
+function life(g,t,pt){if(CLASSIC)return;LIFE=LIFE||lifeSpots();const f=1/K,h=townHour(t),season=seasonOf(t),warm=season!=='winter',night=isNight(t),day=h>=7&&h<20,s=pt/1000;
+  const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+innerWidth/cam.z+20,vy1=cam.y+innerHeight/cam.z+20,inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
+  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(Math.round(x*K)/K,Math.round(y*K)/K,f,f)};
+  // fish rings on the river and the pond
+  for(const [x,y,i] of LIFE.F){if(!inV(x,y))continue;const per=5+hash(i,305)*6,ph=(s/per+hash(i,306))%1;if(ph>.35)continue;const r=1+ph*14;g.fillStyle=season==='winter'?'#ffffff60':'#d6eefaa0';
+    for(let a=0;a<6.28;a+=.5/r+.25)g.fillRect(Math.round((x+Math.cos(a)*r/K*1.6)*K)/K,Math.round((y+Math.sin(a)*r/K*.8)*K)/K,f,f);if(ph<.05)px(x,y-.5,'#c8e4f4')}
+  if(!warm)return;
+  if(day){// butterflies
+    const BC=['#fbb4c8','#fff2a8','#ffffff','#c4a0f0','#f0a040'];
+    for(let k=0;k<LIFE.S.length;k+=3){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*.31+i)*9+Math.sin(s*.83+i*2)*3,y=y0+Math.cos(s*.27+i)*6+Math.sin(s*1.7+i)*1.5-2;if(!inV(x,y))continue;
+      const c=BC[i%BC.length],open=Math.sin(s*14+i)>0;px(x,y,'#3a2a20');px(x,y+f,'#3a2a20');if(open){px(x-f,y,c);px(x-2*f,y-f,c);px(x+f,y,c);px(x+2*f,y-f,c);px(x-f,y+f,c);px(x+f,y+f,c)}else{px(x-f,y-f,c);px(x+f,y-f,c)}}
+    // bees around the flower patches and garden beds
+    for(let k=1;k<LIFE.S.length;k+=4){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*2.3+i)*4+Math.sin(s*7.1+i)*.8,y=y0+Math.cos(s*1.9+i)*3;if(!inV(x,y))continue;px(x,y,'#f2c14e');px(x+f,y,'#2a1a10');px(x+2*f,y,'#f2c14e');if(Math.sin(s*30+i)>0)px(x+f,y-f,'#ffffffc0')}
+    // birds crossing the sky, with a shadow on the ground
+    for(let b=0;b<5;b++){const per=40+b*9,ph=((s+b*13)/per)%1,y0=-560+hash(b,307)*900,x=-30+ph*(W+60),y=y0+Math.sin(ph*6+b)*20;if(!inV(x,y+14))continue;const up=Math.sin(s*9+b)>0;
+      g.fillStyle='#00000030';g.fillRect(x+6,y+16,1,f);
+      for(const [a,c] of [[-2,up?-1:0],[-1,up?-1:-.34],[0,0],[1,up?-1:-.34],[2,up?-1:0]])px(x+a*f*1.5,y+c*f*1.5,'#2a2420')}}
+  if(night){// fireflies
+    for(let k=0;k<LIFE.S.length;k++){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*.4+i)*7,y=y0+Math.cos(s*.33+i*1.3)*5-3;if(!inV(x,y))continue;const gl=Math.sin(s*2.2+i*1.7);if(gl<.2)continue;
+      g.fillStyle='rgba(230,255,120,'+(gl*.22).toFixed(2)+')';g.fillRect(x-f,y-f,3*f,3*f);px(x,y,gl>.7?'#fbffc8':'#d8f070')}}
+}
 function frame(){
   const t=nowT(),pt=performance.now(),st=stateAt(t);TT=t;const _=0,season=seasonOf(t),P=PALETTE[season];
   if(follow&&pos[follow]){const tx=pos[follow].x-innerWidth/2/cam.z,ty=pos[follow].y-innerHeight/2/cam.z;cam.x+=(tx-cam.x)*0.1;cam.y+=(ty-cam.y)*0.1;clampCam()}
@@ -792,15 +865,16 @@ function frame(){
   const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
   ctx.drawImage(worldFor(season),0,-NY,W,H+NY);
   for(let i=0;i<46;i++){const y=((hash(i,30)*(H+NY)+pt/60)%(H+NY))-NY,x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
-  const LV=CLASSIC?null:layerBegin(),ctx0=ctx;if(LV)ctx=LG;
+  const LV=CLASSIC?null:layerBegin(),ctx0=ctx;if(LV){ctx=LG;TXQ=[]}
   slotTrees(ctx,st,t,P);
-  sign(ctx);oakview(ctx);depot(ctx,st);court(ctx,st,pt);
+  oakview(ctx);depot(ctx,st);court(ctx,st,pt);
   pos={};for(const c of present(t))pos[c.id]=where(c.id,t,st);const f=pos.fox,n=pos.nutley;
   northCamp(ctx,st,t,pt);townWell(ctx,st,t,pt);if(VOTE&&t>=VOTE.t&&t<VOTE.t1)ballot(ctx,pt);
   const inCab=st.lv.camp>=2&&n.act==='sleep',cpr=activeProject(st,t);camp(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cpr&&cpr.place==='camp'?st.prog/cpr.wood:0);campfire(ctx,pt,isNight(t));hammock(ctx,pt,n.act==='nap'||(n.act==='sleep'&&!inCab),P);
   HARDHAT=!!(n&&n.act==='inspect'&&hardHatSite(st));
   Object.entries(pos).map(([id,p])=>[p,id==='fox'?fox:id==='nutley'?nutley:(g,b,tt)=>badger(g,b,tt,CH[id])]).filter(([p])=>p.x>0).sort((a,b)=>a[0].y-b[0].y).forEach(([p,fn])=>fn(ctx,p,pt));
-  lionCameo(ctx,t);if(LV){ctx=ctx0;layerEnd(LV)}
+  lionCameo(ctx,t);if(LV){ctx=ctx0;layerEnd(LV);const M=ctx.getTransform(),Q=TXQ;TXQ=null;for(const [m,s1,x,y,c] of Q){ctx.setTransform(M.translate(LV.vx,LV.vy).multiply(m));text(ctx,s1,x,y,c)}ctx.setTransform(M)}
+  sign(ctx);life(ctx,t,pt);
   for(const c of present(t))if(c.family==='badger'&&pos[c.id].act==='sleep'){const [hx,hy]=st.lv.badgerhouse>=1?NB.house:NB.tent;pos[c.id]={x:hx,y:hy,act:'sleep'}}
   if(inCab)pos.nutley={x:SP.cabin[0],y:SP.cabin[1]};else if(n.act==='nap'||n.act==='sleep')pos.nutley={x:(SP.hammock[0][0]+SP.hammock[1][0])/2,y:SP.hammock[0][1]+4};
   if(f.act==='sleep')pos.fox={x:SP.tent[0],y:SP.tent[1]};
