@@ -182,7 +182,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 {
 const D=JSON.parse(document.getElementById('town-data').textContent);
 const W=640,H=400,START=Date.parse(D.start),CYC=D.cycleSeconds*1000,TZ=D.townTimezoneHours;
-const cv=document.getElementById('map'),ctx=cv.getContext('2d');
+const cv=document.getElementById('map');let ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 /* ---------- dated additions (newcomers, votes, timed projects) ---------- */
 const TS=s=>Date.parse(s),CH={};D.characters.forEach(c=>CH[c.id]=c);
@@ -260,12 +260,83 @@ function buildWorld(season){
   for(let y=-NY;y<H;y+=2)for(let x=0;x<W;x+=2){const d=revealed(x,y);if(d>1.0+hash(x>>1,y>>1)*0.25)R(g,x,y,2,2,d>1.35?'#e9e4dc':(hash(x,y)<.5?'#e9e4dc':'#d6d0c6'))}
   return c;
 }
-const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
+const CLASSIC=/classic/.test(location.search);
+const worldFor=s=>worlds[s]||(worlds[s]=CLASSIC?buildWorld(s):buildWorldHD(s));
+/* ---------- detailed pixel ground (locked style, 22 Dec 2026): every world px = 3 fine px, limited ramps, no blur ---------- */
+const K=3;
+const hx=c=>[parseInt(c.slice(1,3),16),parseInt(c.slice(3,5),16),parseInt(c.slice(5,7),16)],ramp=s=>s.split(' ').map(hx);
+const cl=(v,a,b)=>v<a?a:v>b?b:v,BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const hh=(x,y,s)=>{let n=(Math.imul(x|0,374761393)+Math.imul(y|0,668265263)+Math.imul(s|0,982451653))|0;n=Math.imul(n^(n>>>13),1274126177);return((n^(n>>>16))>>>0)/4294967296};
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),fx=x-xi,fy=y-yi,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy),a=hh(xi,yi,s),b=hh(xi+1,yi,s),c=hh(xi,yi+1,s),d=hh(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+const fbm=(x,y,s)=>vn(x,y,s)*.5+vn(x*2,y*2,s+1)*.3+vn(x*4,y*4,s+2)*.2;
+const tone=(rp,t,x,y,d)=>{const n=rp.length-1,v=cl(t,0,1)*n+((BAY[(y&3)*4+(x&3)]+.5)/16-.5)*(d===undefined?.35:d);return rp[cl(Math.round(v),0,n)]};
+const HC={
+  grass:{spring:ramp('#214f29 #30622a #46782b #648e2e #87a434 #aaba3c #cdcd4c'),summer:ramp('#17402a #214f29 #30622a #46782b #648e2e #87a434 #aaba3c'),
+    autumn:ramp('#3a4a22 #556026 #72772c #908a34 #ae9c3e #c8b04e #e0c866'),winter:ramp('#9aa8b8 #b4c0cc #cdd6de #e2e8ec #f2f5f6 #ffffff')},
+  leaf:{spring:ramp('#143a24 #1e4c28 #2f632b #48792d #6b942f #96b034'),summer:ramp('#0d2a1e #143a24 #1e4c28 #2f632b #48792d #6b942f #96b034'),
+    autumn:ramp('#4a1c0c #7a3212 #a84c18 #cf6c24 #e8923e #f8c274'),winter:ramp('#0f3a3a #164841 #1f5945 #2e6c48 #45814a')},
+  pink:ramp('#a8406e #cf5f8c #ea86a8 #fbb4c8 #ffe0e4'),snow:ramp('#c4cdd6 #eef0ea #fffef6'),
+  soil:ramp('#432114 #5f311b #7e4524 #a05e31 #c17d43 #d89a5a'),snowroad:ramp('#a89c88 #c4b8a4 #dcd2c0 #ece6da'),
+  sand:ramp('#a08a5a #bea46c #d6be84 #e8d49c'),water:ramp('#1e4f8a #2a64a4 #3a7cbc #4f93d1 #6aa9dd #9fcdf0 #d6eefa'),ice:ramp('#8fb4cc #a9cade #c6e0ee #e2f2fa #ffffff'),
+  rock:ramp('#31383d #454b50 #5c5f63 #76756f #928e80 #b3ab94 #d3c8a8'),cliff:ramp('#4a2c20 #613a2a #7e5038 #9a6a50 #b4826a #cc9e82'),
+  fog:ramp('#d6d0c6 #e0dbd2 #e9e4dc'),berry:ramp('#1d3a24 #2a5030 #3a6a3c'),
+};
+function buildWorldHD(season){
+  const FW=W*K,FH=(H+NY)*K,cv=document.createElement('canvas');cv.width=FW;cv.height=FH;const cx=cv.getContext('2d'),img=cx.createImageData(FW,FH),D=img.data;
+  const put=(x,y,c)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=FH)return;const i=(y*FW+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255};
+  const shade=(x,y,k)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=FH)return;const i=(y*FW+x)*4;D[i]*=k;D[i+1]*=k;D[i+2]*=k};
+  const FY=y=>(y+NY)*K,win=season==='winter',GR=HC.grass[season],LF=HC.leaf[season];
+  // 1) meadow: big soft light patches + fine dither, then short blades
+  for(let fy=0;fy<FH;fy++){const wy=fy/K-NY;for(let fx=0;fx<FW;fx++){const wx=fx/K,t=.5+(fbm(wx*.02,wy*.02,3)-.5)*.75+(vn(wx*.3,wy*.3,5)-.5)*.18;put(fx,fy,tone(GR,t,fx,fy,.55))}}
+  for(let i=0;i<46000;i++){const x=hh(i,1,7)*FW,y=hh(i,2,7)*FH,L=2+(hh(i,3,7)*3|0),lean=hh(i,4,7)<.5?-1:1,t=.55+hh(i,5,7)*.4;for(let j=0;j<L;j++)put(x+(j>L/2?lean:0),y-j,tone(GR,t+j*.08,0,0,0))}
+  if(!win)for(let i=0;i<1400;i++){const wx=hh(i,6,7)*W,wy=hh(i,7,7)*(H+NY)-NY;if(wx<forestEdge(wy)+8||Math.abs(wx-riverX(wy))<22)continue;const x=wx*K,y=FY(wy),c=season==='spring'?HC.pink[2+(i%3)]:hh(i,8,7)<.5?[244,226,122]:[247,242,232];put(x,y,c);put(x+1,y,c);put(x,y+1,c);put(x-1,y,c);put(x,y-1,c);put(x,y,season==='spring'?[255,224,228]:[220,154,32])}
+  // 2) roads: packed soil, darker rim, pebbles
+  const segs=[];for(const r of ROADS)for(let i=0;i<r.length-1;i++)segs.push([r[i],r[i+1]]);
+  for(const [a,b] of segs){const x0=(Math.min(a[0],b[0])-5)*K,x1=(Math.max(a[0],b[0])+5)*K,y0=FY(Math.min(a[1],b[1])-5),y1=FY(Math.max(a[1],b[1])+5);
+    for(let fy=y0;fy<y1;fy++)for(let fx=x0;fx<x1;fx++){const d=segDist(fx/K,fy/K-NY,a,b);if(d>3.6)continue;const e=d>2.7;put(fx,fy,tone(win?HC.snowroad:HC.soil,(e?.25:.62)+(vn(fx*.25,fy*.25,9)-.5)*.35,fx,fy,.5))}}
+  for(let i=0;i<900;i++){const s=segs[i%segs.length],k=hh(i,9,7),x=(s[0][0]+(s[1][0]-s[0][0])*k+(hh(i,10,7)-.5)*4)*K,y=FY(s[0][1]+(s[1][1]-s[0][1])*k+(hh(i,11,7)-.5)*4);put(x,y,HC.rock[5]);put(x+1,y,HC.rock[3])}
+  // 3) river: sandy banks, deep middle, current streaks
+  for(let fy=0;fy<FH;fy++){const wy=fy/K-NY,c0=riverX(wy)*K;for(let fx=Math.floor(c0-14*K);fx<c0+14*K;fx++){const d=Math.abs(fx-c0)/K;if(d>13)continue;
+    if(d>10){put(fx,fy,tone(win?HC.snow:HC.sand,.35+(vn(fx*.3,fy*.3,12)-.5)*.6+(d>12.3?-.4:0),fx,fy,.5));continue}
+    const st=vn(fx*.25,fy*.03,14),t=win?.5+(vn(fx*.2,fy*.2,15)-.5)*.6:.25+(1-d/10)*.12+(d>8.6?.4:0)+(st>.72?.35:0)+(vn(fx*.08,fy*.08,13)-.5)*.2;put(fx,fy,tone(win?HC.ice:HC.water,t,fx,fy,.45))}}
+  for(let i=0;i<4;i++){const ox=(riverX(238)-12+i*4)*K,oy=FY(246+(i%2));for(let y=-3;y<=3;y++)for(let x=-6;x<=6;x++)if((x/6)**2+(y/3)**2<1)put(ox+x,oy+y,tone(HC.rock,.55-(x+y)/12,x,y,.4))}
+  // 4) mountain wall in the north
+  for(let wx=0;wx<=300;wx+=1/K){const b=cliffBase(wx);if(b<=-NY)continue;const fx=Math.round(wx*K);for(let fy=0;fy<FY(b);fy++){const wy=fy/K-NY,band=Math.abs(((wy+Math.sin(wx*.05)*3)%9+9)%9-4.5)<.45,t=.55+(fbm(wx*.08,wy*.05,21)-.5)*.7+(fy>FY(b)-4?-.35:0)-(band?.3:0);put(fx,fy,tone(HC.cliff,t,fx,fy,.5))}
+    for(let k=0;k<K*2;k++)shade(fx,FY(b)+k,.72)}
+  // 5) trees: shadow, round canopy lit from top-left, leaf clusters
+  const trees=[];
+  for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
+  for(let i=0;i<260;i++){const y=-NY+hash(i,103)*NY,fe=forestEdge(y);if(fe>2)trees.push([hash(i,104)*fe,y,6+hash(i,105)*4])}
+  for(let i=0;i<60;i++){const x=150+hash(i,106)*300,y=-470+hash(i,107)*460;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
+  for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
+  trees.push([SP.oak[0],SP.oak[1],9]);trees.sort((a,b)=>a[1]-b[1]);
+  for(const [x,y,r] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,LF,season,x*7+y)}
+  // 6) berry bushes, acorns under the oak, boulders north-east
+  for(const [bx,by] of SP.berries){const X=bx*K,Y=FY(by);for(let y=-12;y<=12;y++)for(let x=-18;x<=18;x++){const q=(x/18)**2+(y/12)**2+(vn(x*.3,y*.3,bx)-.5)*.4;if(q<1)put(X+x,Y+y,tone(HC.berry,.7-(x+y)/40,x,y,.5))}if(!win)for(let i=0;i<14;i++)put(X-12+hh(i,bx,3)*24,Y-7+hh(i,by,3)*14,[58,42,138])}
+  for(let i=0;i<5;i++){const X=(SP.oak[0]-6+hash(i,26)*12)*K,Y=FY(SP.oak[1]+10+hash(i,27)*3);put(X,Y,[138,90,42]);put(X+1,Y,[168,116,64]);put(X,Y+1,[106,66,30])}
+  for(let i=0;i<90;i++){const x=500+hash(i,6)*136,y=6+hash(i,7)*130;if(x>riverX(y)+24){const X=x*K,Y=FY(y),rx=(3+hash(i,8)*3)*K,ry=(2+hash(i,9)*2)*K;for(let b=-ry;b<=ry+2;b++)for(let a=-rx;a<=rx;a++){const q=(a/rx)**2+(b/ry)**2;if(q<1)put(X+a,Y+b,tone(win&&b<-ry*.3?HC.snow:HC.rock,.62-(a+b*1.4)/(rx*2.4),a,b,.4));else if((a/rx)**2+((b-2)/ry)**2<1)shade(X+a,Y+b,.75)}}}
+  // 7) fog of the unexplored land, dithered at world-px size
+  for(let wy=-NY;wy<H;wy++)for(let wx=0;wx<W;wx++){const d=revealed(wx,wy),th=1+hash(wx>>1,wy>>1)*0.25;if(d>th){const c=tone(HC.fog,d>1.35?1:.5+(hash(wx,wy)-.5),wx,wy,.6);for(let j=0;j<K;j++)for(let i=0;i<K;i++)put(wx*K+i,FY(wy)+j,c)}}
+  cx.putImageData(img,0,0);
+  // details that are still drawn at map scale (quarry terraces, crane, waterfall)
+  cx.save();cx.scale(K,K);cx.translate(0,NY);cliffDetails(cx,season);cx.restore();
+  return cv;
+}
+function treeHD(put,shade,X,Y,R,LF,season,sd){
+  for(let y=-R;y<=R*1.2;y++)for(let x=-R;x<=R*1.4;x++){const q=((x-R*.3)/R)**2+((y-R*.45)/(R*.8))**2;if(q<1)shade(X+x,Y+y,.62)}
+  for(let y=-R-2;y<=R+2;y++)for(let x=-R-2;x<=R+2;x++){const a=Math.atan2(y,x),rr=R*(.9+.1*Math.sin(a*7+sd)+(vn(a*2+sd,1,4)-.5)*.16),d=Math.hypot(x,y);if(d>rr)continue;
+    const cl1=vn((X+x)*.22,(Y+y)*.22,sd&255),lit=(-x-y)/(R*2.2)+(1-d/rr)*.18,t=.42+lit*.9+(cl1-.5)*.55-(d>rr-1.5?.3:0);put(X+x,Y+y,tone(LF,t,X+x,Y+y,.4))
+    if(season==='spring'&&cl1>.62&&hh(X+x,Y+y,1)<.5)put(X+x,Y+y,tone(HC.pink,.3+lit+(cl1-.6)*2,X+x,Y+y,.3));
+    if(season==='winter'&&lit>.12&&cl1>.45)put(X+x,Y+y,tone(HC.snow,.4+lit,X+x,Y+y,.3))}}
+
 function cliffBase(x){return -510+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x>230?Math.round((x-230)*1.6):0)}
-function drawCliff(g,season){const win=season==='winter';
+function drawCliff(g,season){const win=season==='winter';cliffRock(g,season);cliffDetails(g,season)}
+function cliffRock(g,season){const win=season==='winter';
   for(let x=0;x<=300;x++){const b=cliffBase(x);if(b<=-NY)continue;
     for(let y=-NY;y<b;y++){const n=hash(x>>1,(y+(x>>3))>>1),band=((y+Math.round(Math.sin(x*0.05)*3))%9)===0;R(g,x,y,1,1,band?'#7e5038':n<.45?'#a8735a':n<.8?'#9a6a50':'#b88466')}
     R(g,x,b,1,1,'#6a4430');R(g,x,b+1,1,1,'#00000033');if(win&&hash(x,3)<.6)R(g,x,-NY,1,6+Math.round(hash(x,4)*6),'#f4f6f8')}
+}
+function cliffDetails(g,season){const win=season==='winter';
   for(let i=0;i<14;i++){const x=10+hash(i,80)*220,y=-NY+8+hash(i,81)*60;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
   // waterfall into a little pool
   const wx=NB.pool[0];for(let y=-NY+6;y<cliffBase(wx);y++){R(g,wx-2,y,3,1,'#cfe8f8');if(hash(y,7)<.4)R(g,wx-1,y,1,1,'#ffffff')}
@@ -697,13 +768,31 @@ addEventListener('hashchange',routeHash);
 $('ff').addEventListener('input',e=>{offsetDays=+e.target.value;$('ffl').textContent=offsetDays?`+${offsetDays} days`:'today'});
 
 /* ---------- main loop ---------- */
+/* objects and characters: drawn at map scale into a layer, then refined 3x (Scale3x edges + dark contour) so they match the fine ground */
+let LC=null,LG=null,FC=null,FG=null,OUT=null;
+function layerBegin(){const vx=Math.floor(cam.x)-2,vy=Math.floor(cam.y)-2,vw=Math.ceil(innerWidth/cam.z)+5,vh=Math.ceil(innerHeight/cam.z)+5;
+  if(!LC){LC=document.createElement('canvas');LG=LC.getContext('2d',{willReadFrequently:true});FC=document.createElement('canvas');FG=FC.getContext('2d')}
+  if(LC.width!==vw||LC.height!==vh){LC.width=vw;LC.height=vh;FC.width=vw*K;FC.height=vh*K;OUT=FG.createImageData(vw*K,vh*K)}
+  LG.setTransform(1,0,0,1,0,0);LG.clearRect(0,0,vw,vh);LG.setTransform(1,0,0,1,-vx,-vy);LG.imageSmoothingEnabled=false;return{vx,vy,vw,vh}}
+function layerEnd(v){const w=v.vw,h=v.vh,src=new Uint32Array(LG.getImageData(0,0,w,h).data.buffer),O=new Uint32Array(OUT.data.buffer),W3=w*3;O.fill(0);
+  const A=p=>p>>>24;for(let i=0;i<src.length;i++)if(A(src[i])<40)src[i]=0;
+  for(let y=0;y<h;y++){const yu=y>0?y-1:y,yd=y<h-1?y+1:y;for(let x=0;x<w;x++){const E=src[y*w+x],B=src[yu*w+x],H=src[yd*w+x],xl=x>0?x-1:x,xr=x<w-1?x+1:x,D=src[y*w+xl],F=src[y*w+xr];
+    if(!E&&!B&&!D&&!F&&!H)continue;const o=(y*3)*W3+x*3;let e0=E,e1=E,e2=E,e3=E,e5=E,e6=E,e7=E,e8=E;
+    if(B!==H&&D!==F){const Aa=src[yu*w+xl],C=src[yu*w+xr],G=src[yd*w+xl],I=src[yd*w+xr];
+      if(D===B)e0=D;if((D===B&&E!==C)||(B===F&&E!==Aa))e1=B;if(B===F)e2=F;if((D===B&&E!==G)||(D===H&&E!==Aa))e3=D;if((B===F&&E!==I)||(H===F&&E!==C))e5=F;if(D===H)e6=D;if((D===H&&E!==I)||(H===F&&E!==G))e7=H;if(H===F)e8=F}
+    O[o]=e0;O[o+1]=e1;O[o+2]=e2;O[o+W3]=e3;O[o+W3+1]=E;O[o+W3+2]=e5;O[o+2*W3]=e6;O[o+2*W3+1]=e7;O[o+2*W3+2]=e8}}
+  // dark contour one fine pixel outside every solid shape
+  const H3=h*3;for(let y=1;y<H3-1;y++)for(let x=1;x<W3-1;x++){const i=y*W3+x;if(O[i])continue;let n=O[i-1];if(A(n)<255)n=O[i+1];if(A(n)<255)n=O[i-W3];if(A(n)<255)n=O[i+W3];if(A(n)===255)O[i]=(0xff000000|(((n>>>16&255)*.28)<<16)|(((n>>>8&255)*.28)<<8)|((n&255)*.28))>>>0}
+  FG.putImageData(OUT,0,0);ctx.drawImage(FC,v.vx,v.vy,w,h)}
+
 function frame(){
   const t=nowT(),pt=performance.now(),st=stateAt(t);TT=t;const _=0,season=seasonOf(t),P=PALETTE[season];
   if(follow&&pos[follow]){const tx=pos[follow].x-innerWidth/2/cam.z,ty=pos[follow].y-innerHeight/2/cam.z;cam.x+=(tx-cam.x)*0.1;cam.y+=(ty-cam.y)*0.1;clampCam()}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e9e4dc';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(worldFor(season),0,-NY);
+  ctx.drawImage(worldFor(season),0,-NY,W,H+NY);
   for(let i=0;i<46;i++){const y=((hash(i,30)*(H+NY)+pt/60)%(H+NY))-NY,x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
+  const LV=CLASSIC?null:layerBegin(),ctx0=ctx;if(LV)ctx=LG;
   slotTrees(ctx,st,t,P);
   sign(ctx);oakview(ctx);depot(ctx,st);court(ctx,st,pt);
   pos={};for(const c of present(t))pos[c.id]=where(c.id,t,st);const f=pos.fox,n=pos.nutley;
@@ -711,13 +800,14 @@ function frame(){
   const inCab=st.lv.camp>=2&&n.act==='sleep',cpr=activeProject(st,t);camp(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cpr&&cpr.place==='camp'?st.prog/cpr.wood:0);campfire(ctx,pt,isNight(t));hammock(ctx,pt,n.act==='nap'||(n.act==='sleep'&&!inCab),P);
   HARDHAT=!!(n&&n.act==='inspect'&&hardHatSite(st));
   Object.entries(pos).map(([id,p])=>[p,id==='fox'?fox:id==='nutley'?nutley:(g,b,tt)=>badger(g,b,tt,CH[id])]).filter(([p])=>p.x>0).sort((a,b)=>a[0].y-b[0].y).forEach(([p,fn])=>fn(ctx,p,pt));
+  lionCameo(ctx,t);if(LV){ctx=ctx0;layerEnd(LV)}
   for(const c of present(t))if(c.family==='badger'&&pos[c.id].act==='sleep'){const [hx,hy]=st.lv.badgerhouse>=1?NB.house:NB.tent;pos[c.id]={x:hx,y:hy,act:'sleep'}}
   if(inCab)pos.nutley={x:SP.cabin[0],y:SP.cabin[1]};else if(n.act==='nap'||n.act==='sleep')pos.nutley={x:(SP.hammock[0][0]+SP.hammock[1][0])/2,y:SP.hammock[0][1]+4};
   if(f.act==='sleep')pos.fox={x:SP.tent[0],y:SP.tent[1]};
   tags(ctx,st,t);
   if(planMode&&gridCv)ctx.drawImage(gridCv,0,0);
   if(season==='winter')snow(ctx,pt);
-  lionCameo(ctx,t);clouds(ctx,pt);
+  clouds(ctx,pt);
   const hr=townHour(t),night=hr<6||hr>=21?.38:hr<7?.38*(7-hr):hr>=20?.38*(hr-20):0;
   if(night>0){ctx.globalAlpha=night;R(ctx,-50,-NY-50,W+100,H+NY+100,'#14204a');ctx.globalAlpha=1;campfire(ctx,pt,true)}
   const sel=pinned||hot;
@@ -730,7 +820,7 @@ function frame(){
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
 if(location.hash==='#dev'){document.getElementById('tt').style.display=''}
-window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
+window.__lay=()=>({LC,FC,OUT});window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
 }
 </script>
 <script>
