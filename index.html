@@ -170,7 +170,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
     { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
     { "id": "townwell", "name": "The Well", "purpose": "Voted 3–1 at the first town meeting (Nutley wanted a statue). Built from the badgers' stones and the fox's logs.", "runBy": "The town (Nutley 'inspects')", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
-    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [100, -486, 54, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, right by their own food store. Badgers work at night.", "runBy": "Mom Badger", "box": [97, -488, 32, 25], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerstore", "name": "Mushroom & Worm Store", "purpose": "The badgers' pantry under a big mushroom roof. Mom Badger brings the mushrooms she picks and keeps the worm beds in front of the door. The whole family eats here.", "runBy": "Mom Badger", "box": [130, -499, 38, 47], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
@@ -217,7 +218,7 @@ const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],f
 const DY=-240; /* north rocks sit ~85 m from the courthouse */
 const zig=pts=>{const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
   for(let k=0;k<6;k++){const t=k/6,t2=t*t,t3=t2*t;out.push([0,1].map(j=>Math.round(0.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))))}}out.push(pts[pts.length-1]);return out};
-const NB={tent:[112,-236+DY],chest:[128,-230+DY],beds:[[146,-238+DY],[146,-232+DY],[146,-226+DY]],pool:[178,-258+DY],quarry:[[52,-268+DY],[60,-277+DY],[68,-286+DY]],pile:[80,-258+DY],house:[96,-206+DY],
+const NB={tent:[112,-236+DY],store:[149,-241+DY],chest:[160,-235+DY],beds:[[141,-224+DY],[157,-224+DY],[149,-217+DY]],tend:[[128,-222+DY],[146,-230+DY],[136,-215+DY]],pool:[178,-258+DY],quarry:[[52,-268+DY],[60,-277+DY],[68,-286+DY]],pile:[80,-258+DY],house:[96,-206+DY],
   path:zig([[264,152],[262,110],[222,64],[272,10],[212,-50],[262,-110],[196,-170],[238,-236],[170,-300],[206,-360],[146,-410],[118,-464]]),well:[300,270],cart:[316,276]};
 Object.assign(SP.home,{dadbadger:[118,-228+DY],mombadger:[106,-227+DY],kid1:[112,-223+DY],kid2:[120,-222+DY]});
 const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
@@ -265,7 +266,7 @@ const CLASSIC=/classic/.test(location.search);
    AFTER ANY CHANGE TO buildWorldHD, the palettes or the geography: run ground/build.js and raise GROUND_V. ?paint ignores the pictures.
    If a picture is missing or slow, the ground is painted here instead, in slices between frames. Until it is ready worldFor gives the last
    season's ground (null on the very first visit: the loading sign shows). Two seasons are kept, each is ~23 MB. */
-const GROUND_V=1,PAINT=/paint/.test(location.search),pics={};
+const GROUND_V=2,PAINT=/paint/.test(location.search),pics={};
 let job=null,lastWorld=null,paintPct=0;
 function keepWorld(s,c){for(const k of Object.keys(worlds))if(worlds[k]!==lastWorld)delete worlds[k];worlds[s]=c;job=null;return c}
 function groundPic(s){const q=pics[s]={bad:false,t:performance.now()},im=new Image();im.onerror=()=>{q.bad=true};
@@ -334,7 +335,7 @@ function* buildWorldHD(season){
   yield 0.47;
   // 4b) a full meadow (22 Dec 2026): flower patches, garden beds, bushes, mushrooms, stumps, stones, tall grass, reeds, lilies, a lily pond
   const GROVES=[];{const KEEP=[];const add=v=>{if(Array.isArray(v)&&typeof v[0]==='number')KEEP.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(add)};add(SP.home);add([SP.tent,SP.cabin,SP.fire,SP.depot,SP.court,SP.water,SP.fish,SP.sign,SP.oak,...SP.hammock,...SP.berries]);
-   add([NB.tent,NB.chest,NB.pool,NB.pile,NB.house,NB.well,NB.cart,...NB.beds,...NB.quarry]);
+   add([NB.tent,NB.store,NB.chest,NB.pool,NB.pile,NB.house,NB.well,NB.cart,...NB.beds,...NB.quarry]);
    const sp=season==='spring',su=season==='summer',au=season==='autumn';
    const near=(x,y,r)=>{if(revealed(x,y)>.95)return true;if(y<cliffBase(x)+8)return true;if(Math.abs(x-riverX(y))<14+r)return true;
      for(const [a,b] of segs)if(segDist(x,y,a,b)<4+r)return true;for(const p of NB.path)if(Math.abs(p[0]-x)<9+r&&Math.abs(p[1]-y)<9+r&&Math.hypot(p[0]-x,p[1]-y)<5+r)return true;
@@ -534,12 +535,38 @@ function stateAt(t){const target=Math.max(0,Math.floor((t-START)/CYC));
   return sim;
 }
 
+/* ---------- free time: nobody stands still, they stroll around at random (same walk for every viewer) ---------- */
+const ROAM={town:[206,198,372,296],north:[90,-496,204,-449]},roams=new Map();
+/* things nobody walks through: [left, top, right, bottom] */
+const SOLID=[[224,210,256,235],[249,226,263,238],[324,206,360,238],[286,205,322,217],[213,152,266,197],[276,128,332,187],[328,164,356,190],[286,254,336,280],[160,240,230,288],
+  [99,-490,125,-469],[133,-499,168,-472],[132,-468,166,-453],[164,-507,192,-490],[81,-461,111,-437],[72,-504,90,-492],[158,-460,186,-440]];
+const solid=(x,y)=>x>riverX(y)-20||y<cliffBase(x)+9||SOLID.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
+/* is the straight way free? (starting next to a wall is fine, walking into one is not) */
+function wayFree(a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3)||1;let out=false;for(let i=0;i<=n;i++){const s=solid(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n);if(s&&(out||i===n))return false;if(!s)out=true}return true}
+/* where a character stands when cycle c begins: at the job of the cycle before, somewhere in the open between two free cycles, else at home */
+const STROLL=new Set(['drink','eat','play','wander','gather','inspect','pose','mushroom']);
+function startSpot(id,c){const ch=CH[id],home=SP.home[id];if(id==='fox'||c<1)return home; // the fox's plan depends on the woodpile, so it always starts at the fire
+  const st={cart:0},prev=plan(id,c-1,st),now=plan(id,c,st);if(prev==='quarry')return NB.quarry[(c-1)%3];if(prev==='worms')return NB.tend[(c-1)%3];
+  if(!STROLL.has(prev)||!STROLL.has(now))return home;const sd=600+D.characters.indexOf(ch);
+  for(let k=0;k<8;k++){const p=[home[0]+(hash(c*8+k,sd)-.5)*80,home[1]+(hash(c*8+k,sd+20)-.5)*50],Z=ROAM[ch.family==='badger'?'north':'town'];if(p[0]>Z[0]&&p[0]<Z[2]&&p[1]>Z[1]&&p[1]<Z[3]&&!solid(...p))return p}return home}
+/* strolls from `pos` at second t until the cycle ends, and stops where the next one begins */
+function roamLegs(id,c,pos,t){const key=[id,c,pos,t.toFixed(2)].join();let L=roams.get(key);if(L)return L;L=[];
+  const ch=CH[id],kid=ch.look==='kid',home=startSpot(id,c+1),Z=ROAM[ch.family==='badger'?'north':'town'],sd=500+D.characters.indexOf(ch),end=CYC/1000;let n=c*400,flip=false;const rnd=()=>hash(n++,sd);
+  const leg=(to,act,sp)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);flip=to[0]<pos[0];L.push({t0:t,t1:t+d/sp,a:pos,b:to,act,flip,idle:1});t+=d/sp;pos=to},wait=(s,act)=>{L.push({t0:t,t1:t+s,a:pos,b:pos,act,flip,idle:1});t+=s};
+  const spot=near=>{const a=rnd()*6.283,r=10+rnd()*32;return near?[pos[0]+Math.cos(a)*r,pos[1]+Math.sin(a)*r*.7]:[Z[0]+rnd()*(Z[2]-Z[0]),Z[1]+rnd()*(Z[3]-Z[1])]},inZ=p=>p[0]>=Z[0]&&p[0]<=Z[2]&&p[1]>=Z[1]&&p[1]<=Z[3];
+  while(t<end-14-2.2*Math.hypot(home[0]-pos[0],home[1]-pos[1])/ch.speed){let to=null;for(let k=0;k<12&&!to;k++){const p=spot(rnd()<.65);if(inZ(p)&&wayFree(pos,p))to=p}
+    if(to){const run=kid&&rnd()<.55;leg(to,run?'play':'walk',ch.speed*(run?1.35:.75))}wait(kid?1+rnd()*5:3+rnd()*10,'look')}
+  if(!wayFree(pos,home))for(let k=0;k<60;k++){const p=spot(k%2);if(inZ(p)&&wayFree(pos,p)&&wayFree(p,home)){leg(p,'walk',ch.speed);break}}
+  leg(home,'walk',ch.speed);wait(CYC/1000,id==='fox'?'rest':'look');
+  if(roams.size>60)roams.clear();roams.set(key,L);return L}
+
 /* ---------- moving a character through its current cycle ---------- */
 const OFS={nutley:[-12,-1],fox:[12,-3],dadbadger:[-6,8],mombadger:[6,8],kid1:[-15,11],kid2:[15,11]};
 function route(id,c,act,st){
-  const H0=SP.home[id],sp=CH[id].speed,wp=[];let t=0,pos=H0;
+  const H0=SP.home[id],sp=CH[id].speed,wp=[];let t=0,pos=startSpot(id,c);
   const go=(to,carry)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);wp.push({t0:t,t1:t+d/sp,a:pos,b:to,act:carry||'walk'});t+=d/sp;pos=to};
   const stay=(s,a)=>{wp.push({t0:t,t1:t+s,a:pos,b:pos,act:a});t+=s};
+  const roam=()=>wp.push(...roamLegs(id,c,pos,t));
   const ti=act==='plant'?firstStump(st):chooseTree(st),slot=LOG[Math.max(0,ti)],near=[slot[0]+8,slot[1]+2];
   if(act==='away')return[{t0:0,t1:1e9,a:[-99,-99],b:[-99,-99],act:'away'}];
   const toNorth=()=>{go([264,pos[1]>200?240:pos[1]]);for(const p of NB.path)if(p[1]<pos[1]+1)go(p)},fromNorth=()=>{for(const p of [...NB.path].reverse())go(p);go([264,200])};
@@ -549,38 +576,37 @@ function route(id,c,act,st){
   if(act==='vote'){const k=c-Math.floor((VOTE.t-START)/CYC),n=Math.round(VOTE.minutes*60/(CYC/1000)),o=OFS[id],sp2=[VOTE.spot[0]+o[0],VOTE.spot[1]+o[1]];
     if(k<=0){if(CH[id].family){fromNorth();go([264,240])}go(sp2);stay(600,'vote')}else{pos=sp2;stay(600,'vote')}
     if(k>=n-1){if(CH[id].family){go([264,240]);toNorth()}go(H0);stay(600,CH[id].family?'sleep':'rest')}return wp}
-  if(CH[id].family==='badger')return routeB(id,c,act,st,wp,go,stay,()=>pos,p=>pos=p,toNorth,fromNorth);
+  if(CH[id].family==='badger')return routeB(id,c,act,st,wp,go,stay,()=>pos,p=>pos=p,toNorth,fromNorth,roam);
   if(act==='sleep'){stay(600,'sleep')}
-  else if(act==='chop'){go(near);stay(150,'chop');go(SP.depot,'carry');stay(3,'drop');go(H0);stay(600,'rest')}
-  else if(act==='drink'&&st.lv.townwell>=1){go([NB.well[0]+(id==='fox'?9:-9),NB.well[1]+2]);stay(30,'drink');go(H0);stay(600,id==='nutley'?'nap':'rest')}
-  else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');go(H0);stay(600,id==='nutley'?'nap':'rest')}
-  else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');go(H0);stay(600,'nap')}
-  else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');go(H0);stay(600,id==='nutley'?'nap':'rest')}
-  else if(act==='fish'){go(SP.fish);stay(600,'fish');go(H0);stay(600,'rest')}
-  else if(act==='plant'){go(near);stay(40,'plant');go(H0);stay(600,'rest')}
+  else if(act==='chop'){go(near);stay(150,'chop');go(SP.depot,'carry');stay(3,'drop');roam()}
+  else if(act==='drink'&&st.lv.townwell>=1){go([NB.well[0]+(id==='fox'?9:-9),NB.well[1]+2]);stay(30,'drink');roam()}
+  else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');roam()}
+  else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');roam()}
+  else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');roam()}
+  else if(act==='fish'){go(SP.fish);stay(CYC/1000-2*t-3,'fish');go(H0);stay(600,'rest')}
+  else if(act==='plant'){go(near);stay(40,'plant');roam()}
   else if(act==='nap'){stay(600,'nap')}
-  else if(act==='wander'){for(let i=0;i<6;i++)go([250+hash(c,i*2)*110,200+hash(c,i*2+1)*90]);go(H0);stay(600,'nap')}
-  else if(act==='inspect'&&id==='nutley'&&hardHatSite(st)){const s=hardHatSite(st);go([s[0]-10,s[1]+4]);stay(60,'inspect');go(H0);stay(600,'nap')}
-  else if(act==='inspect'){go([SP.depot[0]+12,SP.depot[1]+10]);stay(40,'inspect');go(H0);stay(600,'nap')}
-  else if(act==='pose'){go([SP.court[0],SP.court[1]+10]);stay(40,'pose');go(H0);stay(600,'nap')}
+  else if(act==='wander')roam()
+  else if(act==='inspect'&&id==='nutley'&&hardHatSite(st)){const s=hardHatSite(st);go([s[0]-10,s[1]+4]);stay(60,'inspect');roam()}
+  else if(act==='inspect'){go([SP.depot[0]+12,SP.depot[1]+10]);stay(40,'inspect');roam()}
+  else if(act==='pose'){go([SP.court[0],SP.court[1]+10]);stay(40,'pose');roam()}
   return wp;
 }
 /* where Nutley goes to "inspect" in his hard hat: an open building site with stone in it */
 function hardHatSite(st){const w=projOf(st,'townwell');if(w&&w.on)return NB.well;const b=projOf(st,'badgerhouse');if(b&&b.on&&(b.wood||b.stone))return NB.house;return null}
-function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth){const H0=SP.home[id];
+function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth,roam){
   if(act==='sleep'){stay(600,'sleep');return wp}
-  if(act==='drink'){go([NB.pool[0]+(hash(c,id.length)*8-4),NB.pool[1]+5]);stay(40,'drink');go(H0);stay(600,'rest');return wp}
-  if(act==='eat'){go([NB.chest[0]-4,NB.chest[1]+4]);stay(50,'eat');go(H0);stay(600,'rest');return wp}
+  if(act==='drink'){go([NB.pool[0]+(hash(c,id.length)*8-4),NB.pool[1]+5]);stay(40,'drink');roam();return wp}
+  if(act==='eat'){go([NB.chest[0]-4,NB.chest[1]+4]);stay(50,'eat');roam();return wp}
   if(act==='quarry'){const q=NB.quarry[c%3];go(q);stay(600,'quarry');return wp}
-  if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();go(H0);stay(600,'rest');return wp}
-  if(act==='worms'){const b=NB.beds[c%3];go([b[0]-6,b[1]+1]);stay(600,'worms');return wp}
-  if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+DY+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
-  if(act==='play'){const m=CH.mombadger&&where('mombadger',START+c*CYC+1,st),cx=m&&m.x>0?m.x:H0[0],cy=m&&m.y>0?m.y:H0[1];for(let i=0;i<8;i++)go([cx-14+hash(c,i*5+id.length)*28,cy-6+hash(c,i*5+id.length+1)*16],'play');go(H0);stay(600,'rest');return wp}
-  stay(600,'rest');return wp}
+  if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();roam();return wp}
+  if(act==='worms'){go(NB.tend[c%3]);stay(600,'worms');return wp}
+  if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+DY+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');roam();return wp}
+  roam();return wp} // the kids, and anyone else without a job
 function where(id,t,st){
   const c=Math.floor((t-START)/CYC),u=(t-START-c*CYC)/1000,act=plan(id,c,st),wp=route(id,c,act,st);
-  for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,flip:w.b[0]<w.a[0],u,c}}
-  const l=wp[wp.length-1];return{x:l.b[0],y:l.b[1],act:l.act,plan:act,u,c};
+  for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,flip:w.flip===undefined?w.b[0]<w.a[0]:w.flip,idle:w.idle,u,c}}
+  const l=wp[wp.length-1];return{x:l.b[0],y:l.b[1],act:l.act,plan:act,flip:l.flip,idle:l.idle,u,c};
 }
 function needs(id,t,st,w){
   const ch=D.characters.find(x=>x.id===id),c=w.c,u=w.u/600;
@@ -590,7 +616,7 @@ function needs(id,t,st,w){
   mood=Math.max(5,Math.min(100,Math.round(mood-(thirst<30?15:0)-(hunger<30?15:0))));
   return{thirst,hunger,mood};
 }
-const LABEL={away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
+const LABEL={look:'Looking around',away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
 
 /* ---------- sprites ---------- */
 function fox(g,f,t){
@@ -669,7 +695,7 @@ function court(g,st,t){const lv=st.lv.court,x=280,y=144,pr=activeProject(st,t),b
   R(g,x+24,y-12,1,8,'#3a2a1a');R(g,x+25,y-12,lv>=2?9:6,4,Math.floor(t/400)%2?'#f2c14e':'#e8b03a');text(g,'COURT',x+14,y+12,'#f7e6bb');
   if(lv>=2)for(const cx of [6,12,36,42])R(g,x+cx,y+18,2,14,'#e8d8a8');
   R(g,x+50,y+22,22,12,'#c89a5a');R(g,x+52,y+34,2,5,'#6d421f');R(g,x+66,y+34,2,5,'#6d421f');text(g,'#1',x+52,y+24,'#a8322a');R(g,x+61,y+25,9,1,'#2a1a10');R(g,x+61,y+28,7,1,'#2a1a10')}
-function slotTrees(g,st,t,P){const c=Math.floor((t-START)/CYC),fx=where('fox',t,st),ci=fx.plan==='chop'&&chooseTree(st)>=0&&st.trees[chooseTree(st)].hp<=1?chooseTree(st):-1,done=fx.act==='carry'||fx.act==='drop'||fx.act==='rest'||(fx.act==='walk'&&fx.u>100);
+function slotTrees(g,st,t,P){const c=Math.floor((t-START)/CYC),fx=where('fox',t,st),ci=fx.plan==='chop'&&chooseTree(st)>=0&&st.trees[chooseTree(st)].hp<=1?chooseTree(st):-1,done=fx.act==='carry'||fx.act==='drop'||fx.act==='rest'||fx.idle||(fx.act==='walk'&&fx.u>100);
   LOG.forEach(([x,y],i)=>{let tr=st.trees[i];if(i===ci&&done)tr={s:'stump'};
     if(tr.s==='tree')drawTree(g,x,y,7,P);
     else if(tr.s==='sap'){const f=Math.max(0,(tr.g||0)/GROW);if(f<0.5){R(g,x,y,1,3,'#4a8a3a');R(g,x-1,y,3,1,'#5aa35c')}else drawTree(g,x,y,3+Math.round(f*3),P)}
@@ -679,6 +705,7 @@ function tags(g,st,t){const pr=activeProject(st,t);
   const at={court:[304,CLASSIC?120:117],depot:[238,CLASSIC?150:146],camp:[240,206],cabin:[342,CLASSIC?203:199],sign:[196,312],well:[383,234]};
   for(const id of ['townwell','badgerhouse']){const q=projOf(st,id),xy=id==='townwell'?[NB.well[0],NB.well[1]-20]:[NB.house[0],NB.house[1]-24];
     if(q&&q.on&&(id==='townwell'||q.wood||q.stone))levelTag(g,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
+  if(ARR[0]&&t>=ARR[0].t)levelTag(g,NB.store[0],NB.store[1]-25,`STORE ${st.mush}/${D.mushrooms.chestCap}`);
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
     if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`+(st.quarried?` STONE ${st.stone}`:'');
     const cabB=pr&&pr.place==='camp';if(p.id==='cabin')s=st.lv.camp>=2?'HOME':(cabB?`HOUSE ${st.prog}/${pr.wood}`:'');if(p.id==='camp'&&(lv>=2||cabB))continue;if(p.id==='sign'||p.id==='well'||(p.id==='cabin'&&!s))continue;levelTag(g,at[p.id][0],at[p.id][1],s,(pr&&pr.place===p.id)||(p.id==='cabin'&&cabB)?'#f7e6bb':'#f2c14e')}}
@@ -781,6 +808,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='townwell'){const q=projOf(st,'townwell');status=st.lv.townwell>=1?'Finished · everyone drinks here now':q&&q.on?`Under construction: ${projTxt(q)}`:'Voted 3–1! Building starts at night'}
     if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
     if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
+    if(d.id==='badgerstore')status=`${st.mush} mushrooms · ${D.wormBeds.beds*D.wormBeds.perBed} worms`;
     if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
     if(pr&&pr.place===d.id&&!['townwell','badgerhouse'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
     const rows=[['Run by',d.runBy],['Status',status]];
@@ -788,10 +816,11 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
     if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
     if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
-    if(d.id==='badgercamp'){const W=D.wormBeds;rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`]);rows.push(['Mushroom chest',`${st.mush}/${D.mushrooms.chestCap}`]);rows.push(['Hours','Badgers sleep by day and work at night'])}
+    if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
+    if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${st.mush}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
   else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
-    $('cp').textContent=LABEL[w.act]||w.act;
+    $('cp').textContent=w.idle&&w.act==='walk'?'Wandering around':LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
     $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
     $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${String(d.awake[1]).padStart(2,'0')}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
@@ -824,7 +853,8 @@ let TT=0;function frontView(p,st,t){if(!CLASSIC)return frontHD(p,st,t);const g=f
     else if(q&&q.on){E(g,100,94,30,6,'#24160e');for(let i=0;i<Math.round(q.stone/q.p.stone*10);i++)E(g,70+i*6.5,90,4,3,'#9c9c96');for(let i=0;i<q.wood;i++)E(g,30+(i%5)*9,94-Math.floor(i/5)*6,5,3,'#8a5a2a');R(g,140,84,26,10,'#8a5a2a');E(g,146,96,3,3,'#3a2a1a');E(g,160,96,3,3,'#3a2a1a');for(let i=0;i<Math.min(5,st.stone);i++)E(g,144+i*4,82,3,2,'#a8a8a2')}
     else{R(g,84,70,32,14,'#c89a5a');text(g,'SOON',92,74,'#2a1a10')}
     R(g,172,60,3,36,'#6d421f');R(g,158,46,32,16,'#f2c14e');big('WELL',174,50,'#2a1a10')}
-  if(p.id==='badgercamp'){poly(g,[[30,96],[62,50],[94,96]],'#4f8a3a');poly(g,[[30,96],[62,50],[58,96]],'#68a64a');R(g,58,74,9,22,'#24361a');
+  if(p.id==='badgercamp'){poly(g,[[30,96],[62,50],[94,96]],'#4f8a3a');poly(g,[[30,96],[62,50],[58,96]],'#68a64a');R(g,58,74,9,22,'#24361a')}
+  if(p.id==='badgerstore'){R(g,40,60,46,36,'#f0e0c0');E(g,63,60,40,8,'#c83a2a');R(g,56,74,14,22,'#4a2a1a');
     for(let i=0;i<3;i++){R(g,108+i*28,90,24,6,'#5a3a22');for(let k=0;k<4;k++)R(g,111+i*28+k*5,91,3,1,'#e88aa0')}R(g,170,78,22,14,'#8a5a2a');R(g,170,78,22,3,'#a87440');R(g,179,83,4,3,'#f2c14e')}
   if(p.id==='quarry'){R(g,0,0,200,96,'#a8735a');for(let y=6;y<96;y+=9)R(g,0,y,200,1,'#7e5038');for(let i=0;i<3;i++)R(g,90+i*22,96-(i+1)*14,110-i*22,14,'#c89a72');R(g,170,8,4,52,'#6d421f');R(g,140,8,34,3,'#6d421f');R(g,144,11,1,20,'#c8c0b8');R(g,140,31,9,6,'#7a5a3a');for(let y=46;y<96;y+=6)R(g,96,y,12,2,'#a87a4a')}
   if(p.id==='badgerhouse'){if(st.lv.badgerhouse>=1){R(g,50,54,100,42,'#9c9c96');poly(g,[[40,56],[100,26],[160,56]],'#6d4a2a');E(g,100,84,10,14,'#3a2418');R(g,120,64,14,10,'#f2c14e')}else{const q=projOf(st,'badgerhouse'),pp=q?Math.min(1,q.stone/q.p.stone):0,rows=Math.floor(pp*8);for(let r=0;r<rows;r++)for(let c=0;c<100;c+=10)R(g,50+c+(r%2?5:0),90-r*5,9,4,'#9c9c96');if(!rows){R(g,84,70,32,14,'#c89a5a');text(g,'SOON',92,74,'#2a1a10')}}}
@@ -919,7 +949,7 @@ const sleepZ=(g,x,y,t)=>{const z=(t/800)%3;sprite(g,'zz',x+z,y-z*4,[-1,-1,5,7],q
 /* --- trees of the logging grove and the hammock --- */
 function treeSpr(g,x,y,r,season,sd){r=Math.round(r);const b=Math.ceil(r*1.6)+2;sprite(g,'tree'+[r,season,sd],x,y,[-b,-b,b,b],q=>{const R=r*K;treeHD((X,Y,c)=>q.put(X,Y,c),()=>{},0,0,R,HC.leaf[season],season,sd);q.shadow(R*.3,R*.45,R,R*.8)})}
 /* the grove's slots as they look right now (the tree being felled turns into a stump when the fox walks off with the log) */
-function slotStates(st,t){const fx=where('fox',t,st),k=chooseTree(st),ci=fx.plan==='chop'&&k>=0&&st.trees[k].hp<=1?k:-1,done=fx.act==='carry'||fx.act==='drop'||fx.act==='rest'||(fx.act==='walk'&&fx.u>100);return st.trees.map((tr,i)=>i===ci&&done?{s:'stump'}:tr)}
+function slotStates(st,t){const fx=where('fox',t,st),k=chooseTree(st),ci=fx.plan==='chop'&&k>=0&&st.trees[k].hp<=1?k:-1,done=fx.act==='carry'||fx.act==='drop'||fx.act==='rest'||fx.idle||(fx.act==='walk'&&fx.u>100);return st.trees.map((tr,i)=>i===ci&&done?{s:'stump'}:tr)}
 function slotTreesHD(g,st,t,season){const win=season==='winter',S=slotStates(st,t);
   LOG.forEach(([x,y],i)=>{const tr=S[i],gr=tr.s==='sap'?Math.max(0,(tr.g||0)/GROW):0;
     if(tr.s==='tree')treeSpr(g,x,y,7,season,i*37+5);else if(tr.s==='sap'&&gr>=.5)treeSpr(g,x,y,3+Math.round(gr*3),season,i*37+5);
@@ -1033,12 +1063,25 @@ function northCampHD(g,st,t,pt,season){const A=ARR[0];if(!A||t<A.t)return;const 
   NB.beds.forEach(([bx,by],i)=>sprite(g,'bed'+i,bx,by,[-8,-4,8,4],q=>{q.rect(-20,-7,40,13,(X,Y)=>tone(HC.soil,.22+(vn(X*.3,Y*.3,i+91)-.5)*.5,X,Y,.5));q.rect(-21,-8,42,2,MT.wood[4]);q.rect(-21,5,42,3,MT.wood[2]);q.rect(-21,-8,2,15,MT.wood[3]);q.rect(19,-8,2,15,MT.wood[1]);
     for(let k=0;k<5;k++){const X=-15+k*7,Y=-2+(hh(k,i,92)*5|0);if(hh(k,i,93)<.75)for(let j=0;j<5;j++)q.put(X+j,Y+(j&2?1:0),j?'#e88aa0':'#ffb8c4');else{q.rect(X,Y-2,1,3,'#5aa35c');q.put(X+1,Y-3,'#7fc05e')}}}));
   tentHD(g,NB.tent[0],NB.tent[1],MT.green2,'B'+(win?'winter':''));
-  const m=st.mush>8?2:st.mush>0?1:0,shroom=(q,X,Y)=>{q.rect(X-1,Y,3,4,'#f7f2e8');q.ell(X,Y-1,4,2.6,'#c83a2a');q.put(X-1,Y-2,'#fff');q.put(X+2,Y-1,'#fff')};
-  sprite(g,'chest'+m,...NB.chest,[-7,-9,7,5],q=>{q.shadow(1,7,15,4);if(m)shroom(q,-6,-13);if(m>1){shroom(q,5,-13);shroom(q,0,-15)}q.rect(-12,-10,25,16,planksM(MT.wood,6));q.rect(-12,-10,25,3,MT.wood[4]);q.rect(-12,-4,25,1,MT.wood[0]);for(const a of [-10,9])q.rect(a,-10,2,16,MT.stone[2]);q.rect(-1,-5,4,5,'#f2c14e');q.put(0,-3,'#5a3a10')});
+  storeHD(g,st,win);
   const dad=pos.dadbadger,away=dad&&['cart','unload'].includes(dad.act)&&Math.hypot(dad.x-NB.pile[0],dad.y-NB.pile[1])>6;
   if(!away){const k=Math.min(6,st.cart);sprite(g,'cart'+k,...NB.pile,[-7,-8,7,6],q=>{q.shadow(0,12,17,4);cartHD(q,0,0,k)})}
   badgerHouseHD(g,st,t,season);
   if(present(t).filter(c=>c.family==='badger').every(c=>!pos[c.id]||pos[c.id].act==='sleep')){const [zx,zy]=st.lv.badgerhouse>=1?NB.house:NB.tent;sleepZ(g,zx+8,zy-16,pt)}}
+/* the mushroom and worm store: a round pantry under a mushroom cap, a barrel of worms on the left, the mushroom crate on the right */
+const capHD=(q,x,y,rx,ry,sp)=>{q.poly([[x-rx+3,y-1],[x+rx-2,y-1],[x+rx*.55,y+ry*.2],[x-rx*.55,y+ry*.2]],(X,Y)=>Math.round((X-x)*(1-(Y-y)/ry*1.6))%5?MT.cream[1]:MT.cream[0]);
+  q.ell(x,y,rx,ry,(X,Y)=>Y>y?null:tone(CAPR,.6-(X-x)/rx*.26-(Y-y)/ry*.36+(Y>y-ry*.1?-.25:0)-.12+(vn(X*.12,Y*.12,98)-.5)*.16,X,Y,.25));
+  for(const [u,v,r] of sp){const a=x+u*rx,b=y-v*ry,R2=r*rx;q.ell(a,b,R2,R2*.68,'#d8c4a8');q.ell(a-R2*.08,b-R2*.08,R2*.88,R2*.56,'#fbf4e4')}},CAPR=ramp('#7c1f1a #a42c22 #c83a2a #de5440 #f07a5e'),CAPS=[[-.6,.36,.13],[-.24,.74,.15],[.2,.4,.17],[.52,.66,.1],[.74,.2,.1],[-.22,.2,.09]];
+const wormHD=(q,x,y,L,k)=>{for(let j=0;j<L;j++)q.rect(x+j,y+Math.round(Math.sin(j*.9+x)*1.2),1,k,j?(j%5===4?'#ffb8c4':'#e88aa0'):'#ffd0d8')};
+function storeHD(g,st,win){const n=Math.min(8,Math.ceil(st.mush/5));sprite(g,'store'+[n,win],...NB.store,[-16,-19,18,9],q=>{q.shadow(4,20,46,6);
+    q.rect(-21,-12,43,33,(X,Y)=>tone(MT.cream,.66-X*.012+(vn(X*.2,Y*.2,99)-.5)*.3,X,Y,.3));q.rect(-22,14,45,7,blocksM(MT.stone,8,4));
+    capHD(q,0,-14,40,37,CAPS);
+    q.ell(-5,6,9,10,MT.wood[1]);q.rect(-14,6,19,15,MT.wood[1]);q.ell(-5,6,7,8,planksM(MT.brown,4));q.rect(-12,6,15,15,planksM(MT.brown,4));q.rect(0,11,2,3,'#f2c14e');
+    q.rect(8,-3,12,12,MT.wood[1]);q.rect(9,-2,10,10,MT.pale[3]);wormHD(q,10,3,8,2); // worm sign
+    q.rect(-39,4,15,17,planksM(MT.wood,4));q.rect(-40,8,17,2,MT.stone[1]);q.rect(-40,16,17,2,MT.stone[1]);q.ell(-32,4,7.5,3,HC.soil[1]);wormHD(q,-37,3,6,2);wormHD(q,-31,1,6,2);q.rect(-34,-2,2,5,'#e88aa0');q.rect(-34,-3,2,1,'#ffd0d8');
+    for(let i=n-1;i>=0;i--){const X=29+(i%4)*5+(i>3?2:0),Y=i>3?0:6;q.rect(X-1,Y,3,4,'#f7f2e8');q.ell(X,Y-1,3.4,2.6,'#c83a2a');q.put(X-1,Y-2,'#ffffff');q.put(X+2,Y-1,'#ffffff')}
+    q.rect(25,8,23,13,planksM(MT.wood,6));q.rect(25,8,23,2,MT.wood[4]);q.rect(25,14,23,1,MT.wood[0]);for(const a of [25,46])q.rect(a,8,2,13,MT.wood[1]);
+    if(win)q.snow(-38,38,-54,-18,5)})}
 function badgerHouseHD(g,st,t,season){const [x,y]=NB.house,q0=projOf(st,'badgerhouse'),win=season==='winter';
   if(st.lv.badgerhouse>=1){sprite(g,'bhouse'+win,x,y,[-18,-19,18,12],q=>{q.shadow(5,22,42,8);q.rect(-30,-42,10,20,blocksM(MT.stone,5,5));q.rect(-32,-43,14,3,MT.stone[4]);q.rect(-36,-16,73,38,blocksM(MT.stone,11,7));for(let X=-36;X<37;X++)q.rect(X,-13,1,3,MT.stone[0]);
       q.poly([[-46,-12],[0,-45],[46,-12]],tilesM(MT.brown,X=>X<0?.12:-.12));for(const s of [-1,1])q.line(s*45,-13,0,-45,3,s<0?MT.brown[4]:MT.brown[1]);q.rect(-44,-13,89,3,MT.wood[1]);
@@ -1263,11 +1306,25 @@ const FRONT={
       gable(q,166,434,300,136,56,tilesM(MT.red,X=>X<300?.12:-.1),MT.wood);q.ell(300,108,9,11,'#c8823a');q.ell(300,101,11,5,MT.wood[2]);q.rect(299,92,3,5,MT.wood[2]);feet(q,176,210,294,win);feet(q,392,424,294,win);if(win)q.snow(166,434,50,138,8)}
     else{q.ell(300,284,96,17,HC.soil[4]);q.ell(300,282,82,12,HC.soil[1]);q.ell(300,285,68,8,'#24160e');for(let i=0;i<sn;i++){const a=i/16*6.283+3.4;boulder(q,300+Math.cos(a)*88,283+Math.sin(a)*13,10,7.5)}logPile(q,70,293,5,wd,9);for(const s of [-1,1])q.line(300+s*62,292,300,190,6,MT.wood[s<0?3:2]);q.rect(292,188,17,6,MT.wood[4]);q.line(300,194,300,262,1,'#d8c8a0');q.rect(293,256,15,14,planksM(MT.wood,4));boulder(q,190,284,14,9)}
     beam(q,492,206,88,9);signHD(q,442,152,112,56,'','#2a1a10',5,['#a8761e','#c8942c','#e8b03a','#f2c14e','#ffe08a'].map(hx));q.txt('WELL',on||built?488:468,170,'#2a1a10',on||built?4:4);if(on||built)nutFace(q,464,184);feet(q,476,520,293,win)}]},
-  badgercamp:(st,c)=>{const m=Math.min(6,Math.ceil(st.mush/6));return[[m,c.win],q=>{tentBig(q,130,290,MT.green2,c.win);
-    for(let i=0;i<3;i++){const x=262+i*76;q.shadow(x+33,292,40,6);q.rect(x,262,66,18,at((X,Y)=>tone(HC.soil,.26+(vn(X*.3,Y*.3,86+i)-.5)*.6,X,Y,.5),0,0));for(let k=0;k<5;k++){const X=x+6+k*12,Y=266+(hh(k,i,87)*7|0);if(hh(k,i,88)<.65)for(let j=0;j<9;j++)q.rect(X+j,Y+Math.round(Math.sin(j*.9+k)*1.4),1,2,j?j===4?'#ffb8c4':'#e88aa0':'#ffd0d8');else{q.rect(X,Y-7,1,8,'#458a3c');q.ell(X-2,Y-7,2.4,1.4,'#5fa64a');q.ell(X+3,Y-8,2.4,1.4,'#7fc05e')}}
+  badgercamp:(st,c)=>['',q=>{tentBig(q,146,290,MT.green2,c.win);
+    // washing line with the family's things, and log seats
+    for(const x of [306,560])beam(q,x,176,116,7);const sag=x=>186+Math.sin((x-309)/254*3.1416)*12;for(let x=309;x<563;x++)q.rect(x,sag(x)|0,1,2,'#e6d3a0');
+    const shirt=(x,w,h,col,dk)=>{const y=(sag(x+w/2)|0)+1;q.poly([[x-9,y+4],[x,y],[x+w,y],[x+w+9,y+4],[x+w+6,y+15],[x+w,y+12],[x+w,y+h],[x,y+h],[x,y+12],[x-6,y+15]],(X,Y)=>X>x+w*.7||Y>y+h-4?dk:col);q.ell(x+w/2,y,5,3,dk);for(const X of [x+1,x+w-3])q.rect(X,y-4,3,7,MT.pale[4])};
+    shirt(334,34,48,'#e8b03a','#c08422');shirt(398,30,56,'#f08ab8','#c8648f');shirt(456,20,30,'#6aa9dd','#4680b4');shirt(504,16,25,'#7fc05e','#569640');
+    q.shadow(440,293,66,6);for(const x of [392,486]){q.rect(x-15,270,31,22,planksM(MT.wood,6));q.ell(x,270,15,5,MT.pale[3]);q.ell(x,270,9,3,MT.pale[1]);q.ell(x,270,6,2,MT.pale[3])}
+    lantern(q,268,280,1);feet(q,314,372,293,c.win);feet(q,508,556,293,c.win);if(c.win)q.snow(376,502,262,270,3)}],
+  badgerstore:(st,c)=>{const n=Math.min(12,Math.ceil(st.mush/3.4));return[[n,c.win],q=>{q.shadow(206,293,150,10);
+    q.rect(126,170,149,122,(X,Y)=>tone(MT.cream,.72-(X-126)*.0028+(vn(X*.09,Y*.09,99)-.5)*.34,X,Y,.35));q.rect(122,268,157,24,at(blocksM(MT.stone,20,12),122,268));
+    capHD(q,200,168,142,116,CAPS);
+    // open door: shelves with the mushrooms in stock
+    q.ell(186,214,36,30,MT.wood[1]);q.rect(150,214,73,78,MT.wood[1]);q.ell(186,214,31,25,MT.dark[0]);q.rect(155,214,63,78,MT.dark[0]);
+    for(let k=0;k<3;k++){const y=228+k*24;for(let i=0;i<4;i++)if(k*4+i<n)shroomHD(q,164+i*15,y,7);q.rect(155,y,63,4,MT.wood[3]);q.rect(155,y+4,63,1,MT.wood[1])}
+    window2(q,238,212,22,26,1,0,c.win);
+    for(const x of [40,78]){barrel(q,x,293);q.ell(x,266,9,4,HC.soil[1]);for(const [u,v] of [[-8,-3],[0,-5],[-4,1]])for(let j=0;j<10;j++)q.rect(x+u+j,266+v+Math.round(Math.sin(j*.8+u)*1.6),1,3,j?(j%5===4?'#ffb8c4':'#e88aa0'):'#ffd0d8')}
+    const m=Math.min(6,Math.ceil(st.mush/6));for(let i=0;i<m;i++)shroomHD(q,304+i*8,268-(i&1)*4,7);crateHD(q,294,292,56,26);
+    for(let i=0;i<3;i++){const x=366+i*76;q.shadow(x+33,292,40,6);q.rect(x,262,66,18,at((X,Y)=>tone(HC.soil,.26+(vn(X*.3,Y*.3,86+i)-.5)*.6,X,Y,.5),0,0));for(let k=0;k<5;k++){const X=x+6+k*12,Y=266+(hh(k,i,87)*7|0);if(hh(k,i,88)<.65)for(let j=0;j<9;j++)q.rect(X+j,Y+Math.round(Math.sin(j*.9+k)*1.4),1,2,j?j===4?'#ffb8c4':'#e88aa0':'#ffd0d8');else{q.rect(X,Y-7,1,8,'#458a3c');q.ell(X-2,Y-7,2.4,1.4,'#5fa64a');q.ell(X+3,Y-8,2.4,1.4,'#7fc05e')}}
       q.rect(x-3,260,72,3,MT.wood[4]);q.rect(x-4,279,74,13,at(logsM(MT.wood,7),0,278));for(const X of [x-5,x+66])beam(q,X,257,36,6)}
-    q.shadow(528,292,40,7);for(let i=0;i<m;i++)shroomHD(q,504+i*9,262-(i&1)*3,7);q.rect(494,260,64,32,planksM(MT.wood,8));q.rect(492,256,68,7,MT.wood[4]);q.rect(492,262,68,2,MT.wood[1]);for(const x of [500,546])q.rect(x,256,5,36,MT.stone[2]);q.rect(521,260,10,11,'#f2c14e');q.rect(525,264,2,4,'#5a3a10');
-    for(const [x,s] of [[240,8],[249,5],[572,7]])shroomHD(q,x,293,s);lantern(q,226,280,1);feet(q,564,594,293,c.win);if(c.win)q.snow(490,562,250,264,3)}]},
+    lantern(q,284,250,1);q.line(278,244,284,244,2,MT.wood[1]);for(const [x,s] of [[108,8],[117,5]])shroomHD(q,x,294,s)}]},
   quarry:(st,c)=>['',q=>{const S=ramp('#7e5a40 #a07654 #bd9068 #d4ac82 #eccca2');for(let i=3;i>=0;i--){const x=236+i*62,y=288-i*52;q.rect(x,y-52,600-x,54,(X,Y)=>tone(blocksM(S,30,18)(X-x,Y-y)===S[0]?[S[0]]:S,.5+(hh(Math.floor((X-x)/30),Math.floor((Y-y)/18),i)-.5)*.4-((Y-y+52)/52)*.22+(vn(X*.2,Y*.2,89)-.5)*.3,X,Y,.35));q.rect(x-2,y-55,602-x,7,(X,Y)=>tone(S,.96-(vn(X*.14,Y,90)>.7?.25:0)-(Y>y-50?.3:0),X,Y,.3));for(let k=16;k<600-x;k+=43)q.line(x+k,y-44,x+k+3,y-10,2,S[0]);if(c.win)q.rect(x-2,y-57,602-x,5,HC.snow[1]);for(let k=0;k<4;k++)boulder(q,x+20+hh(k,i,91)*50,y-56-0,4+hh(k,i,92)*3,3)}
     for(let i=0;i<20;i++)boulder(q,226+hh(i,1,93)*340,287+hh(i,2,93)*7,5+hh(i,3,93)*7,4+hh(i,4,93)*4);
     const lx=262;for(const x of [lx,lx+26])beam(q,x,216,76,5);for(let y=224;y<288;y+=11)q.rect(lx,y,31,4,MT.wood[4]);
@@ -1281,7 +1338,7 @@ const FRONT={
       beam(q,254,206,86,7);beam(q,342,206,86,7);q.rect(250,200,103,8,at(logsM(MT.wood,8),0,200));beam(q,104,160,132,6);beam(q,76,160,132,6);q.rect(70,204,46,5,MT.wood[4]);logPile(q,484,293,4,wd,9);for(let i=0;i<5;i++)boulder(q,30+i*11,288-(i&1)*7,9,7);feet(q,140,240,293,c.win)}]},
   well:(st,c)=>['',q=>{beam(q,28,222,66,9);beam(q,142,222,66,9);signHD(q,10,196,160,32,'SHARED WATER','#2a1a10',3);q.rect(120,276,14,14,planksM(MT.wood,4));q.rect(119,279,16,2,MT.stone[3]);feet(q,14,58,290,c.win);feet(q,138,160,290,c.win);if(c.win)q.snow(8,172,190,200,4)}],
 };
-const BACKK={forest:'forest',well:'river',quarry:'quarry',badgercamp:'cliff',badgerhouse:'cliff'};
+const BACKK={forest:'forest',well:'river',quarry:'quarry',badgercamp:'cliff',badgerstore:'cliff',badgerhouse:'cliff'};
 /* which town folk are at this place right now: the card is a live window, x follows their real position */
 function cardFolk(p,st,t,all){const [bx,by,bw,bh]=p.box,m=p.id==='court'?24:p.id==='well'?20:16,out=[];
   for(const [id,w] of all){if(w.x<=0||['sleep','nap','away'].includes(w.act)||w.x<bx-6||w.x>bx+bw+6||w.y<by-m||w.y>by+bh+m)continue;
@@ -1316,7 +1373,8 @@ function frontHD(p,st,pt){if(cardLast[0]===p.id&&pt-cardLast[1]<66)return;cardLa
   if(p.id==='sign')glow.push([170,75,16,.45]);
   if(p.id==='quarry'){const dad=act.dadbadger,n=dad==='cart'||dad==='unload'?-1:Math.min(6,st.cart);if(n>=0)sprite(g,'ccart'+n,46,97,[-9,-12,9,6],q=>{q.shadow(0,12,20,4);cartHD(q,0,0,n)});glow.push([54,87,16,.45])}
   if(p.id==='townwell'&&st.lv.townwell<1){const q0=projOf(st,'townwell'),n=Math.min(5,st.stone);if(q0&&q0.on)sprite(g,'ccart'+n,134,95,[-9,-12,9,6],q=>{q.shadow(0,12,20,4);cartHD(q,0,0,n)})}
-  if(p.id==='badgercamp'||p.id==='badgerhouse'){const home=st.lv.badgerhouse>=1,kin=present(t).filter(x=>x.family==='badger');if(home===(p.id==='badgerhouse')&&kin.length&&kin.every(x=>act[x.id]==='sleep'))sleepZ(g,home?112:56,home?30:44,pt);if(p.id==='badgercamp')glow.push([75.3,94,14,.45]);else if(home){smokeHD(g,65,20,pt,1);glow.push([66,74,18,.55],[134,74,18,.55])}}
+  if(p.id==='badgercamp'||p.id==='badgerhouse'){const home=st.lv.badgerhouse>=1,kin=present(t).filter(x=>x.family==='badger');if(home===(p.id==='badgerhouse')&&kin.length&&kin.every(x=>act[x.id]==='sleep'))sleepZ(g,home?112:56,home?30:44,pt);if(p.id==='badgercamp')glow.push([89.3,94,14,.45]);else if(home){smokeHD(g,65,20,pt,1);glow.push([66,74,18,.55],[134,74,18,.55])}}
+  if(p.id==='badgerstore')glow.push([94.7,84,14,.45],[83,75,14,.5]);
   if(p.id!=='forest')folk.forEach(person);
   // small life: glints, butterflies, falling leaves, snow, fireflies
   const f=1/K,px=(x,y,col,w,hh2)=>{g.fillStyle=col;g.fillRect(Math.round(x*K)/K,Math.round(y*K)/K,(w||1)*f,(hh2||1)*f)},s=pt/1000;
