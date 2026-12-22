@@ -117,15 +117,25 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "townTimezoneHours": 3,
   "cycleSeconds": 600,
   "currency": "acorn (economy comes later)",
-  "laws": ["NOBODY EATS ANYBODY"],
+  "laws": ["NOBODY EATS ANYBODY", { "text": "WELL FIRST. STATUE: NO (3-1)", "from": "2026-12-22T11:30:00Z" }],
   "depotCap": [40, 100, 200],
   "forest": { "trees": 24, "logsPerTree": 4, "growHours": 36, "plantEvery": 1 },
   "grid": 8,
   "biome": "meadow",
   "rule": "Every addition gets a 'since' date. Never change old numbers backwards, so past views stay exactly as they were.",
   "episodes": [
-    { "id": "ep1", "title": "Ep. 1 · Tired of Monarchy?", "date": "2026-12-17T15:00:00Z" }
+    { "id": "ep1", "title": "Ep. 1 · Tired of Monarchy?", "date": "2026-12-17T15:00:00Z" },
+    { "id": "ep2", "title": "Ep. 2 · The First Vote", "date": "2026-12-21T15:00:00Z" }
   ],
+  "calendar": { "seasonDays": 30, "yearDays": 120, "note": "1 year = 120 days, 1 season = 30 days, 1 town day = 1 real day" },
+  "arrivals": [
+    { "family": "badger", "at": "2026-12-21T15:00:00Z", "from": [470, 248], "square": [292, 240], "news": "The badger family arrived with a cart full of stuff. Nutley offered a tiny plot. Dad Badger chose the north rocks instead." }
+  ],
+  "vote": { "at": "2026-12-22T10:00:00Z", "minutes": 90, "spot": [284, 236], "voters": ["nutley", "fox", "dadbadger", "mombadger"], "result": "WELL 3 – 1 STATUE",
+    "news": "First town vote: WELL 3 – 1 STATUE. Nutley wanted a statue of himself. Democracy!" },
+  "stone": { "perNight": 5, "cart": 5 },
+  "wormBeds": { "beds": 3, "perBed": 60, "dailyPct": 10, "familyEats": 18 },
+  "mushrooms": { "perNight": 4, "chestCap": 40 },
   "seasons": {
     "autumn": { "grow": 1, "wakeLater": 0, "sleepEarlier": 0, "drinkFaster": 0, "acornHarvest": true,  "note": "Acorn harvest: Nutley gathers acorns." },
     "winter": { "grow": 0, "wakeLater": 1, "sleepEarlier": 1, "drinkFaster": 0, "ice": true,           "note": "Saplings stop growing, days are shorter, the river edge freezes." },
@@ -134,7 +144,11 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   },
   "characters": [
     { "id": "fox", "name": "The Fox", "job": "Woodcutter", "diet": "Berries, worms, fish", "drinkEvery": 4, "eatEvery": 6, "speed": 7, "awake": [6, 22] },
-    { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] }
+    { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] },
+    { "id": "dadbadger", "name": "Dad Badger", "family": "badger", "look": "helmet", "since": "2026-12-21T15:00:00Z", "job": "Quarryman (night shift)", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 4, "awake": [20, 8], "votes": true },
+    { "id": "mombadger", "name": "Mom Badger", "family": "badger", "look": "flower", "since": "2026-12-21T15:00:00Z", "job": "Worm farmer & mushroom picker", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 4, "awake": [20, 8], "votes": true },
+    { "id": "kid1", "name": "Badger kid (big)", "family": "badger", "look": "kid", "since": "2026-12-21T15:00:00Z", "job": "Kid (too young to vote)", "diet": "Worms, mushrooms", "drinkEvery": 5, "eatEvery": 7, "speed": 4.5, "awake": [20, 8] },
+    { "id": "kid2", "name": "Badger kid (small)", "family": "badger", "look": "kid", "since": "2026-12-21T15:00:00Z", "job": "Kid (too young to vote)", "diet": "Worms, mushrooms", "drinkEvery": 5, "eatEvery": 7, "speed": 4.5, "awake": [20, 8] }
   ],
   "startProgress": 12,
   "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
@@ -142,8 +156,10 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
     { "place": "camp", "level": 2, "wood": 80, "news": "Nutley's log cabin is finished. Nutley moved in. The fox kept the tent." },
+    { "place": "townwell", "level": 1, "wood": 10, "stone": 15, "from": "2026-12-22T18:00:00Z", "news": "The well is finished! No more trips to the river. Nutley painted his own face on the sign." },
     { "place": "depot", "level": 2, "wood": 60, "news": "Depot upgraded: room for 100 logs." },
-    { "place": "court", "level": 2, "wood": 150, "news": "Courthouse level 2: columns! Very democratic." }
+    { "place": "badgerhouse", "level": 1, "wood": 20, "stone": 40, "news": "The badger house is finished. The family moved out of the tent." },
+    { "place": "court", "level": 2, "wood": 150, "after": "badgerhouse", "news": "Courthouse level 2: columns! Very democratic." }
   ],
   "places": [
     { "id": "sign", "name": "The Sign", "purpose": "The town's first 'building'. Every newcomer reads it on the way in.", "runBy": "Nutley (he painted it)", "box": [151, 236, 86, 54], "level": 1 },
@@ -153,6 +169,10 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "court", "name": "Courthouse", "purpose": "Where the town's decisions are made. Democracy! Probably.", "runBy": "Nutley (self-appointed)", "box": [278, 128, 52, 60], "level": 0 },
     { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
     { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
+    { "id": "townwell", "name": "The Well", "purpose": "Voted 3–1 at the first town meeting (Nutley wanted a statue). Built from the badgers' stones and the fox's logs.", "runBy": "The town (Nutley 'inspects')", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
+    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [306, 82, 52, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [348, 50, 54, 38], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [362, 104, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -164,6 +184,15 @@ const D=JSON.parse(document.getElementById('town-data').textContent);
 const W=640,H=400,START=Date.parse(D.start),CYC=D.cycleSeconds*1000,TZ=D.townTimezoneHours;
 const cv=document.getElementById('map'),ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
+/* ---------- dated additions (newcomers, votes, timed projects) ---------- */
+const TS=s=>Date.parse(s),CH={};D.characters.forEach(c=>CH[c.id]=c);
+const ARR=(D.arrivals||[]).map(a=>({...a,t:TS(a.at)}));
+const VOTE=D.vote?{...D.vote,t:TS(D.vote.at),t1:TS(D.vote.at)+D.vote.minutes*6e4}:null;
+D.projects.forEach(p=>p.fromT=p.from?TS(p.from):0);
+const present=t=>D.characters.filter(c=>!c.since||t>=TS(c.since));
+const placeOn=(p,t)=>!p.since||t>=TS(p.since);
+const lawsAt=t=>D.laws.filter(l=>typeof l==='string'||t>=TS(l.from)).map(l=>typeof l==='string'?l:l.text);
+const SD=(D.calendar&&D.calendar.seasonDays)||28,YD=(D.calendar&&D.calendar.yearDays)||112;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- pixel helpers ---------- */
@@ -178,11 +207,15 @@ const tw=s=>s.length*4-1;
 /* ---------- geography (fixed forever: river, paths, landmarks) ---------- */
 const riverX=y=>404+Math.sin(y*0.016)*30+y*0.06;
 const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4;
-const REVEAL={x:275,y:225,rx:250,ry:175};
-const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,r=(x-(riverX(y)+16))/22;return Math.max(e,r>0?1+r:0)};
+const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:300,y:72,rx:135,ry:52};
+const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,r=(x-(riverX(y)+16))/22;return Math.max(Math.min(e,e2),r>0?1+r:0)};
 const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],fire:[256,232],hammock:[[288,214],[320,214]],
   depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
   slots:[]};
+/* the badgers' north camp, at the foot of the big mountain (Ep. 2) */
+const NB={tent:[318,94],chest:[334,100],beds:[[350,98],[350,104],[350,110]],pool:[250,80],quarry:[[364,80],[372,71],[380,62]],pile:[372,92],house:[376,116],
+  path:[[264,152],[270,136],[288,118],[312,102]],well:[300,270],cart:[316,276]};
+Object.assign(SP.home,{dadbadger:[324,100],mombadger:[312,101],kid1:[318,105],kid2:[326,106]});
 const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
 const GROW=D.forest.growHours*36e5;
 const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
@@ -194,7 +227,7 @@ const PALETTE={autumn:{c:'#c8552a',h:'#e0782a',s:'#7a2e18',hi:'#f29a52',g:['#7aa
   summer:{c:'#2f6b3a',h:'#3f8a48',s:'#1f4a24',hi:'#5aa35c',g:['#6a9e45','#71a64c','#679a42'],tuft:'#5a8c3a'}};
 const SEASONS=['spring','summer','autumn','winter'];
 const cap1=w=>w[0].toUpperCase()+w.slice(1);
-const dateOf=t=>{const d=Math.max(1,dayOf(t));return`${cap1(seasonOf(t))} ${((d-1)%28)+1} · Year ${Math.floor((d-1)/112)+1}`};
+const dateOf=t=>{const d=Math.max(1,dayOf(t));return`${cap1(seasonOf(t))} ${((d-1)%SD)+1} · Year ${Math.floor((d-1)/YD)+1}`};
 const worlds={};
 function drawTree(g,x,y,r,P){E(g,x+2,y+3,r,r*0.7,'#00000040');E(g,x,y,r,r,P.c);E(g,x-r*0.3,y-r*0.35,r*0.55,r*0.5,P.h);R(g,x-r*0.4,y-r*0.6,2,1,P.hi)}
 function buildWorld(season){
@@ -208,6 +241,7 @@ function buildWorld(season){
   for(const [a,b] of segs)seg(a,b,7,season==='winter'?'#b8a890':'#8a6a42');for(const [a,b] of segs)seg(a,b,5,season==='winter'?'#d8ccb8':'#b08a5a');
   for(let y=0;y<H;y++){const cx=riverX(y);R(g,cx-13,y,26,1,season==='winter'?'#e8eef2':'#d9c58f');R(g,cx-10,y,20,1,season==='winter'?'#9cc8e8':'#3f86c6');R(g,cx-6,y,12,1,season==='winter'?'#b8dcf4':'#4a93d1')}
   for(let i=0;i<4;i++)E(g,riverX(238)-12+i*4,246+(i%2),2,1,'#9c9c96');
+  drawCliff(g,season);
   const trees=[];
   for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
   for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
@@ -220,6 +254,20 @@ function buildWorld(season){
   return c;
 }
 const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
+function cliffBase(x){return 60+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x<200?Math.round((200-x)*0.5):0)-(x>380?Math.round((x-380)*2.2):0)}
+function drawCliff(g,season){const win=season==='winter';
+  for(let x=140;x<=404;x++){const b=cliffBase(x);if(b<=0)continue;
+    for(let y=0;y<b;y++){const n=hash(x>>1,(y+(x>>3))>>1),band=((y+Math.round(Math.sin(x*0.05)*3))%9)===0;R(g,x,y,1,1,band?'#7e5038':n<.45?'#a8735a':n<.8?'#9a6a50':'#b88466')}
+    R(g,x,b,1,1,'#6a4430');R(g,x,b+1,1,1,'#00000033');if(win&&hash(x,3)<.6)R(g,x,0,1,6+Math.round(hash(x,4)*6),'#f4f6f8')}
+  for(let i=0;i<10;i++){const x=150+hash(i,80)*240,y=8+hash(i,81)*30;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
+  // waterfall into a little pool
+  for(let y=6;y<cliffBase(250);y++){R(g,248,y,3,1,'#cfe8f8');if(hash(y,7)<.4)R(g,249,y,1,1,'#ffffff')}
+  E(g,250,80,9,4,win?'#b8dcf4':'#3f86c6');E(g,249,79,5,2,win?'#e8f4ff':'#6aa9dd');for(let i=0;i<6;i++)E(g,242+hash(i,82)*16,84+hash(i,83)*2,1,1,'#8a8a86');
+  // stepped quarry cut into the rock, ladder and wooden crane
+  for(let i=0;i<3;i++){const x=352+i*7,y=82-i*9,w=44-i*12;R(g,x,y-6,w,6,'#c89a72');R(g,x,y-6,w,1,'#e8c8a0');R(g,x,y-1,w,1,'#8a6248');for(let k=4;k<w;k+=7)R(g,x+k,y-5,1,4,'#b4876a')}
+  R(g,356,64,1,20,'#6d421f');R(g,360,64,1,20,'#6d421f');for(let y=66;y<84;y+=3)R(g,356,y,5,1,'#a87a4a');
+  R(g,394,46,2,38,'#6d421f');R(g,380,46,16,2,'#6d421f');R(g,388,48,1,1,'#6d421f');R(g,381,48,1,10,'#c8c0b8');R(g,379,58,5,3,'#7a5a3a');
+}
 
 /* ---------- time helpers (town clock is the same for every viewer) ---------- */
 let offsetDays=0;
@@ -227,12 +275,17 @@ let view=null;
 const nowT=()=>{if(view&&view.kind==='hist')return view.t+(Date.now()-view.at);if(view&&view.kind==='lapse'){const p=Math.min(1,(Date.now()-view.at)/view.ms);if(p>=1)setTimeout(goLive,1500);return START+p*(view.end-START)}if(Date.now()<START)return START+(Date.now()%3600e3);return Date.now()+offsetDays*864e5};
 const townHour=t=>(((t/36e5+TZ)%24)+24)%24;
 const dayOf=t=>Math.floor((t-START)/864e5)+1;
-const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/28)%4];
+const seasonOf=t=>SEASONS[Math.floor(Math.max(0,dayOf(t)-1)/SD)%4];
 const isNight=t=>{const h=townHour(t);return h>=22||h<6};
 
 /* ---------- plans: what each character does in a cycle ---------- */
 function plan(id,c,st){
-  const t=START+c*CYC,ch=D.characters.find(x=>x.id===id);
+  const t=START+c*CYC,ch=CH[id];
+  if(ch.since&&t<TS(ch.since))return'away';
+  const A=ch.family&&ARR.find(a=>a.family===ch.family);if(A&&t<A.t+2*36e5)return'arrive';
+  if(id==='nutley'&&ARR.some(a=>t>=a.t&&t<a.t+11*CYC))return'greet';
+  if(VOTE&&t>=VOTE.t&&t<VOTE.t1&&(VOTE.voters.includes(id)||ch.family))return'vote';
+  if(ch.family==='badger')return badgerPlan(ch,c,st,t);
   const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch.awake[0]+S.wakeLater||h>=ch.awake[1]-S.sleepEarlier)return'sleep';
   if(c%(ch.drinkEvery-S.drinkFaster)===1)return'drink';
   if(c%ch.eatEvery===3)return'eat';
@@ -240,32 +293,54 @@ function plan(id,c,st){
   const r=hash(c,77);if(S.acornHarvest&&r<.12)return'gather';return r<.55?'nap':r<.75?'wander':r<.88?'inspect':'pose';
 }
 
+/* badgers work at night: Dad breaks stones, Mom tends worm beds and picks mushrooms, the kids play */
+function badgerPlan(ch,c,st,t){const h=townHour(t);if(!(h>=ch.awake[0]||h<ch.awake[1]))return'sleep';
+  if(c%ch.drinkEvery===1)return'drink';if(c%ch.eatEvery===3)return'eat';
+  if(ch.id==='dadbadger')return st.cart>=D.stone.cart?'haul':'quarry';
+  if(ch.id==='mombadger')return hash(c,93)<.3?'mushroom':'worms';
+  return'play'}
+
 /* ---------- simulation: replays every cycle since day 1 (deterministic) ---------- */
 let sim={c:-1};
 function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.length;if(st.trees[i].s==='tree')return i}return -1}
 function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
 function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
-function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);
-  return{c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,last:{fox:{drink:0,eat:0},nutley:{drink:0,eat:0}},news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
+function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);const last={};D.characters.forEach(c=>last[c.id]={drink:0,eat:0});
+  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,last,
+    c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
+const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
+function pickProject(st,t){const e=eligible(st,t);st.pi=e.length?e[0]:D.projects.length;st.prog=st.progs[st.pi]||0}
+function woodTarget(st,t){return eligible(st,t).find(i=>st.progs[i]<D.projects[i].wood)}
+const EVENTS=[...ARR.map(a=>({t:a.t,txt:a.news})),...(VOTE?[{t:VOTE.t1,txt:VOTE.news}]:[]),
+  ...D.projects.filter(p=>p.fromT).map(p=>({t:p.fromT,txt:p.place==='townwell'?'Well construction started under the stars. Nutley \'inspects\' in a hard hat.':`Work started: ${p.place}.`}))];
 function step(st){
-  const c=st.c,t=START+c*CYC;
+  const c=st.c,t=START+c*CYC;pickProject(st,t);
+  for(const ev of EVENTS)if(ev.t>=t&&ev.t<t+CYC)st.news.push({c,txt:`${dateOf(ev.t)}: ${ev.txt}`});
   const gr=D.seasons[seasonOf(t)].grow;for(const tr of st.trees)if(tr.s==='sap'){tr.g+=CYC*gr;if(tr.g>=GROW){tr.s='tree';tr.hp=D.forest.logsPerTree}}
   while(st.fells.length&&st.fells[0]<c-144)st.fells.shift();
   while(st.chops.length&&st.chops[0]<c-144)st.chops.shift();while(st.plants.length&&st.plants[0]<c-144)st.plants.shift();
   if(D.firewood){const fw=D.firewood,hh=townHour(t),prev=townHour(t-CYC);if(Math.floor(hh)===fw.hour&&Math.floor(prev)!==fw.hour){const n=seasonOf(t)==='winter'?fw.winterLogs:fw.logs;st.stock=Math.max(0,st.stock-n);if(st.stock<st.cap*0.75)st.wasFull=false}}
-  st.full=st.stock>=st.cap&&!activeProject(st,t);
+  st.full=st.stock>=st.cap&&woodTarget(st,t)===undefined;
   for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){st.acorns+=2;st.gathered+=2}
+    if(p==='quarry'&&hash(c,91)<D.stone.perNight/60)st.cart++;
+    if(p==='haul'){st.stone+=st.cart;st.quarried+=st.cart;st.cart=0}
+    if(p==='mushroom'&&hash(c,94)<D.mushrooms.perNight/18&&st.mush<D.mushrooms.chestCap)st.mush++;
     if(ch.id==='fox'){
-      if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const pr=activeProject(st,t);
-        if(pr){st.prog++;if(st.prog>=pr.wood){st.lv[pr.place]=pr.level;if(pr.place==='depot')st.cap=D.depotCap[pr.level-1];st.news.push({c,txt:`${dateOf(t)}: ${pr.news}`});st.pi++;st.prog=0}}
+      if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const wi=woodTarget(st,t);
+        if(wi!==undefined){st.progs[wi]++;finishProjects(st,t,c)}
         else{st.stock=Math.min(st.cap,st.stock+1);if(st.stock>=st.cap&&!st.wasFull){st.news.push({c,txt:`${dateOf(t)}: Depot full! The fox went fishing.`});st.wasFull=true}}}
       if(p==='plant')plantOne(st,t+CYC,c);
       if(chooseTree(st)<0&&!st.noTrees){st.noTrees=true;if(c-st.lastNoTree>144){st.lastNoTree=c;st.news.push({c,txt:`${dateOf(t)}: The grove is empty! The fox is planting and waiting.`})}}else if(chooseTree(st)>=0)st.noTrees=false;
     }}
+  {const si0=D.projects.findIndex((p,i)=>!st.done[i]&&p.stone&&st.stoneIn[i]<p.stone),si=eligible(st,t).includes(si0)?si0:undefined;if(si!==undefined&&st.stone>0){const k=Math.min(st.stone,D.projects[si].stone-st.stoneIn[si]);st.stone-=k;st.stoneIn[si]+=k}}
+  finishProjects(st,t,c);
   const ns=seasonOf(t+CYC),os=seasonOf(t);if(ns!==os)st.news.push({c,txt:`${dateOf(t+CYC)}: ${ns[0].toUpperCase()+ns.slice(1)} has arrived. ${D.seasons[ns].note}`});
   st.c++;
 }
+function finishProjects(st,t,c){for(const i of eligible(st,t)){const pr=D.projects[i];if(st.progs[i]>=pr.wood&&st.stoneIn[i]>=(pr.stone||0)){st.done[i]=true;st.lv[pr.place]=pr.level;if(pr.place==='depot')st.cap=D.depotCap[pr.level-1];st.news.push({c,txt:`${dateOf(t)}: ${pr.news}`})}}pickProject(st,t)}
 function activeProject(st,t){return D.projects[st.pi]||null}
+const projOf=(st,place)=>{const i=D.projects.findIndex((p,k)=>p.place===place&&!st.done[k]);return i<0?null:{i,p:D.projects[i],wood:st.progs[i],stone:st.stoneIn[i],on:!D.projects[i].fromT||TT>=D.projects[i].fromT}};
+const projTxt=q=>`wood ${q.wood}/${q.p.wood}`+(q.p.stone?` · stone ${q.stone}/${q.p.stone}`:'');
 function rates(st){const win=Math.min(st.c,144)||1,hrs=win*CYC/36e5;return{chopH:st.chops.length/hrs,fellH:st.fells.length/hrs,plantH:st.plants.length/hrs,hrs}}
 const fmtH=h=>!isFinite(h)?'never at this pace':h<1?`${Math.max(1,Math.round(h*60))} min`:h<48?`${Math.round(h)} h`:`${Math.round(h/24)} days`;
 function forestInfo(st,t){const n={tree:0,stump:0,sap:0};let next=Infinity;for(const tr of st.trees){n[tr.s]++;if(tr.s==='sap'){const gr=D.seasons[seasonOf(t)].grow;next=Math.min(next,gr?(GROW-tr.g)/gr/36e5:Infinity)}}
@@ -279,13 +354,24 @@ function stateAt(t){const target=Math.max(0,Math.floor((t-START)/CYC));
 }
 
 /* ---------- moving a character through its current cycle ---------- */
+const OFS={nutley:[-12,-1],fox:[12,-3],dadbadger:[-6,8],mombadger:[6,8],kid1:[-15,11],kid2:[15,11]};
 function route(id,c,act,st){
-  const H0=SP.home[id],sp=D.characters.find(x=>x.id===id).speed,wp=[];let t=0,pos=H0;
+  const H0=SP.home[id],sp=CH[id].speed,wp=[];let t=0,pos=H0;
   const go=(to,carry)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);wp.push({t0:t,t1:t+d/sp,a:pos,b:to,act:carry||'walk'});t+=d/sp;pos=to};
   const stay=(s,a)=>{wp.push({t0:t,t1:t+s,a:pos,b:pos,act:a});t+=s};
   const ti=act==='plant'?firstStump(st):chooseTree(st),slot=LOG[Math.max(0,ti)],near=[slot[0]+8,slot[1]+2];
+  if(act==='away')return[{t0:0,t1:1e9,a:[-99,-99],b:[-99,-99],act:'away'}];
+  const toNorth=()=>{go([264,pos[1]>200?240:pos[1]]);for(const p of NB.path)if(p[1]<pos[1]+1)go(p)},fromNorth=()=>{for(const p of [...NB.path].reverse())go(p);go([264,200])};
+  if(act==='arrive'||act==='greet'){const A=ARR[0],k=c-Math.floor((A.t-START)/CYC),o=OFS[id],sq=[A.square[0]+o[0],A.square[1]+o[1]];
+    if(act==='greet'){if(k<=0){go(sq);stay(600,'greet')}else{pos=sq;stay(600,'greet')}if(k>=10){go(H0)}return wp}
+    if(k<=0){pos=[A.from[0]+o[0],A.from[1]+o[1]];go(sq,id==='dadbadger'?'cart':'walk');stay(600,'meet')}else if(k<11){pos=sq;stay(600,'meet')}else{pos=sq;toNorth();go(H0);stay(600,'rest')}return wp}
+  if(act==='vote'){const k=c-Math.floor((VOTE.t-START)/CYC),n=Math.round(VOTE.minutes*60/(CYC/1000)),o=OFS[id],sp2=[VOTE.spot[0]+o[0],VOTE.spot[1]+o[1]];
+    if(k<=0){if(CH[id].family){fromNorth();go([264,240])}go(sp2);stay(600,'vote')}else{pos=sp2;stay(600,'vote')}
+    if(k>=n-1){if(CH[id].family){go([264,240]);toNorth()}go(H0);stay(600,CH[id].family?'sleep':'rest')}return wp}
+  if(CH[id].family==='badger')return routeB(id,c,act,st,wp,go,stay,()=>pos,p=>pos=p,toNorth,fromNorth);
   if(act==='sleep'){stay(600,'sleep')}
   else if(act==='chop'){go(near);stay(150,'chop');go(SP.depot,'carry');stay(3,'drop');go(H0);stay(600,'rest')}
+  else if(act==='drink'&&st.lv.townwell>=1){go([NB.well[0]+(id==='fox'?9:-9),NB.well[1]+2]);stay(30,'drink');go(H0);stay(600,id==='nutley'?'nap':'rest')}
   else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');go(H0);stay(600,id==='nutley'?'nap':'rest')}
   else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');go(H0);stay(600,'nap')}
   else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');go(H0);stay(600,id==='nutley'?'nap':'rest')}
@@ -293,10 +379,23 @@ function route(id,c,act,st){
   else if(act==='plant'){go(near);stay(40,'plant');go(H0);stay(600,'rest')}
   else if(act==='nap'){stay(600,'nap')}
   else if(act==='wander'){for(let i=0;i<6;i++)go([250+hash(c,i*2)*110,200+hash(c,i*2+1)*90]);go(H0);stay(600,'nap')}
+  else if(act==='inspect'&&id==='nutley'&&hardHatSite(st)){const s=hardHatSite(st);go([s[0]-10,s[1]+4]);stay(60,'inspect');go(H0);stay(600,'nap')}
   else if(act==='inspect'){go([SP.depot[0]+12,SP.depot[1]+10]);stay(40,'inspect');go(H0);stay(600,'nap')}
   else if(act==='pose'){go([SP.court[0],SP.court[1]+10]);stay(40,'pose');go(H0);stay(600,'nap')}
   return wp;
 }
+/* where Nutley goes to "inspect" in his hard hat: an open building site with stone in it */
+function hardHatSite(st){const w=projOf(st,'townwell');if(w&&w.on)return NB.well;const b=projOf(st,'badgerhouse');if(b&&b.on&&(b.wood||b.stone))return NB.house;return null}
+function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth){const H0=SP.home[id];
+  if(act==='sleep'){stay(600,'sleep');return wp}
+  if(act==='drink'){go([NB.pool[0]+(hash(c,id.length)*8-4),NB.pool[1]+5]);stay(40,'drink');go(H0);stay(600,'rest');return wp}
+  if(act==='eat'){go([NB.chest[0]-4,NB.chest[1]+4]);stay(50,'eat');go(H0);stay(600,'rest');return wp}
+  if(act==='quarry'){const q=NB.quarry[c%3];go(q);stay(600,'quarry');return wp}
+  if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();go(H0);stay(600,'rest');return wp}
+  if(act==='worms'){const b=NB.beds[c%3];go([b[0]-6,b[1]+1]);stay(600,'worms');return wp}
+  if(act==='mushroom'){for(let i=0;i<4;i++)go([300+hash(c,i*3+9)*70,112+hash(c,i*3+10)*22],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
+  if(act==='play'){const m=CH.mombadger&&where('mombadger',START+c*CYC+1,st),cx=m&&m.x>0?m.x:H0[0],cy=m&&m.y>0?m.y:H0[1];for(let i=0;i<8;i++)go([cx-14+hash(c,i*5+id.length)*28,cy-6+hash(c,i*5+id.length+1)*16],'play');go(H0);stay(600,'rest');return wp}
+  stay(600,'rest');return wp}
 function where(id,t,st){
   const c=Math.floor((t-START)/CYC),u=(t-START-c*CYC)/1000,act=plan(id,c,st),wp=route(id,c,act,st);
   for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,flip:w.b[0]<w.a[0],u,c}}
@@ -310,7 +409,7 @@ function needs(id,t,st,w){
   mood=Math.max(5,Math.min(100,Math.round(mood-(thirst<30?15:0)-(hunger<30?15:0))));
   return{thirst,hunger,mood};
 }
-const LABEL={ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
+const LABEL={away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
 
 /* ---------- sprites ---------- */
 function fox(g,f,t){
@@ -334,6 +433,7 @@ function nutley(g,n,t){
   if(n.act==='nap'||n.act==='sleep')return;
   E(g,x,y+3,4,2,'#00000040');E(g,x-5*d,y-1,3,3,'#e0782a');E(g,x-6*d,y-3,2,1,'#f29a52');
   E(g,x,y,3,2,'#e0782a');R(g,x-1,y+(step?1:0),2,1,'#f7e6bb');E(g,x+3*d,y-2,2,2,'#e0782a');R(g,x+4*d,y-2,1,1,'#1b0c09');R(g,x+2*d,y-5,1,2,'#e0782a');
+  if(HARDHAT){E(g,x+3*d,y-4,2,1,'#f2c14e');R(g,x+3*d,y-5,1,1,'#ffe08a')}
   if(n.act==='inspect')text(g,'?',x-1,y-12,'#f7f2e8');
   if(n.act==='pose'){R(g,x+4*d,y-7,1,3,'#e0782a');if(Math.floor(t/400)%2)text(g,'!',x-1,y-13,'#f2c14e')}
   if(n.act==='eat')E(g,x+5*d,y,1,1,'#8a5a2a');
@@ -396,22 +496,73 @@ function slotTrees(g,st,t,P){const c=Math.floor((t-START)/CYC),fx=where('fox',t,
 function levelTag(g,x,y,s,col){const w=tw(s)+4;R(g,x-w/2,y,w,7,'#2a1a14e6');text(g,s,x-w/2+2,y+1,col||'#f2c14e')}
 function tags(g,st,t){const pr=activeProject(st,t);
   const at={court:[304,120],depot:[238,150],camp:[240,206],cabin:[342,203],sign:[196,312],well:[383,234]};
+  for(const id of ['townwell','badgerhouse']){const q=projOf(st,id),xy=id==='townwell'?[NB.well[0],NB.well[1]-20]:[NB.house[0],NB.house[1]-24];
+    if(q&&q.on&&(id==='townwell'||q.wood||q.stone))levelTag(g,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
-    if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`;
+    if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`+(st.quarried?` STONE ${st.stone}`:'');
     const cabB=pr&&pr.place==='camp';if(p.id==='cabin')s=st.lv.camp>=2?'HOME':(cabB?`HOUSE ${st.prog}/${pr.wood}`:'');if(p.id==='camp'&&(lv>=2||cabB))continue;if(p.id==='sign'||p.id==='well'||(p.id==='cabin'&&!s))continue;levelTag(g,at[p.id][0],at[p.id][1],s,(pr&&pr.place===p.id)||(p.id==='cabin'&&cabB)?'#f7e6bb':'#f2c14e')}}
 function lionCameo(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3;
   // walks in from the woods, stops to look at the town, turns round and goes back
-  let x,dir,mv;if(f<0.4){x=30+(f/0.4)*250;dir=1;mv=1}else if(f<0.62){x=280;dir=f<0.58?1:-1;mv=0}else{x=280-((f-0.62)/0.38)*250;dir=-1;mv=1}
+  let x,dir,mv;if(f<0.4){x=30+(f/0.4)*110;dir=1;mv=1}else if(f<0.62){x=140;dir=f<0.58?1:-1;mv=0}else{x=140-((f-0.62)/0.38)*110;dir=-1;mv=1}
   const y=46+(mv?Math.sin(f*40)*0.6:0),st=mv?Math.floor(t/200)%2:0,X=dx=>x+dir*dx,Rx=(dx,yy,ww,hh,c)=>R(g,dir>0?x+dx:x-dx-ww,yy,ww,hh,c);
   E(g,x,y+4,9,2,'#00000030');E(g,X(-6),y-1,3,2,'#c89a5a');Rx(-11,y-3,2,3,'#7a4a2a');E(g,x,y,7,4,'#d8b070');Rx(-5,y+3+(st?1:0),2,2,'#b88a50');Rx(2,y+3+(st?0:1),2,2,'#b88a50');
   E(g,X(7),y-2,5,5,'#8a4a22');E(g,X(7),y-2,3,3,'#e0b878');Rx(8,y-3,1,1,'#1b0c09')}
+/* ---------- the badger family (Ep. 2) ---------- */
+let HARDHAT=false;
+function badger(g,b,t,ch){if(b.act==='sleep'||b.act==='away')return;
+  const k=ch.look==='kid',x=Math.round(b.x),y=Math.round(b.y),d=b.flip?-1:1,mv=['walk','cart','play','mushroom'].includes(b.act),st=mv&&Math.floor(t/160)%2;
+  if(b.act==='cart'||b.act==='load'||b.act==='unload'){const cx=x-12*d;R(g,cx-1*d+(d>0?4:-5),y-1,3,1,'#6d421f');R(g,cx-5,y-3,10,5,'#8a5a2a');R(g,cx-5,y-3,10,1,'#a87440');
+    if(b.act!=='unload')for(let i=0;i<3;i++)E(g,cx-3+i*3,y-4,1,1,'#a8a8a2');R(g,cx-4,y+2,2,2,'#3a2a1a');R(g,cx+2,y+2,2,2,'#3a2a1a')}
+  const bw=k?3:5,bh=k?2:3;E(g,x,y+bh,bw,2,'#00000040');
+  E(g,x,y,bw,bh,'#878b92');E(g,x-d,y-1,bw-1,1,'#a2a6ad');R(g,x-bw*d,y,1,1,'#6a6e74');
+  R(g,x-2,y+bh-1+(st?1:0),1,1,'#2a2a2e');R(g,x+1,y+bh-1+(st?0:1),1,1,'#2a2a2e');
+  const hx=x+(bw+1)*d,hy=y-1;E(g,hx,hy,k?2:3,2,'#f4f4f0');R(g,hx-(d>0?1:1),hy-1,3,1,'#1b1b1f');R(g,hx+(k?2:3)*d,hy,1,1,'#1b0c09');R(g,hx,hy-1,1,1,'#1b0c09');
+  if(ch.look==='helmet'){E(g,hx-d,hy-3,3,1,'#f2c14e');R(g,hx-d,hy-4,1,1,'#ffe08a')}
+  if(ch.look==='flower'){R(g,hx-2*d,hy-4,2,2,'#f08ab8');R(g,hx-2*d,hy-4,1,1,'#ffd0e4')}
+  if(b.act==='quarry'){const up=Math.floor(t/300)%2;R(g,hx+2*d,hy-(up?6:2),1,5,'#7a5a3a');R(g,hx+d-(d>0?0:2),hy-(up?7:2),3,1,'#b8b8b8');if(!up){R(g,hx+4*d,hy+1,1,1,'#c8c0b8');R(g,hx+5*d,hy-1,1,1,'#e8e0d8')}}
+  if(b.act==='worms'&&Math.floor(t/400)%2){R(g,hx+2*d,hy+2,1,1,'#5a3a22');R(g,hx+3*d,hy+1,1,1,'#e88aa0')}
+  if(b.act==='mushroom'||b.act==='stash'){R(g,hx+2*d,hy-2,2,1,'#c83a2a');R(g,hx+2*d+(d>0?0:1),hy-1,1,1,'#f7f2e8')}
+  if(b.act==='drink'){const r=(t/300)%3;R(g,hx+3*d-1,hy+2,3,1,'#9fcdf0');if(r<1)R(g,hx+4*d,hy+3,1,1,'#ffffff')}
+  if(b.act==='eat')R(g,hx+3*d,hy,1,1,'#e88aa0');
+  if(b.act==='vote'&&!k&&Math.floor(t/700+x)%3===0)R(g,hx+d,hy-6,3,2,'#f7f2e8');
+  if(b.act==='play'&&Math.floor(t/250)%4===0)R(g,x,y-bh-2,1,1,'#f2c14e')}
+function northCamp(g,st,t,pt){const A=ARR[0];if(!A||t<A.t)return;const P=PALETTE[seasonOf(t)];
+  // the trail wears in over a month of walking
+  const k=Math.min(1,(t-A.t)/(30*864e5));g.globalAlpha=.18+.7*k;
+  for(let i=0;i<NB.path.length-1;i++){const a=NB.path[i],b=NB.path[i+1],dd=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<=dd;s+=1){const x=a[0]+(b[0]-a[0])*s/dd,y=a[1]+(b[1]-a[1])*s/dd;if(k>.5||hash(Math.round(x),Math.round(y))<.35+k)R(g,x-1.5,y-1.5,4,4,'#b08a5a')}}g.globalAlpha=1;
+  // worm beds
+  for(const [bx,by] of NB.beds){R(g,bx-6,by-2,12,4,'#5a3a22');R(g,bx-6,by-2,12,1,'#7a5236');for(let i=0;i<4;i++)if(hash(i,bx+by)<.7)R(g,bx-5+i*3,by-1+(i%2),2,1,'#e88aa0')}
+  // tent, chest, little stone pile
+  const [tx,ty]=NB.tent;poly(g,[[tx-11,ty+7],[tx,ty-8],[tx+11,ty+7]],'#4f8a3a');poly(g,[[tx-11,ty+7],[tx,ty-8],[tx-2,ty+7]],'#68a64a');R(g,tx-1,ty,3,7,'#24361a');
+  const [cx,cy]=NB.chest;R(g,cx-4,cy-3,8,5,'#8a5a2a');R(g,cx-4,cy-3,8,1,'#a87440');R(g,cx-1,cy-1,2,1,'#f2c14e');if(st.mush>0){R(g,cx-3,cy-5,2,1,'#c83a2a');if(st.mush>8)R(g,cx+1,cy-5,2,1,'#c83a2a')}
+  const dad=pos.dadbadger,away=dad&&['cart','unload'].includes(dad.act)&&Math.hypot(dad.x-NB.pile[0],dad.y-NB.pile[1])>6;
+  if(!away){const [px,py]=NB.pile;R(g,px-5,py-2,10,4,'#8a5a2a');R(g,px-5,py-2,10,1,'#a87440');R(g,px-4,py+2,2,2,'#3a2a1a');R(g,px+2,py+2,2,2,'#3a2a1a');for(let i=0;i<st.cart;i++)E(g,px-3+(i%3)*3,py-3-Math.floor(i/3)*2,1,1,'#a8a8a2')}
+  const sleeping=present(t).filter(c=>c.family==='badger').every(c=>!pos[c.id]||pos[c.id].act==='sleep');
+  badgerHouse(g,st,t);
+  if(sleeping){const z=(pt/800)%3;const [zx,zy]=st.lv.badgerhouse>=1?NB.house:NB.tent;text(g,'Z',zx+8+z,zy-14-z*4,'#f7f2e8')}}
+function badgerHouse(g,st,t){const [x,y]=NB.house,q=projOf(st,'badgerhouse');
+  if(st.lv.badgerhouse>=1){R(g,x-12,y-6,24,13,'#9c9c96');for(let r=0;r<13;r+=3)for(let c=0;c<24;c+=4)R(g,x-12+c+(r%2?2:0),y-6+r,1,1,'#7a7a76');poly(g,[[x-14,y-5],[x,y-14],[x+14,y-5]],'#6d4a2a');E(g,x,y+3,3,4,'#3a2418');R(g,x+6,y-2,3,3,'#f2c14e');return}
+  for(const [sx,sy] of [[-12,-6],[12,-6],[-12,7],[12,7]])R(g,x+sx,y+sy-2,1,4,'#6d421f');
+  for(let i=-12;i<=12;i+=2){R(g,x+i,y-6,1,1,'#e8d8a8');R(g,x+i,y+7,1,1,'#e8d8a8')}for(let i=-6;i<=7;i+=2){R(g,x-12,y+i,1,1,'#e8d8a8');R(g,x+12,y+i,1,1,'#e8d8a8')}
+  if(!q||!(q.wood||q.stone))return;const p=Math.min(1,(q.stone/q.p.stone)*.7+(q.wood/q.p.wood)*.3),rows=Math.floor(p*4);
+  for(let r=0;r<rows;r++){const yy=y+4-r*3;for(let c=0;c<22;c+=3)R(g,x-11+c+(r%2),yy,3,2,r%2?'#a8a8a2':'#9c9c96')}}
+function townWell(g,st,t,pt){if(!VOTE||t<VOTE.t1)return;const [x,y]=NB.well,q=projOf(st,'townwell'),built=st.lv.townwell>=1;
+  // the WELL sign (Nutley painted his own face on it)
+  const sx=x+18,sy=y-12;R(g,sx+5,sy+6,1,8,'#6d421f');R(g,sx,sy,15,7,'#f2c14e');R(g,sx,sy+6,15,1,'#b8862a');text(g,'WELL',sx+1,sy+1,'#2a1a10');if(built||(q&&q.on)){E(g,sx+13,sy-1,2,2,'#e0782a');R(g,sx+13,sy-1,1,1,'#1b0c09')}
+  if(built){E(g,x,y+2,9,6,'#00000033');E(g,x,y,8,5,'#9c9c96');E(g,x,y,6,3,'#7a7a76');E(g,x,y,4,2,'#3f86c6');R(g,x-7,y-12,1,12,'#6d421f');R(g,x+6,y-12,1,12,'#6d421f');poly(g,[[x-10,y-11],[x,y-17],[x+10,y-11]],'#b83a2a');R(g,x-6,y-9,13,1,'#6d421f');R(g,x+1,y-8,3,3,'#8a5a2a');return}
+  if(!q||!q.on){for(const [a,b] of [[-10,-6],[10,-6],[-10,6],[10,6]])R(g,x+a,y+b-2,1,4,'#6d421f');R(g,x-8,y-2,16,7,'#c89a5a');text(g,'SOON',x-7,y-1,'#2a1a10');return}
+  E(g,x,y,7,4,'#3a2418');E(g,x,y,5,2,'#24160e');const n=Math.round(q.stone/q.p.stone*16);for(let i=0;i<n;i++){const a=i/16*Math.PI*2;E(g,x+Math.cos(a)*8,y+Math.sin(a)*5,1,1,i%2?'#a8a8a2':'#8a8a86')}
+  for(let i=0;i<q.wood;i++)R(g,x-22+(i%5)*3,y+4-Math.floor(i/5)*2,3,2,i%2?'#8a5a2a':'#a87440');
+  const [cx,cy]=NB.cart;R(g,cx-5,cy-2,10,4,'#8a5a2a');R(g,cx-5,cy-2,10,1,'#a87440');R(g,cx-4,cy+2,2,2,'#3a2a1a');R(g,cx+2,cy+2,2,2,'#3a2a1a');for(let i=0;i<Math.min(5,st.stone);i++)E(g,cx-3+(i%3)*3,cy-3-Math.floor(i/3)*2,1,1,'#a8a8a2')}
+function ballot(g,pt){const [x,y]=VOTE.spot;R(g,x-3,y-3,7,6,'#8a5a2a');R(g,x-3,y-3,7,1,'#a87440');R(g,x-1,y-2,3,1,'#2a1a10');
+  for(const [bx,lbl,c] of [[-22,'WELL','#b83a2a'],[16,'STATUE','#f2c14e']]){R(g,x+bx+3,y-8,1,6,'#6d421f');R(g,x+bx-2,y-18,tw(lbl)+3,10,'#f7f2e8');R(g,x+bx,y-16,5,3,c);text(g,lbl,x+bx-1,y-13,'#2a1a10')}}
 function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*H;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
 function snow(g,t){for(let i=0;i<120;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*H+t/40*(.5+hash(i,52)))%H;R(g,x,y,1,1,'#ffffff')}}
 
 /* ---------- camera ---------- */
 let cam={x:0,y:0,z:2},dpr=1;
 function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;cam.y=REVEAL.y-vh/2/cam.z;clampCam()}
-const BND={x0:30,y0:44,x1:478,y1:400};
+const BND={x0:30,y0:30,x1:478,y1:400};
 function minZ(){return Math.max(innerWidth/(BND.x1-BND.x0),innerHeight/(BND.y1-BND.y0))}
 function clampCam(){cam.z=Math.max(cam.z,minZ());const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(BND.x0,Math.min(cam.x,BND.x1-vw));cam.y=Math.max(BND.y0,Math.min(cam.y,BND.y1-vh))}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;clampCam()}
@@ -430,32 +581,39 @@ $('zin').onclick=()=>zoomAt(1.3,innerWidth/2,innerHeight/2);$('zout').onclick=()
 /* ---------- picking: characters first, then places ---------- */
 let hot=null,pinned=null,shown=null,pos={};
 function pick(sx,sy){const [x,y]=toWorld(sx,sy);
-  for(const id of ['fox','nutley']){const p=pos[id];if(p&&Math.hypot(p.x-x,p.y-y)<9)return{kind:'char',id}}
-  const st=stateAt(nowT());const p=D.places.find(p=>(!p.needs||st.lv[p.needs]>=(p.needsLv||1))&&x>=p.box[0]&&x<=p.box[0]+p.box[2]&&y>=p.box[1]&&y<=p.box[1]+p.box[3]);return p?{kind:'place',id:p.id}:null}
+  for(const id of Object.keys(pos)){const p=pos[id];if(p&&p.x>0&&Math.hypot(p.x-x,p.y-y)<(CH[id].look==='kid'?6:9))return{kind:'char',id}}
+  const st=stateAt(nowT());const p=D.places.find(p=>placeOn(p,nowT())&&(!p.needs||st.lv[p.needs]>=(p.needsLv||1))&&x>=p.box[0]&&x<=p.box[0]+p.box[2]&&y>=p.box[1]&&y<=p.box[1]+p.box[3]);return p?{kind:'place',id:p.id}:null}
 function hover(sx,sy){if(planMode){const [x,y]=toWorld(sx,sy),cx=Math.floor(x/G),cy=Math.floor(y/G);$('cell').textContent=`Plan mode · cell ${cx},${cy} · ${cellInfo(cx,cy)}`}const p=pick(sx,sy);hot=p;cv.style.cursor=p?'pointer':'';if(!pinned)show(p)}
 function tap(sx,sy){const p=pick(sx,sy);pinned=p;hot=p;show(p);if(p&&p.kind==='char')startFollow(p.id);else if(p)stopFollow()}
-let follow=null;function startFollow(id){follow=id;cam.z=Math.max(cam.z,4);$('follow').textContent=`Following ${D.characters.find(c=>c.id===id).name} · drag the map to stop`;$('follow').classList.add('on')}
+let follow=null;function startFollow(id){follow=id;cam.z=Math.max(cam.z,4);$('follow').textContent=`Following ${CH[id].name} · drag the map to stop`;$('follow').classList.add('on')}
 function stopFollow(){follow=null;$('follow').classList.remove('on')}
 $('cx').onclick=()=>{pinned=null;hot=null;show(null)};
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;pinned={kind:'char',id};hot=pinned;show(pinned);startFollow(id)});
 function show(p){shown=p;$('card').classList.toggle('on',!!p);$('res').innerHTML='';if(!p)return;
-  if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+D.characters.length+') · tap to follow</b>'+D.characters.map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+present(nowT()).length+') · tap to follow</b>'+present(nowT()).map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
   if(p.kind==='place'){const d=D.places.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent=d.purpose;$('fwrap').style.display='';}
   else{const d=D.characters.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent='';$('fwrap').style.display='none'}}
 function cardUpdate(st,t,pt){if(!shown)return;
   if(shown.kind==='place'){const d=D.places.find(x=>x.id===shown.id);frontView(d,st,pt);$('needs').innerHTML='';
-    const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${D.laws.length} law(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
+    const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${lawsAt(t).length} decision(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
     if(d.id==='cabin')status=st.lv.camp>=2?'Finished · Nutley lives here':(pr&&pr.place==='camp'?`Under construction: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`:'Planned');
-    if(pr&&pr.place===d.id)status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
+    if(d.id==='townwell'){const q=projOf(st,'townwell');status=st.lv.townwell>=1?'Finished · everyone drinks here now':q&&q.on?`Under construction: ${projTxt(q)}`:'Voted 3–1! Building starts at night'}
+    if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
+    if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
+    if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
+    if(pr&&pr.place===d.id&&!['townwell','badgerhouse'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
     const rows=[['Run by',d.runBy],['Status',status]];
     if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
-    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Laws',D.laws.map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
+    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
+    if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
+    if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
+    if(d.id==='badgercamp'){const W=D.wormBeds;rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`]);rows.push(['Mushroom chest',`${st.mush}/${D.mushrooms.chestCap}`]);rows.push(['Hours','Badgers sleep by day and work at night'])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
   else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
     $('cp').textContent=LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
     $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
-    $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${d.awake[1]}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
+    $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${String(d.awake[1]).padStart(2,'0')}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
 
 /* ---------- front views (side view, like the videos) ---------- */
 const fc=$('front'),fg=fc.getContext('2d');
@@ -479,7 +637,16 @@ let TT=0;function frontView(p,st,t){const g=fg,P=PALETTE[seasonOf(nowT())];
       R(g,166,64,30,22,'#c89a5a');R(g,170,86,2,8,'#6d421f');R(g,190,86,2,8,'#6d421f');text(g,'#1',168,66,'#a8322a');text(g,'NOBODY',168,72,'#2a1a10');text(g,'EATS',168,78,'#2a1a10')}}
   if(p.id==='forest'){R(g,0,72,200,40,'#4a6a2e');st.trees.slice(0,12).forEach((tr,i)=>{const x=10+i*16,y=90;if(tr.s==='tree'){R(g,x+5,y-34,5,34,'#4a2a1e');E(g,x+7,y-38,10,10,P.c);E(g,x+4,y-42,6,5,P.h)}else if(tr.s==='sap'){R(g,x+7,y-8,1,8,'#4a8a3a');E(g,x+7,y-9,3,2,'#5aa35c')}else{R(g,x+3,y-5,9,5,'#8a5a2a');R(g,x+3,y-5,9,1,'#d8b07a')}})}
   if(p.id==='laws'){R(g,40,20,120,70,'#c89a5a');R(g,40,20,120,3,'#e0b878');R(g,40,87,120,3,'#8a6a3a');R(g,56,90,5,22,'#6d421f');R(g,139,90,5,22,'#6d421f');big('LAWS',100,26,'#2a1a10');
-    D.laws.forEach((l,i)=>{text(g,`#${i+1} ${l}`,48,44+i*8,'#a8322a')})}
+    lawsAt(TT).forEach((l,i)=>{text(g,`#${i+1} ${l}`,44,44+i*8,'#a8322a')})}
+  if(p.id==='townwell'){const q=projOf(st,'townwell');
+    if(st.lv.townwell>=1){R(g,70,74,60,22,'#9c9c96');for(let r=0;r<22;r+=5)for(let c=0;c<60;c+=8)R(g,70+c+(r%10?4:0),74+r,1,4,'#7a7a76');R(g,74,30,4,44,'#6d421f');R(g,122,30,4,44,'#6d421f');poly(g,[[60,34],[100,14],[140,34]],'#b83a2a');R(g,76,40,48,2,'#6d421f');R(g,96,42,1,14,'#c8c0b8');R(g,92,56,9,8,'#8a5a2a')}
+    else if(q&&q.on){E(g,100,94,30,6,'#24160e');for(let i=0;i<Math.round(q.stone/q.p.stone*10);i++)E(g,70+i*6.5,90,4,3,'#9c9c96');for(let i=0;i<q.wood;i++)E(g,30+(i%5)*9,94-Math.floor(i/5)*6,5,3,'#8a5a2a');R(g,140,84,26,10,'#8a5a2a');E(g,146,96,3,3,'#3a2a1a');E(g,160,96,3,3,'#3a2a1a');for(let i=0;i<Math.min(5,st.stone);i++)E(g,144+i*4,82,3,2,'#a8a8a2')}
+    else{R(g,84,70,32,14,'#c89a5a');text(g,'SOON',92,74,'#2a1a10')}
+    R(g,172,60,3,36,'#6d421f');R(g,158,46,32,16,'#f2c14e');big('WELL',174,50,'#2a1a10')}
+  if(p.id==='badgercamp'){poly(g,[[30,96],[62,50],[94,96]],'#4f8a3a');poly(g,[[30,96],[62,50],[58,96]],'#68a64a');R(g,58,74,9,22,'#24361a');
+    for(let i=0;i<3;i++){R(g,108+i*28,90,24,6,'#5a3a22');for(let k=0;k<4;k++)R(g,111+i*28+k*5,91,3,1,'#e88aa0')}R(g,170,78,22,14,'#8a5a2a');R(g,170,78,22,3,'#a87440');R(g,179,83,4,3,'#f2c14e')}
+  if(p.id==='quarry'){R(g,0,0,200,96,'#a8735a');for(let y=6;y<96;y+=9)R(g,0,y,200,1,'#7e5038');for(let i=0;i<3;i++)R(g,90+i*22,96-(i+1)*14,110-i*22,14,'#c89a72');R(g,170,8,4,52,'#6d421f');R(g,140,8,34,3,'#6d421f');R(g,144,11,1,20,'#c8c0b8');R(g,140,31,9,6,'#7a5a3a');for(let y=46;y<96;y+=6)R(g,96,y,12,2,'#a87a4a')}
+  if(p.id==='badgerhouse'){if(st.lv.badgerhouse>=1){R(g,50,54,100,42,'#9c9c96');poly(g,[[40,56],[100,26],[160,56]],'#6d4a2a');E(g,100,84,10,14,'#3a2418');R(g,120,64,14,10,'#f2c14e')}else{const q=projOf(st,'badgerhouse'),pp=q?Math.min(1,q.stone/q.p.stone):0,rows=Math.floor(pp*8);for(let r=0;r<rows;r++)for(let c=0;c<100;c+=10)R(g,50+c+(r%2?5:0),90-r*5,9,4,'#9c9c96');if(!rows){R(g,84,70,32,14,'#c89a5a');text(g,'SOON',92,74,'#2a1a10')}}}
   if(p.id==='well'){for(let y=70;y<112;y++)R(g,0,y,200,1,y<76?'#d9c58f':'#3f86c6');for(let i=0;i<20;i++)R(g,hash(i,70)*200,80+hash(i,71)*30,6,1,'#6aa9dd');R(g,0,68,200,6,'#d9c58f');text(g,'SHARED WATER',72,58,'#2a1a10')}
 }
 
@@ -496,14 +663,15 @@ let lastNews='';function newsUpdate(st){const items=st.news.slice(-4).reverse(),
 function report(){const t=nowT(),st=stateAt(t),f=where('fox',t,st),n=where('nutley',t,st);$('report').textContent=
 `NUTLEY & CO. – TOWN REPORT
 ${dateOf(t)} (day ${dayOf(t)}) · town time ${String(Math.floor(townHour(t))).padStart(2,'0')}:00
-Population ${D.characters.length}: ${D.characters.map(c=>c.name).join(', ')}
+Population ${present(t).length}: ${present(t).map(c=>c.name).join(', ')}
 Fox: ${LABEL[f.act]} · Nutley: ${LABEL[n.act]}
 Depot: ${st.stock}/${st.cap} logs${st.full?' (FULL, chopping stopped)':''} · logs cut so far: ${st.logs} · saplings planted: ${st.planted}
 Buildings: ${D.places.map(p=>`${p.name} LV${st.lv[p.id]}`).join(' · ')}
 Building now: ${activeProject(st,t)?`${activeProject(st,t).place} LV${activeProject(st,t).level} (${st.prog}/${activeProject(st,t).wood} wood)`:'nothing queued'}
 Acorns: ${st.acorns} (gathered ${st.gathered})
 Season effect: ${D.seasons[seasonOf(t)].note}
-Laws: ${st.lv.court>0?D.laws.join(' · '):'none yet'}
+Stone: ${st.stone} in depot · cart ${st.cart}/${D.stone.cart} · quarried ${st.quarried} · mushrooms ${st.mush}
+Decisions: ${st.lv.court>0?lawsAt(t).join(' · '):'none yet'}
 Latest news: ${st.news.slice(-3).map(n=>n.txt).join(' | ')}`}
 let planMode=false,gridCv=null;const G=D.grid;
 function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l));return Math.hypot(px-a[0]-k*dx,py-a[1]-k*dy)}
@@ -531,9 +699,12 @@ function frame(){
   for(let i=0;i<34;i++){const y=((hash(i,30)*H+pt/60)%H),x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
   slotTrees(ctx,st,t,P);
   sign(ctx);oakview(ctx);depot(ctx,st);court(ctx,st,pt);
-  const f=where('fox',t,st),n=where('nutley',t,st);pos={fox:f,nutley:n};
+  pos={};for(const c of present(t))pos[c.id]=where(c.id,t,st);const f=pos.fox,n=pos.nutley;
+  northCamp(ctx,st,t,pt);townWell(ctx,st,t,pt);if(VOTE&&t>=VOTE.t&&t<VOTE.t1)ballot(ctx,pt);
   const inCab=st.lv.camp>=2&&n.act==='sleep',cpr=activeProject(st,t);camp(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cpr&&cpr.place==='camp'?st.prog/cpr.wood:0);campfire(ctx,pt,isNight(t));hammock(ctx,pt,n.act==='nap'||(n.act==='sleep'&&!inCab),P);
-  [[f,fox],[n,nutley]].sort((a,b)=>a[0].y-b[0].y).forEach(([p,fn])=>fn(ctx,p,pt));
+  HARDHAT=!!(n&&n.act==='inspect'&&hardHatSite(st));
+  Object.entries(pos).map(([id,p])=>[p,id==='fox'?fox:id==='nutley'?nutley:(g,b,tt)=>badger(g,b,tt,CH[id])]).filter(([p])=>p.x>0).sort((a,b)=>a[0].y-b[0].y).forEach(([p,fn])=>fn(ctx,p,pt));
+  for(const c of present(t))if(c.family==='badger'&&pos[c.id].act==='sleep'){const [hx,hy]=st.lv.badgerhouse>=1?NB.house:NB.tent;pos[c.id]={x:hx,y:hy,act:'sleep'}}
   if(inCab)pos.nutley={x:SP.cabin[0],y:SP.cabin[1]};else if(n.act==='nap'||n.act==='sleep')pos.nutley={x:(SP.hammock[0][0]+SP.hammock[1][0])/2,y:SP.hammock[0][1]+4};
   if(f.act==='sleep')pos.fox={x:SP.tent[0],y:SP.tent[1]};
   tags(ctx,st,t);
@@ -547,7 +718,7 @@ function frame(){
   if(sel&&sel.kind==='char'){const p=pos[sel.id];poly(ctx,[[p.x-3,p.y-16],[p.x+3,p.y-16],[p.x,p.y-12]],'#f2c14e')}
   cardUpdate(st,t,pt);newsUpdate(st);if(view&&$('hbd'))$('hbd').textContent=dateOf(t)+' '+String(Math.floor(townHour(t))).padStart(2,'0')+':00';
   const pr=activeProject(st,t);
-  $('stock').innerHTML=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${D.characters.length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Acorns</i><span>${st.acorns}</span><i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place} ${st.prog}/${pr.wood}`:'—'}</span>`;
+  $('stock').innerHTML=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span><i>Acorns</i><span>${st.acorns}</span><i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
@@ -559,7 +730,8 @@ window.__debug={cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offs
 /* ===== Polls: votes are counted as GoatCounter events; results are shown as percentages only ===== */
 const POLL = {
   id: "ep1-newcomer",
-  open: true,                                   // set to false to close the poll (shows the final result)
+  open: false,                                  // set to false to close the poll (shows the final result)
+  winner: "badger",                             // final result, counted together with the YouTube / Instagram polls
   q: "Who moves in next?",
   sub: "Vote for the town's next resident. The winner arrives soon and lives in a tent for a while.",
   opts: [ { id: "beaver", name: "Beaver", img: "poll/beaver.png" },
@@ -588,10 +760,10 @@ const POLL = {
     const showRes = !!mine || !POLL.open, tot = res ? Object.values(res).reduce((a, b) => a + b, 0) : 0;
     const best = res && tot ? Math.max(...Object.values(res)) : -1;
     box.innerHTML = '<h2 id="pollq">' + (POLL.open ? '' : 'Closed: ') + POLL.q + '</h2><p class="sub">' + POLL.sub + '</p><div class="opts">' +
-      POLL.opts.map(o => { const pc = res && tot ? Math.round(100 * res[o.id] / tot) : 0, win = !POLL.open && res && res[o.id] === best && tot;
+      POLL.opts.map(o => { const pc = res && tot ? Math.round(100 * res[o.id] / tot) : 0, win = !POLL.open && (POLL.winner ? o.id === POLL.winner : res && res[o.id] === best && tot);
         return '<button class="opt' + (mine === o.id ? ' mine' : '') + (win ? ' win' : '') + '" data-id="' + o.id + '"' + (showRes ? ' disabled' : '') + ' aria-label="' + o.name + (showRes ? ' ' + pc + ' percent' : '') + '">' +
           '<img src="' + o.img + '" alt="">' + (showRes ? '<div class="bar"><i style="width:' + pc + '%"></i><span>' + (res ? pc + '%' : '…') + '</span></div>' : '') + '</button>'; }).join('') +
-      '</div><p class="note">' + (!POLL.open ? '<b>The poll is closed.</b> Thanks for voting!' : mine ? '<b>Thanks for voting!</b> You can check back any time.' : 'Tap an animal to vote. One vote per visitor.') + '</p>';
+      '</div><p class="note">' + (!POLL.open ? '<b>The badgers won!</b> They moved in on Dec 21 (Ep. 2). Thanks for voting!' : mine ? '<b>Thanks for voting!</b> You can check back any time.' : 'Tap an animal to vote. One vote per visitor.') + '</p>';
     box.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => vote(b.dataset.id));
   }
   function vote(id) {
