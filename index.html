@@ -314,8 +314,15 @@ function buildWorldHD(season){
    const FL={spring:[[251,180,200],[255,250,240],[244,214,90],[196,160,230]],summer:[[226,64,58],[246,206,62],[150,98,210],[90,140,226],[255,250,240]],autumn:[[232,130,40],[214,170,40],[150,80,170],[190,60,50]],winter:[]}[season];
    const STEM=[[46,98,43],[70,120,45]];
    const flower=(X,Y,c,big)=>{const d=c.map(v=>v*.72);put(X,Y+2,STEM[0]);put(X,Y+3,STEM[1]);put(X+1,Y+3,STEM[0]);for(const [a,b] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])put(X+a,Y+b,(a+b>0)?d:c);if(big){put(X-2,Y,c);put(X+2,Y,d);put(X,Y-2,c)}put(X,Y,sp?[255,236,150]:[250,200,60])};
+   // flower gardens: dense drifts in bands of colour, scattered over the open land
+   const DRIFTS=[];for(let i=0;i<900&&DRIFTS.length<30;i++){const x=hh(i,11,96)*W,y=hh(i,12,96)*(H+NY)-NY,a=9+hh(i,13,96)*8,b=6+hh(i,14,96)*4;
+     if(core(x,y)||x-a<forestEdge(y)+6||[[0,0],[-a,0],[a,0],[0,-b],[0,b]].some(q=>near(x+q[0],y+q[1],2))||DRIFTS.some(q=>Math.hypot(q[0]-x,(q[1]-y)*1.3)<q[2]+a+12))continue;DRIFTS.push([x,y,a,b,i])}
+   for(const [x,y,a,b,i] of DRIFTS){for(let v=-b*K;v<=b*K;v++)for(let u=-a*K;u<=a*K;u++)if((u/a/K)**2+(v/b/K)**2+(vn(u*.12,v*.12,i&63)-.5)*.5<.95)put(x*K+u,FY(y)+v,tone(win?HC.snow:LF,.3+(vn(u*.3,v*.3,i&31)-.5)*.5,u&3,v&3,.4));
+     for(let v=-b*K,row=0;v<=b*K;v+=4,row++)for(let u=-a*K+(row&1)*2;u<=a*K;u+=5){if((u/a/K)**2+(v/b/K)**2+(vn(u*.12,v*.12,i&63)-.5)*.5>.85)continue;const X=x*K+u+(hh(u,v,i)*3|0),Y=FY(y)+v+(hh(v,u,i)*2|0);
+       if(win){if(hh(u,v,7)<.5){put(X,Y,[200,44,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,HC.berry[0])}}else flower(X,Y,FL[(i+Math.floor((v/K+b)/3.2+Math.sin(u*.06)*.7+9))%FL.length],hh(u,v,8)<.6)}}
+   const inDrift=(x,y,r)=>DRIFTS.some(q=>((x-q[0])/(q[2]+r))**2+((y-q[1])/(q[3]+r))**2<1);
    // wild flower patches: clustered by noise, everywhere open
-   if(FL.length)for(let i=0;i<60000;i++){const x=hh(i,31,9)*W,y=hh(i,32,9)*(H+NY)-NY,f=fbm(x*.03,y*.03,41);if(f<.5&&hh(i,36,9)>.06)continue;if(core(x,y)&&f<.6)continue;if(x<forestEdge(y)+4||near(x,y,0))continue;
+   if(FL.length)for(let i=0;i<60000;i++){const x=hh(i,31,9)*W,y=hh(i,32,9)*(H+NY)-NY,f=fbm(x*.03,y*.03,41);if(f<.55&&hh(i,36,9)>.03||inDrift(x,y,1))continue;if(core(x,y)&&f<.6)continue;if(x<forestEdge(y)+4||near(x,y,0))continue;
      const c=FL[(fbm(x*.05,y*.05,42)*FL.length*1.6+hh(i,33,9)*1.2|0)%FL.length];flower(x*K+(hh(i,34,9)*3|0),FY(y),c,hh(i,35,9)<.3)}
    // garden beds in town: tilled soil, rows of flowers or vegetables, a little edge of stones
    const beds=[[372,226,10,7],[218,268,12,6],[344,266,12,6],[282,176,12,6],[222,176,10,6],[372,176,10,8],[250,268,10,6],[384,262,8,6]];
@@ -326,19 +333,32 @@ function buildWorldHD(season){
    const bush=(x,y,r)=>{const X=x*K,Y=FY(y),R=r*K;for(let b=-R;b<=R+3;b++)for(let a=-R-1;a<=R+1;a++){const q=(a/R)**2+(b/(R*.8))**2+(vn(a*.35,b*.35,x)-.5)*.35;if(q<1)put(X+a,Y+b,tone(LF,.45-(a+b)/(R*2.6)+(vn((X+a)*.3,(Y+b)*.3,7)-.5)*.5-(q>.8?.25:0),X+a,Y+b,.4));else if(((a-2)/R)**2+((b-3)/(R*.8))**2<1)shade(X+a,Y+b,.7)}
      if(FL.length&&hh(x,y,3)<.4){const c=FL[(hh(x,y,4)*FL.length)|0];for(let k=0;k<6;k++){const a=(hh(k,x,5)-.5)*R*1.4,b=(hh(k,y,6)-.6)*R;put(X+a,Y+b,c);put(X+a+1,Y+b,c)}}
      if(win)for(let a=-R+2;a<R-2;a++)put(X+a,Y-R*.7+Math.abs(a)*.3,HC.snow[2])};
-   for(let i=0;i<520;i++){const x=hh(i,51,9)*W,y=hh(i,52,9)*(H+NY)-NY,r=2+hh(i,53,9)*2.5;if(x<forestEdge(y)+6||core(x,y)||near(x,y,r))continue;bush(x,y,r)}
-   for(let i=0;i<70;i++){const cx0=hh(i,55,9)*W,cy0=hh(i,56,9)*(H+NY)-NY,n=2+(hh(i,57,9)*5|0);for(let k=0;k<n;k++){const x=cx0+(hh(k,i,58)-.5)*30,y=cy0+(hh(k,i,59)-.5)*22,r=4+hh(k,i,60)*3;if(x<forestEdge(y)+10||core(x,y)||near(x,y,r+2))continue;GROVES.push([x,y,r,hh(i,54,9)<.4])}}
+   for(let i=0;i<520;i++){const x=hh(i,51,9)*W,y=hh(i,52,9)*(H+NY)-NY,r=2+hh(i,53,9)*2.5;if(x<forestEdge(y)+6||core(x,y)||near(x,y,r)||inDrift(x,y,r))continue;bush(x,y,r)}
+   for(let i=0;i<190;i++){const cx0=hh(i,55,9)*W,cy0=hh(i,56,9)*(H+NY)-NY,n=2+(hh(i,57,9)*5|0);for(let k=0;k<n;k++){const x=cx0+(hh(k,i,58)-.5)*30,y=cy0+(hh(k,i,59)-.5)*22,r=4+hh(k,i,60)*3;if(x<forestEdge(y)+10||core(x,y)||near(x,y,r+2)||inDrift(x,y,r+1))continue;GROVES.push([x,y,r,hh(i,54,9)<.4,hh(i,65,9)])}}
    // forest-edge undergrowth: ferns and mushrooms
    for(let i=0;i<900;i++){const y=hh(i,61,9)*(H+NY)-NY,x=forestEdge(y)+hh(i,62,9)*14-4;if(near(x,y,0))continue;const X=x*K,Y=FY(y);
      if(hh(i,63,9)<(au?.45:.25)){const red=hh(i,64,9)<.5,c=red?[200,52,40]:[176,120,70];put(X,Y+1,[236,226,206]);put(X,Y+2,[236,226,206]);for(let a=-2;a<=2;a++)put(X+a,Y,c);for(let a=-1;a<=1;a++)put(X+a,Y-1,c);if(red){put(X-1,Y,[255,255,255]);put(X+1,Y-1,[255,255,255])}}
      else for(let k=-3;k<=3;k++){put(X+k,Y-Math.abs(k)*.6,tone(LF,.6-Math.abs(k)*.06,0,0,0));put(X+k*.6,Y+1-Math.abs(k),tone(LF,.35,0,0,0))}}
    // stumps, logs, stones
-   for(let i=0;i<70;i++){const x=hh(i,71,9)*W,y=hh(i,72,9)*(H+NY)-NY;if(x<forestEdge(y)+6||core(x,y)||near(x,y,3))continue;const X=x*K,Y=FY(y);
+   for(let i=0;i<70;i++){const x=hh(i,71,9)*W,y=hh(i,72,9)*(H+NY)-NY;if(x<forestEdge(y)+6||core(x,y)||near(x,y,3)||inDrift(x,y,3))continue;const X=x*K,Y=FY(y);
      if(i%3){for(let b=-4;b<=4;b++)for(let a=-6;a<=6;a++){const q=(a/6)**2+(b/4)**2;if(q<1)put(X+a,Y+b,tone(HC.rock,.6-(a+b*1.4)/14,a,b,.4));else if(((a-1)/6)**2+((b-2)/4)**2<1)shade(X+a,Y+b,.72)}if(win)for(let a=-4;a<=4;a++)put(X+a,Y-3,HC.snow[2])}
      else{for(let b=-3;b<=5;b++)for(let a=-4;a<=4;a++)if(a*a/16+(b>0?0:b*b/9)<1)put(X+a,Y+b,b<=-1?[(196),(150),(98)]:tone(HC.soil,.35-a/14,a,b,.3));for(let a=-2;a<=2;a++)put(X+a,Y-2,[150,108,64]);put(X,Y-2,[120,84,50])}}
    // tall grass tufts
-   for(let i=0;i<5000;i++){const x=hh(i,81,9)*W,y=hh(i,82,9)*(H+NY)-NY;if(fbm(x*.04,y*.04,43)>.47||x<forestEdge(y)+4||core(x,y)||near(x,y,0))continue;const X=x*K,Y=FY(y);
+   for(let i=0;i<5000;i++){const x=hh(i,81,9)*W,y=hh(i,82,9)*(H+NY)-NY;if(fbm(x*.04,y*.04,43)>.47||x<forestEdge(y)+4||core(x,y)||near(x,y,0)||inDrift(x,y,1))continue;const X=x*K,Y=FY(y);
      for(let k=-2;k<=2;k++){const L=4+(2-Math.abs(k))*2;for(let j=0;j<L;j++)put(X+k*1.2+(j>L*.6?k*.5:0),Y-j,tone(win?HC.snow:GR,.18+j/L*.55,0,0,0))}}
+   // no bare spots: any open cell that is still plain meadow gets its own little cluster (flowers, bush, stones or tufts; berries and dry grass in winter)
+   const tuft=(X,Y)=>{for(let k=-2;k<=2;k++){const L=4+(2-Math.abs(k))*2;for(let j=0;j<L;j++)put(X+k*1.2+(j>L*.6?k*.5:0),Y-j,tone(win?HC.berry:GR,.18+j/L*.55,0,0,0))}};
+   const pebble=(X,Y,a0,b0)=>{for(let b=-b0;b<=b0;b++)for(let a=-a0;a<=a0;a++){const q=(a/a0)**2+(b/b0)**2;if(q<1)put(X+a,Y+b,tone(win&&b<-b0*.3?HC.snow:HC.rock,.6-(a+b*1.4)/(a0*2.4),a,b,.4));else if(((a-1)/a0)**2+((b-2)/b0)**2<1)shade(X+a,Y+b,.72)}};
+   const bare=(x,y)=>{let n=0,m=0,v=0;for(let j=-18;j<18;j+=2)for(let i=-18;i<18;i+=2){const X=(x*K|0)+i,Y=(FY(y)|0)+j;if(X<0||Y<0||X>=FW||Y>=FH)continue;const q=(Y*FW+X)*4,l=D[q]*.3+D[q+1]*.6+D[q+2]*.1;n++;m+=l;v+=l*l}return n>0&&Math.sqrt(Math.max(0,v/n-(m/n)**2))<(win?12:18)};
+   for(let gy=-NY+6,id=0;gy<H;gy+=11)for(let gx=6;gx<W;gx+=11,id++){let x=0,y=0,ok=false;
+     for(let k=0;k<5&&!ok;k++){x=gx+(hh(id,k,95)-.5)*9;y=gy+(hh(id,k,96)-.5)*9;ok=x>forestEdge(y)+3&&!near(x,y,1)}
+     if(!ok||inDrift(x,y,3)||GROVES.some(q=>Math.hypot(q[0]-x,q[1]-y)<q[2]+5)||!bare(x,y))continue;
+     const X=x*K,Y=FY(y),kind=hh(id,1,97);
+     if(kind<.22&&!core(x,y)&&!near(x,y,4))bush(x,y,2+hh(id,2,97)*1.6);
+     else if(kind<.34){pebble(X,Y,6,4);pebble(X+9,Y+3,4,3);tuft(X-8,Y+2)}
+     else if(FL.length&&kind<.86){const c=FL[(hh(id,3,97)*FL.length)|0],c2=FL[(hh(id,4,97)*FL.length)|0],n=7+(hh(id,5,97)*7|0);for(let k=0;k<n;k++){const a=hh(id,k,98)*6.28,d=Math.sqrt(hh(id,k,99))*4.5,fx=x+Math.cos(a)*d,fy=y+Math.sin(a)*d*.8;if(!near(fx,fy,0))flower(fx*K,FY(fy),k%4?c:c2,k%3===0)}}
+     else for(let k=0;k<4;k++){const fx=x+(hh(id,k,98)-.5)*8,fy=y+(hh(id,k,99)-.5)*7;if(!near(fx,fy,0))tuft(fx*K,FY(fy))}
+     if(win&&kind>.7)for(let k=0;k<7;k++)put(X+(hh(id,k,93)-.5)*14,Y-3-hh(id,k,94)*6,k%2?[200,44,40]:[236,90,70])}
    // reeds and cattails on the river banks, lily pads in the slack water
    for(let wy=-NY+2;wy<H;wy+=1.2){if(revealed(riverX(wy)-12,wy)>.95)continue;for(const side of [-1,1]){if(fbm(wy*.04,side,44)<.5)continue;if(segs.some(([a,b])=>segDist(riverX(wy)+side*11,wy,a,b)<8))continue;
      const X=(riverX(wy)+side*(10.5+hh(wy*9|0,side,1)*2))*K,Y=FY(wy);const L=6+(hh(wy*7|0,side,2)*6|0);for(let j=0;j<L;j++)put(X+(j>L-3?side:0),Y-j,j<2?[46,90,50]:tone(win?HC.berry:LF,.3+j/L*.5,0,0,0));
@@ -357,7 +377,9 @@ function buildWorldHD(season){
   for(let i=0;i<60;i++){const x=150+hash(i,106)*300,y=-470+hash(i,107)*460;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
   for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
   for(const g of GROVES)trees.push(g);trees.push([SP.oak[0],SP.oak[1],9]);trees.sort((a,b)=>a[1]-b[1]);
-  for(const [x,y,r,fruit] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,LF,season,x*7+y);if(fruit&&(season==='summer'||season==='autumn'))for(let k=0;k<9;k++){const X=x*K+(hh(k,x,61)-.5)*r*K*1.4,Y=FY(y)+(hh(k,y,62)-.55)*r*K*1.3;put(X,Y,[214,46,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,[160,30,30])}}
+  // grove kinds: blossom (spring), dark and light greens, each grove one kind
+  const dim=LF.map(c=>[c[0]*.72,c[1]*.82,c[2]*.86]),pale=LF.map(c=>[Math.min(255,c[0]*1.2+8),Math.min(255,c[1]*1.1+6),c[2]]),kindOf=k=>win||k===undefined?LF:k<.3?(season==='spring'?HC.pink:pale):k<.55?dim:k<.75?pale:LF;
+  for(const [x,y,r,fruit,kd] of trees){if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,kindOf(kd),season,x*7+y);if(fruit&&(season==='summer'||season==='autumn'))for(let k=0;k<9;k++){const X=x*K+(hh(k,x,61)-.5)*r*K*1.4,Y=FY(y)+(hh(k,y,62)-.55)*r*K*1.3;put(X,Y,[214,46,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,[160,30,30])}}
   // 6) berry bushes, acorns under the oak, boulders north-east
   for(const [bx,by] of SP.berries){const X=bx*K,Y=FY(by);for(let y=-12;y<=12;y++)for(let x=-18;x<=18;x++){const q=(x/18)**2+(y/12)**2+(vn(x*.3,y*.3,bx)-.5)*.4;if(q<1)put(X+x,Y+y,tone(HC.berry,.7-(x+y)/40,x,y,.5))}if(!win)for(let i=0;i<14;i++)put(X-12+hh(i,bx,3)*24,Y-7+hh(i,by,3)*14,[58,42,138])}
   for(let i=0;i<5;i++){const X=(SP.oak[0]-6+hash(i,26)*12)*K,Y=FY(SP.oak[1]+10+hash(i,27)*3);put(X,Y,[138,90,42]);put(X+1,Y,[168,116,64]);put(X,Y+1,[106,66,30])}
@@ -837,24 +859,28 @@ let LIFE=null;
 function lifeSpots(){const ok=(x,y)=>revealed(x,y)<.9&&x>forestEdge(y)+6&&Math.abs(x-riverX(y))>16&&y>cliffBase(x)+10,S=[];
   for(let i=0;S.length<260&&i<6000;i++){const x=hash(i,301)*W,y=hash(i,302)*(H+NY)-NY;if(ok(x,y)&&fbm(x*.03,y*.03,41)>.48)S.push([x,y,i])}
   const F=[];for(let i=0;F.length<40&&i<2000;i++){const y=hash(i,303)*(H+NY)-NY;if(revealed(riverX(y),y)<.9)F.push([riverX(y)+(hash(i,304)-.5)*10,y,i])}F.push([152,274,7],[146,276,8]);return{S,F}}
-function life(g,t,pt){if(CLASSIC)return;LIFE=LIFE||lifeSpots();const f=1/K,h=townHour(t),season=seasonOf(t),warm=season!=='winter',night=isNight(t),day=h>=7&&h<20,s=pt/1000;
+function life(g,t,pt){if(CLASSIC)return;LIFE=LIFE||lifeSpots();const f=1/K,h=townHour(t),season=seasonOf(t),warm=season!=='winter',day=h>=7&&h<20,s=pt/1000;
   const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+innerWidth/cam.z+20,vy1=cam.y+innerHeight/cam.z+20,inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
   const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(Math.round(x*K)/K,Math.round(y*K)/K,f,f)};
   // fish rings on the river and the pond
   for(const [x,y,i] of LIFE.F){if(!inV(x,y))continue;const per=5+hash(i,305)*6,ph=(s/per+hash(i,306))%1;if(ph>.35)continue;const r=1+ph*14;g.fillStyle=season==='winter'?'#ffffff60':'#d6eefaa0';
     for(let a=0;a<6.28;a+=.5/r+.25)g.fillRect(Math.round((x+Math.cos(a)*r/K*1.6)*K)/K,Math.round((y+Math.sin(a)*r/K*.8)*K)/K,f,f);if(ph<.05)px(x,y-.5,'#c8e4f4')}
-  if(!warm)return;
-  if(day){// butterflies
+  if(day&&warm){// butterflies
     const BC=['#fbb4c8','#fff2a8','#ffffff','#c4a0f0','#f0a040'];
     for(let k=0;k<LIFE.S.length;k+=3){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*.31+i)*9+Math.sin(s*.83+i*2)*3,y=y0+Math.cos(s*.27+i)*6+Math.sin(s*1.7+i)*1.5-2;if(!inV(x,y))continue;
       const c=BC[i%BC.length],open=Math.sin(s*14+i)>0;px(x,y,'#3a2a20');px(x,y+f,'#3a2a20');if(open){px(x-f,y,c);px(x-2*f,y-f,c);px(x+f,y,c);px(x+2*f,y-f,c);px(x-f,y+f,c);px(x+f,y+f,c)}else{px(x-f,y-f,c);px(x+f,y-f,c)}}
     // bees around the flower patches and garden beds
-    for(let k=1;k<LIFE.S.length;k+=4){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*2.3+i)*4+Math.sin(s*7.1+i)*.8,y=y0+Math.cos(s*1.9+i)*3;if(!inV(x,y))continue;px(x,y,'#f2c14e');px(x+f,y,'#2a1a10');px(x+2*f,y,'#f2c14e');if(Math.sin(s*30+i)>0)px(x+f,y-f,'#ffffffc0')}
-    // birds crossing the sky, with a shadow on the ground
+    for(let k=1;k<LIFE.S.length;k+=4){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*2.3+i)*4+Math.sin(s*7.1+i)*.8,y=y0+Math.cos(s*1.9+i)*3;if(!inV(x,y))continue;px(x,y,'#f2c14e');px(x+f,y,'#2a1a10');px(x+2*f,y,'#f2c14e');if(Math.sin(s*30+i)>0)px(x+f,y-f,'#ffffffc0')}}
+  if(day){
+    // birds crossing the sky (all year), with a shadow on the ground
     for(let b=0;b<5;b++){const per=40+b*9,ph=((s+b*13)/per)%1,y0=-560+hash(b,307)*900,x=-30+ph*(W+60),y=y0+Math.sin(ph*6+b)*20;if(!inV(x,y+14))continue;const up=Math.sin(s*9+b)>0;
       g.fillStyle='#00000030';g.fillRect(x+6,y+16,1,f);
       for(const [a,c] of [[-2,up?-1:0],[-1,up?-1:-.34],[0,0],[1,up?-1:-.34],[2,up?-1:0]])px(x+a*f*1.5,y+c*f*1.5,'#2a2420')}}
-  if(night){// fireflies
+}
+// fireflies glow, so they are drawn after the night tint
+function fireflies(g,t,pt){if(CLASSIC||!LIFE||!isNight(t)||seasonOf(t)==='winter')return;const f=1/K,s=pt/1000,vx0=cam.x-5,vy0=cam.y-5,vx1=cam.x+innerWidth/cam.z+5,vy1=cam.y+innerHeight/cam.z+5,inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
+  const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(Math.round(x*K)/K,Math.round(y*K)/K,f,f)};
+  {
     for(let k=0;k<LIFE.S.length;k++){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*.4+i)*7,y=y0+Math.cos(s*.33+i*1.3)*5-3;if(!inV(x,y))continue;const gl=Math.sin(s*2.2+i*1.7);if(gl<.2)continue;
       g.fillStyle='rgba(230,255,120,'+(gl*.22).toFixed(2)+')';g.fillRect(x-f,y-f,3*f,3*f);px(x,y,gl>.7?'#fbffc8':'#d8f070')}}
 }
@@ -863,7 +889,7 @@ function frame(){
   if(follow&&pos[follow]){const tx=pos[follow].x-innerWidth/2/cam.z,ty=pos[follow].y-innerHeight/2/cam.z;cam.x+=(tx-cam.x)*0.1;cam.y+=(ty-cam.y)*0.1;clampCam()}
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e9e4dc';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(worldFor(season),0,-NY,W,H+NY);
+  ctx.imageSmoothingEnabled=!CLASSIC&&z<K;ctx.drawImage(worldFor(season),0,-NY,W,H+NY);ctx.imageSmoothingEnabled=false; // zoomed out: average the fine pixels instead of dropping them
   for(let i=0;i<46;i++){const y=((hash(i,30)*(H+NY)+pt/60)%(H+NY))-NY,x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
   const LV=CLASSIC?null:layerBegin(),ctx0=ctx;if(LV){ctx=LG;TXQ=[]}
   slotTrees(ctx,st,t,P);
@@ -884,6 +910,7 @@ function frame(){
   clouds(ctx,pt);
   const hr=townHour(t),night=hr<6||hr>=21?.38:hr<7?.38*(7-hr):hr>=20?.38*(hr-20):0;
   if(night>0){ctx.globalAlpha=night;R(ctx,-50,-NY-50,W+100,H+NY+100,'#14204a');ctx.globalAlpha=1;campfire(ctx,pt,true)}
+  fireflies(ctx,t,pt);
   const sel=pinned||hot;
   if(sel&&sel.kind==='place'){const [bx,by,bw,bh]=D.places.find(p=>p.id===sel.id).box,bl=Math.floor(pt/400)%2?'#f2c14e':'#fff';for(let i=0;i<bw;i+=3){R(ctx,bx+i,by,2,1,bl);R(ctx,bx+i,by+bh,2,1,bl)}for(let i=0;i<bh;i+=3){R(ctx,bx,by+i,1,2,bl);R(ctx,bx+bw,by+i,1,2,bl)}}
   if(sel&&sel.kind==='char'){const p=pos[sel.id];poly(ctx,[[p.x-3,p.y-16],[p.x+3,p.y-16],[p.x,p.y-12]],'#f2c14e')}
