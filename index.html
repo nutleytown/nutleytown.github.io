@@ -145,8 +145,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "characters": [
     { "id": "fox", "name": "The Fox", "job": "Woodcutter", "diet": "Berries, worms, fish", "drinkEvery": 4, "eatEvery": 6, "speed": 7, "awake": [6, 22] },
     { "id": "nutley", "name": "Nutley", "job": "Founder (\"manager\")", "diet": "Acorns", "drinkEvery": 5, "eatEvery": 7, "speed": 5, "awake": [7, 22] },
-    { "id": "dadbadger", "name": "Dad Badger", "family": "badger", "look": "helmet", "since": "2026-12-21T15:00:00Z", "job": "Quarryman (night shift)", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 4, "awake": [20, 8], "votes": true },
-    { "id": "mombadger", "name": "Mom Badger", "family": "badger", "look": "flower", "since": "2026-12-21T15:00:00Z", "job": "Worm farmer & mushroom picker", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 4, "awake": [20, 8], "votes": true },
+    { "id": "dadbadger", "name": "Dad Badger", "family": "badger", "look": "helmet", "since": "2026-12-21T15:00:00Z", "job": "Quarryman (night shift)", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 5, "awake": [20, 8], "votes": true },
+    { "id": "mombadger", "name": "Mom Badger", "family": "badger", "look": "flower", "since": "2026-12-21T15:00:00Z", "job": "Worm farmer & mushroom picker", "diet": "Worms, mushrooms", "drinkEvery": 6, "eatEvery": 8, "speed": 5, "awake": [20, 8], "votes": true },
     { "id": "kid1", "name": "Badger kid (big)", "family": "badger", "look": "kid", "since": "2026-12-21T15:00:00Z", "job": "Kid (too young to vote)", "diet": "Worms, mushrooms", "drinkEvery": 5, "eatEvery": 7, "speed": 4.5, "awake": [20, 8] },
     { "id": "kid2", "name": "Badger kid (small)", "family": "badger", "look": "kid", "since": "2026-12-21T15:00:00Z", "job": "Kid (too young to vote)", "diet": "Worms, mushrooms", "drinkEvery": 5, "eatEvery": 7, "speed": 4.5, "awake": [20, 8] }
   ],
@@ -170,9 +170,9 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
     { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
     { "id": "townwell", "name": "The Well", "purpose": "Voted 3–1 at the first town meeting (Nutley wanted a statue). Built from the badgers' stones and the fox's logs.", "runBy": "The town (Nutley 'inspects')", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
-    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [100, -246, 54, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -302, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -217, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
+    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, worm beds and a mushroom chest. Badgers work at night.", "runBy": "Mom Badger", "box": [100, -486, 54, 32], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -207,16 +207,19 @@ const tw=s=>s.length*4-1;
 /* ---------- geography (fixed forever: river, paths, landmarks) ---------- */
 const riverX=y=>404+Math.sin(y*0.016)*30+y*0.06;
 const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4-(y<-20?(-20-y)*0.7:0);
-const NY=320; /* the map reaches 320 px (40 m) north of the old edge: the badgers' north rocks are up there */
-const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:130,y:-262,rx:175,ry:66},REVEAL_P={x:200,y:-60,rx:120,ry:175};
+const NY=600; /* the map reaches 600 px (75 m) north of the old edge: the badgers' north rocks are up there */
+const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:230,y:-300,rx:380,ry:390},REVEAL_P={x:230,y:-300,rx:380,ry:390};
 const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=Math.min(((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,((x-REVEAL_P.x)/REVEAL_P.rx)**2+((y-REVEAL_P.y)/REVEAL_P.ry)**2),r=(x-(riverX(y)+16))/22;return Math.max(Math.min(e,e2),r>0?1+r:0)};
 const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],fire:[256,232],hammock:[[288,214],[320,214]],
   depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
   slots:[]};
 /* the badgers' north camp, at the foot of the big mountain (Ep. 2) */
-const NB={tent:[112,-236],chest:[128,-230],beds:[[146,-238],[146,-232],[146,-226]],pool:[178,-258],quarry:[[52,-268],[60,-277],[68,-286]],pile:[80,-258],house:[96,-206],
-  path:[[264,152],[256,96],[236,30],[204,-50],[166,-130],[136,-190],[118,-224]],well:[300,270],cart:[316,276]};
-Object.assign(SP.home,{dadbadger:[118,-228],mombadger:[106,-227],kid1:[112,-223],kid2:[120,-222]});
+const DY=-240; /* north rocks sit ~85 m from the courthouse */
+const zig=pts=>{const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
+  for(let k=0;k<6;k++){const t=k/6,t2=t*t,t3=t2*t;out.push([0,1].map(j=>Math.round(0.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3))))}}out.push(pts[pts.length-1]);return out};
+const NB={tent:[112,-236+DY],chest:[128,-230+DY],beds:[[146,-238+DY],[146,-232+DY],[146,-226+DY]],pool:[178,-258+DY],quarry:[[52,-268+DY],[60,-277+DY],[68,-286+DY]],pile:[80,-258+DY],house:[96,-206+DY],
+  path:zig([[264,152],[262,110],[222,64],[272,10],[212,-50],[262,-110],[196,-170],[238,-236],[170,-300],[206,-360],[146,-410],[118,-464]]),well:[300,270],cart:[316,276]};
+Object.assign(SP.home,{dadbadger:[118,-228+DY],mombadger:[106,-227+DY],kid1:[112,-223+DY],kid2:[120,-222+DY]});
 const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
 const GROW=D.forest.growHours*36e5;
 const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
@@ -247,7 +250,7 @@ function buildWorld(season){
   const trees=[];
   for(let i=0;i<700;i++){const y=hash(i,20)*H,x=hash(i,21)*forestEdge(y);trees.push([x,y,6+hash(i,22)*4])}
   for(let i=0;i<260;i++){const y=-NY+hash(i,103)*NY,fe=forestEdge(y);if(fe>2)trees.push([hash(i,104)*fe,y,6+hash(i,105)*4])}
-  for(let i=0;i<26;i++){const x=200+hash(i,106)*200,y=-230+hash(i,107)*200;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
+  for(let i=0;i<60;i++){const x=150+hash(i,106)*300,y=-470+hash(i,107)*460;if(Math.abs(x-riverX(y))>24&&!NB.path.some(p=>Math.hypot(p[0]-x,p[1]-y)<30))trees.push([x,y,5+hash(i,108)*3])}
   for(let i=0;i<22;i++){const x=330+hash(i,23)*300,y=150+hash(i,24)*240;if(Math.abs(x-riverX(y))>24&&Math.hypot(x-300,y-220)>70)trees.push([x,y,5+hash(i,25)*3])}
   trees.push([SP.oak[0],SP.oak[1],9]);
   trees.sort((a,b)=>a[1]-b[1]);
@@ -258,17 +261,17 @@ function buildWorld(season){
   return c;
 }
 const worldFor=s=>worlds[s]||(worlds[s]=buildWorld(s));
-function cliffBase(x){return -270+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x>230?Math.round((x-230)*1.6):0)}
+function cliffBase(x){return -510+Math.round(Math.sin(x*0.07)*4+Math.sin(x*0.19)*2)-(x>230?Math.round((x-230)*1.6):0)}
 function drawCliff(g,season){const win=season==='winter';
   for(let x=0;x<=300;x++){const b=cliffBase(x);if(b<=-NY)continue;
     for(let y=-NY;y<b;y++){const n=hash(x>>1,(y+(x>>3))>>1),band=((y+Math.round(Math.sin(x*0.05)*3))%9)===0;R(g,x,y,1,1,band?'#7e5038':n<.45?'#a8735a':n<.8?'#9a6a50':'#b88466')}
     R(g,x,b,1,1,'#6a4430');R(g,x,b+1,1,1,'#00000033');if(win&&hash(x,3)<.6)R(g,x,-NY,1,6+Math.round(hash(x,4)*6),'#f4f6f8')}
-  for(let i=0;i<10;i++){const x=10+hash(i,80)*220,y=-NY+8+hash(i,81)*30;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
+  for(let i=0;i<14;i++){const x=10+hash(i,80)*220,y=-NY+8+hash(i,81)*60;if(y<cliffBase(x)-8){R(g,x,y,1,3,'#3a2a1a');poly(g,[[x-3,y+1],[x,y-5],[x+3,y+1]],win?'#dfe6ea':'#2f5a2a')}}
   // waterfall into a little pool
   const wx=NB.pool[0];for(let y=-NY+6;y<cliffBase(wx);y++){R(g,wx-2,y,3,1,'#cfe8f8');if(hash(y,7)<.4)R(g,wx-1,y,1,1,'#ffffff')}
   E(g,wx,NB.pool[1],9,4,win?'#b8dcf4':'#3f86c6');E(g,wx-1,NB.pool[1]-1,5,2,win?'#e8f4ff':'#6aa9dd');for(let i=0;i<6;i++)E(g,wx-8+hash(i,82)*16,NB.pool[1]+4+hash(i,83)*2,1,1,'#8a8a86');
   // stepped quarry cut into the rock, ladder and wooden crane
-  const qx=40,qy=-264;for(let i=0;i<3;i++){const x=qx+i*7,y=qy-i*9,w=44-i*12;R(g,x,y-6,w,6,'#c89a72');R(g,x,y-6,w,1,'#e8c8a0');R(g,x,y-1,w,1,'#8a6248');for(let k=4;k<w;k+=7)R(g,x+k,y-5,1,4,'#b4876a')}
+  const qx=40,qy=-504;for(let i=0;i<3;i++){const x=qx+i*7,y=qy-i*9,w=44-i*12;R(g,x,y-6,w,6,'#c89a72');R(g,x,y-6,w,1,'#e8c8a0');R(g,x,y-1,w,1,'#8a6248');for(let k=4;k<w;k+=7)R(g,x+k,y-5,1,4,'#b4876a')}
   R(g,qx+4,qy-18,1,20,'#6d421f');R(g,qx+8,qy-18,1,20,'#6d421f');for(let y=qy-16;y<qy+2;y+=3)R(g,qx+4,y,5,1,'#a87a4a');
   R(g,qx+42,qy-36,2,38,'#6d421f');R(g,qx+28,qy-36,16,2,'#6d421f');R(g,qx+29,qy-34,1,10,'#c8c0b8');R(g,qx+27,qy-24,5,3,'#7a5a3a');
 }
@@ -397,7 +400,7 @@ function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth){const H0
   if(act==='quarry'){const q=NB.quarry[c%3];go(q);stay(600,'quarry');return wp}
   if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();go(H0);stay(600,'rest');return wp}
   if(act==='worms'){const b=NB.beds[c%3];go([b[0]-6,b[1]+1]);stay(600,'worms');return wp}
-  if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
+  if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+DY+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');go(H0);stay(600,'rest');return wp}
   if(act==='play'){const m=CH.mombadger&&where('mombadger',START+c*CYC+1,st),cx=m&&m.x>0?m.x:H0[0],cy=m&&m.y>0?m.y:H0[1];for(let i=0;i<8;i++)go([cx-14+hash(c,i*5+id.length)*28,cy-6+hash(c,i*5+id.length+1)*16],'play');go(H0);stay(600,'rest');return wp}
   stay(600,'rest');return wp}
 function where(id,t,st){
