@@ -130,5 +130,6 @@ window.paintSouth = (kit, season, spill) => {
   for (let wy = TOP; wy < BOT; wy++) for (let wx = 0; wx < SOUTH.w; wx++) { const d = revealed(wx, wy), th = 1 + hash(wx >> 1, wy >> 1) * .25; if (d <= th) continue; const c = tone(HC.fog, d > 1.35 ? 1 : .5 + (hash(wx, wy) - .5), wx, wy, .6);
     for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) if (wy < SOUTH.y) { const q = ((FY(wy) + j) * FW + wx * K + i) * 4; D[q + 3] = 0 } else put(wx * K + i, FY(wy) + j, c) }
   cx.putImageData(img, 0, 0);
+  cv.trees = T.map(q => q.slice(0, 3)); cv.bridge = [[186, 607], [202, 629]]; // the fallen tree over the creek
   return cv;
 };
