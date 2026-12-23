@@ -210,7 +210,20 @@ const riverX=y=>404+Math.sin(y*0.016)*30+y*0.06;
 const forestEdge=y=>104+Math.sin(y*0.05)*10+Math.sin(y*0.13)*4-(y<-20?(-20-y)*0.7:0);
 const NY=600; /* the map reaches 600 px (75 m) north of the old edge: the badgers' north rocks are up there */
 const REVEAL={x:275,y:225,rx:250,ry:175},REVEAL_N={x:230,y:-300,rx:380,ry:390},REVEAL_P={x:230,y:-300,rx:380,ry:390};
-const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=Math.min(((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,((x-REVEAL_P.x)/REVEAL_P.rx)**2+((y-REVEAL_P.y)/REVEAL_P.ry)**2),r=(x-(riverX(y)+16))/22;return Math.max(Math.min(e,e2),r>0?1+r:0)};
+const revealed=(x,y)=>{const e=((x-REVEAL.x)/REVEAL.rx)**2+((y-REVEAL.y)/REVEAL.ry)**2,e2=Math.min(((x-REVEAL_N.x)/REVEAL_N.rx)**2+((y-REVEAL_N.y)/REVEAL_N.ry)**2,((x-REVEAL_P.x)/REVEAL_P.rx)**2+((y-REVEAL_P.y)/REVEAL_P.ry)**2),r=(x-(riverX(y)+16))/22;return Math.min(Math.max(Math.min(e,e2),r>0?1+r:0),revealedS(x,y))};
+/* the lake shore south of the village (23 Dec 2026): untouched wild nature, no buildings, roads or fields. SOUTH is the area painted by ground/south.js */
+const SOUTH={x:0,y:400,w:768,h:528,cw:192,ch:176},ISLES=[[468,672,30],[330,770,13],[585,735,17]],CAPE=[[590,425],[548,560]];
+const LILIES=[[262,664],[274,676],[256,684],[222,752],[234,764],[212,772],[318,566],[332,558],[492,498],[506,506],[612,488],[626,494]];
+const creekY=x=>618+Math.sin(x*.045)*13+Math.sin(x*.11)*5;
+/* map px to the nearest shore; above 0 = water (lake, islands cut out, river mouth, forest creek) */
+function lakeIn(x,y){let d=(1-Math.hypot((x-616)/432,(y-800)/360))*360+(vn(x*.012,y*.012,61)*.6+vn(x*.03,y*.03,62)*.4-.5)*96+(vn(x*.09,y*.09,63)-.5)*7;
+  d=Math.min(d,segDist(x,y,...CAPE)-15-(vn(x*.05,y*.05,64)-.5)*16);
+  for(const [a,b,r] of ISLES)d=Math.min(d,Math.hypot((x-a)/1.35,y-b)-r-(vn(x*.06,y*.06,65)-.5)*r*.7);
+  if(y<560)d=Math.max(d,10+Math.max(0,y-425)*.3-Math.abs(x-riverX(y)));
+  if(x<300)d=Math.max(d,2.6+vn(x*.08,1,66)*2+Math.max(0,x-215)*.05-Math.abs(y-creekY(x)));return d}
+const ss01=v=>{v=v<0?0:v>1?1:v;return v*v*(3-2*v)};
+function revealedS(x,y){if(y<300)return 9;const w=(vn(x*.03,y*.03,67)-.5)*30,k=cl((x-40)/70,0,1),n=x<riverX(y)?396-60*k*k*(3-2*k):352+ss01((x-riverX(y)-8)/130)*76,a=(x-694+w)/60,b=Math.max(y-868+w,n-y)/60;
+  return 1+(a>0&&b>0?Math.hypot(a,b):Math.max(a,b))}
 const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],fire:[256,232],hammock:[[288,214],[320,214]],
   depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
   slots:[]};
@@ -266,7 +279,7 @@ const CLASSIC=/classic/.test(location.search);
    AFTER ANY CHANGE TO buildWorldHD, the palettes or the geography: run ground/build.js and raise GROUND_V. ?paint ignores the pictures.
    If a picture is missing or slow, the ground is painted here instead, in slices between frames. Until it is ready worldFor gives the last
    season's ground (null on the very first visit: the loading sign shows). Two seasons are kept, each is ~23 MB. */
-const GROUND_V=2,PAINT=/paint/.test(location.search),pics={};
+const GROUND_V=3,PAINT=/paint/.test(location.search),pics={};
 let job=null,lastWorld=null,paintPct=0;
 function keepWorld(s,c){for(const k of Object.keys(worlds))if(worlds[k]!==lastWorld)delete worlds[k];worlds[s]=c;job=null;return c}
 function groundPic(s){const q=pics[s]={bad:false,t:performance.now()},im=new Image();im.onerror=()=>{q.bad=true};
@@ -280,6 +293,20 @@ function worldFor(s){
   const end=performance.now()+(lastWorld?10:45);
   do{const n=job.it.next();if(n.done)return lastWorld=keepWorld(s,n.value);paintPct=n.value}while(performance.now()<end);
   return lastWorld}
+/* The lake shore comes in tiles, ground/<season>_s<column><row>.webp: only the ones on screen (or about to be) are loaded and kept, so it costs nothing until
+   someone goes there. A tile that is still loading, or missing, simply looks like fog. */
+const tiles=new Map();
+function drawSouth(g,season,z){const vx=cam.x,vy=cam.y,vw=innerWidth/cam.z,vh=innerHeight/cam.z,now=performance.now(),{x,y,w,h,cw,ch}=SOUTH,ox=Math.round(-cam.x*z),oy=Math.round(-cam.y*z);
+  if(CLASSIC)return;
+  for(const [k,q] of tiles)if(q.s!==season||q.x>vx+vw+300||q.x+cw<vx-300||q.y>vy+vh+300||q.y+ch<vy-300)tiles.delete(k);
+  if(vy+vh<y-90)return;
+  g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=z<K;
+  for(let j=0;j*ch<h;j++)for(let i=0;i*cw<w;i++){const X=x+i*cw,Y=y+j*ch;if(X>vx+vw+90||X+cw<vx-90||Y>vy+vh+90||Y+ch<vy-90)continue;
+    const k=season+'_s'+i+j;let q=tiles.get(k);
+    if(!q||(q.bad&&now-q.bad>5000)){q={s:season,x:X,y:Y,on:0,bad:0,im:new Image()};tiles.set(k,q);const t=q;t.im.src='ground/'+k+'.webp?v='+GROUND_V;t.im.decode().then(()=>{t.on=performance.now()},()=>{t.bad=performance.now()})}
+    if(!q.on)continue;const x0=Math.floor(X*z)+ox,x1=Math.floor((X+cw)*z)+ox,y0=Math.floor(Y*z)+oy,y1=Math.floor((Y+ch)*z)+oy;if(x1<0||y1<0||x0>g.canvas.width||y0>g.canvas.height)continue;
+    g.globalAlpha=Math.min(1,(now-q.on)/350);g.drawImage(q.im,x0,y0,x1-x0,y1-y0)}
+  g.restore()}
 function loadingSign(){const z=Math.max(2,Math.floor(cv.width/150)),w=100,x=Math.round(cv.width/z/2-w/2),y=Math.round(cv.height/z/2-12);ctx.setTransform(z,0,0,z,0,0);
   R(ctx,x,y,w,24,'#6d421f');R(ctx,x+1,y+1,w-2,22,'#a87a4a');text(ctx,'PAINTING THE TOWN',x+Math.round((w-tw('PAINTING THE TOWN'))/2),y+5,'#2a1a10');R(ctx,x+10,y+14,w-20,4,'#6d421f');R(ctx,x+10,y+14,Math.round((w-20)*paintPct),4,'#f2c14e')}
 /* ---------- detailed pixel ground (locked style, 22 Dec 2026): every world px = 3 fine px, limited ramps, no blur ---------- */
@@ -305,10 +332,11 @@ const HC={
 function vnRow(y,s){const yi=Math.floor(y),fy=y-yi,v=fy*fy*(3-2*fy);let at=NaN,a=0,b=0,c=0,d=0;
   return x=>{const xi=Math.floor(x);if(xi!==at){at=xi;a=hh(xi,yi,s);b=hh(xi+1,yi,s);c=hh(xi,yi+1,s);d=hh(xi+1,yi+1,s)}const fx=x-xi,u=fx*fx*(3-2*fx);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
 /* a generator: yields its progress (0-1) so the page stays alive while it paints */
-function* buildWorldHD(season){
-  const FW=W*K,FH=(H+NY)*K,cv=document.createElement('canvas');cv.width=FW;cv.height=FH;const cx=cv.getContext('2d'),img=cx.createImageData(FW,FH),D=img.data;
-  const put=(x,y,c)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=FH)return;const i=(y*FW+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255};
-  const shade=(x,y,k)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=FH)return;const i=(y*FW+x)*4;D[i]*=k;D[i+1]*=k;D[i+2]*=k};
+/* `spill`: extra rows under the south edge that keep whatever hangs over it, for ground/build.js to lay over the lake shore */
+function* buildWorldHD(season,spill){
+  const FW=W*K,FH=(H+NY)*K,BH=FH+(spill?spill.rows*K:0),cv=document.createElement('canvas');cv.width=FW;cv.height=FH;const cx=cv.getContext('2d'),img=cx.createImageData(FW,BH),D=img.data;
+  const put=(x,y,c)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=BH)return;const i=(y*FW+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255};
+  const shade=(x,y,k)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=BH)return;const i=(y*FW+x)*4;D[i]*=k;D[i+1]*=k;D[i+2]*=k};
   const hidden=(x,y)=>revealed(x,y)>1.7; // deep in the fog: nothing painted here is ever seen
   const FY=y=>(y+NY)*K,win=season==='winter',GR=HC.grass[season],LF=HC.leaf[season];
   // 1) meadow: big soft light patches + fine dither, then short blades
@@ -421,7 +449,7 @@ function* buildWorldHD(season){
   yield 0.95;
   // 7) fog of the unexplored land, dithered at world-px size
   for(let wy=-NY;wy<H;wy++)for(let wx=0;wx<W;wx++){const d=revealed(wx,wy),th=1+hash(wx>>1,wy>>1)*0.25;if(d>th){const c=tone(HC.fog,d>1.35?1:.5+(hash(wx,wy)-.5),wx,wy,.6);for(let j=0;j<K;j++)for(let i=0;i<K;i++)put(wx*K+i,FY(wy)+j,c)}}
-  cx.putImageData(img,0,0);
+  cx.putImageData(img,0,0);if(spill)spill.img=new ImageData(D.slice(FW*FH*4),FW,BH-FH);
   // quarry terraces, crane, waterfall
   cx.save();cx.imageSmoothingEnabled=false;cx.scale(K,K);cx.translate(0,NY);cliffDetailsHD(cx,season);cx.restore();
   return cv;
@@ -764,15 +792,18 @@ function townWell(g,st,t,pt){if(!VOTE||t<VOTE.t1)return;const [x,y]=NB.well,q=pr
   const [cx,cy]=NB.cart;R(g,cx-5,cy-2,10,4,'#8a5a2a');R(g,cx-5,cy-2,10,1,'#a87440');R(g,cx-4,cy+2,2,2,'#3a2a1a');R(g,cx+2,cy+2,2,2,'#3a2a1a');for(let i=0;i<Math.min(5,st.stone);i++)E(g,cx-3+(i%3)*3,cy-3-Math.floor(i/3)*2,1,1,'#a8a8a2')}
 function ballot(g,pt){const [x,y]=VOTE.spot;R(g,x-3,y-3,7,6,'#8a5a2a');R(g,x-3,y-3,7,1,'#a87440');R(g,x-1,y-2,3,1,'#2a1a10');
   for(const [bx,lbl,c] of [[-22,'WELL','#b83a2a'],[16,'STATUE','#f2c14e']]){R(g,x+bx+3,y-8,1,6,'#6d421f');R(g,x+bx-2,y-18,tw(lbl)+3,10,'#f7f2e8');R(g,x+bx,y-16,5,3,c);text(g,lbl,x+bx-1,y-13,'#2a1a10')}}
-function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*(H+NY)-NY;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}g.globalAlpha=1}
-function snow(g,t){for(let i=0;i<180;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*(H+NY)+t/40*(.5+hash(i,52)))%(H+NY)-NY;R(g,x,y,1,1,'#ffffff')}}
+function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,40)*6,x=((hash(i,41)*W+t/1000*sp)%(W+80))-40,y=hash(i,42)*(H+NY)-NY;if(revealed(x,y)>1.15){E(g,x,y,12+hash(i,43)*10,5+hash(i,44)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}
+  if(cam.y+innerHeight/cam.z>H-60)for(let i=0;i<9;i++){const x=(hash(i,44)*800+t/1000*(3+hash(i,45)*4))%860-40,y=H+hash(i,46)*(SOUTH.h-20);if(revealed(x,y)>1.3){E(g,x,y,12+hash(i,43)*10,5+hash(i,47)*4,'#f4f0ea');E(g,x+6,y-3,8,4,'#ffffff')}}
+  g.globalAlpha=1}
+function snow(g,t){for(let i=0;i<180;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*(H+NY)+t/40*(.5+hash(i,52)))%(H+NY)-NY;R(g,x,y,1,1,'#ffffff')}
+  if(cam.y+innerHeight/cam.z>H)for(let i=0;i<130;i++)R(g,(hash(i,53)*SOUTH.w+Math.sin(t/900+i)*4)%SOUTH.w,H+(hash(i,54)*SOUTH.h+t/40*(.5+hash(i,55)))%SOUTH.h,1,1,'#ffffff')}
 
 /* ---------- camera ---------- */
 let cam={x:0,y:0,z:2},dpr=1;
 function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;cam.y=REVEAL.y-vh/2/cam.z;clampCam()}
-const BND={x0:0,y0:-NY+4,x1:478,y1:400};
+const BND={x0:0,y0:-NY+4,x1:478,y1:400,sx1:712,sy1:892}; // sx1, sy1: how far the lake shore reaches; east of the river the village side stays closed
 function minZ(){return Math.max(innerWidth/(BND.x1-BND.x0),innerHeight/(BND.y1-BND.y0))}
-function clampCam(){cam.z=Math.max(cam.z,minZ());const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.x=Math.max(BND.x0,Math.min(cam.x,BND.x1-vw));cam.y=Math.max(BND.y0,Math.min(cam.y,BND.y1-vh))}
+function clampCam(){cam.z=Math.max(cam.z,minZ());const vw=innerWidth/cam.z,vh=innerHeight/cam.z;cam.y=Math.max(BND.y0,Math.min(cam.y,BND.sy1-vh));const k=cl((cam.y+vh-BND.y1)/(vh*.55),0,1),x1=BND.x1+(BND.sx1-BND.x1)*k;cam.x=Math.max(BND.x0,Math.min(cam.x,x1-vw))}
 function resize(){dpr=Math.min(devicePixelRatio||1,2);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;clampCam()}
 function zoomAt(f,sx,sy){const wx=cam.x+sx/cam.z,wy=cam.y+sy/cam.z;cam.z=Math.max(minZ(),Math.min(10,cam.z*f));cam.x=wx-sx/cam.z;cam.y=wy-sy/cam.z;clampCam()}
 const toWorld=(sx,sy)=>[cam.x+sx/cam.z,cam.y+sy/cam.z];
@@ -887,7 +918,7 @@ Latest news: ${st.news.slice(-3).map(n=>n.txt).join(' | ')}`}
 let planMode=false,gridCv=null;const G=D.grid;
 function segDist(px,py,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy||1,k=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/l));return Math.hypot(px-a[0]-k*dx,py-a[1]-k*dy)}
 function cellInfo(cx,cy){const x=cx*G+G/2,y=cy*G+G/2;
-  if(revealed(x,y)>1)return'fog (not explored)';if(Math.abs(x-riverX(y))<16)return'river';if(x<forestEdge(y)+2)return'forest';
+  if(y>H)return revealed(x,y)>1?'fog (not explored)':lakeIn(x,y)>0?'lake':'wild shore';if(revealed(x,y)>1)return'fog (not explored)';if(Math.abs(x-riverX(y))<16)return'river';if(x<forestEdge(y)+2)return'forest';
   if(LOG.some(([lx,ly])=>Math.abs(lx-x)<G&&Math.abs(ly-y)<G))return'logging grove';
   const p=D.places.find(p=>x+G/2>p.box[0]&&x-G/2<p.box[0]+p.box[2]&&y+G/2>p.box[1]&&y-G/2<p.box[1]+p.box[3]);if(p)return p.name;
   for(const r of ROADS)for(let i=0;i<r.length-1;i++)if(segDist(x,y,r[i],r[i+1])<6)return'road';return'free'}
@@ -1391,13 +1422,16 @@ function frontHD(p,st,pt){if(cardLast[0]===p.id&&pt-cardLast[1]<66)return;cardLa
 let LIFE=null;
 function lifeSpots(){const ok=(x,y)=>revealed(x,y)<.9&&x>forestEdge(y)+6&&Math.abs(x-riverX(y))>16&&y>cliffBase(x)+10,S=[];
   for(let i=0;S.length<260&&i<6000;i++){const x=hash(i,301)*W,y=hash(i,302)*(H+NY)-NY;if(ok(x,y)&&fbm(x*.03,y*.03,41)>.48)S.push([x,y,i])}
-  const F=[];for(let i=0;F.length<40&&i<2000;i++){const y=hash(i,303)*(H+NY)-NY;if(revealed(riverX(y),y)<.9)F.push([riverX(y)+(hash(i,304)-.5)*10,y,i])}F.push([152,274,7],[146,276,8]);return{S,F}}
+  const F=[];for(let i=0;F.length<40&&i<2000;i++){const y=hash(i,303)*(H+NY)-NY;if(revealed(riverX(y),y)<.9)F.push([riverX(y)+(hash(i,304)-.5)*10,y,i])}F.push([152,274,7],[146,276,8]);
+  for(let i=0,n=0;n<150&&i<4000;i++){const x=hash(i,311)*700,y=H+hash(i,312)*470;if(revealed(x,y)<.9&&lakeIn(x,y)<-5&&vn(x*.03,y*.03,41)>.4){S.push([x,y,i]);n++}}
+  for(let i=0,n=0;n<34&&i<2000;i++){const x=180+hash(i,313)*520,y=430+hash(i,314)*430;if(revealed(x,y)<.9&&lakeIn(x,y)>6){F.push([x,y,i]);n++}}return{S,F}}
 function life(g,t,pt){if(CLASSIC)return;LIFE=LIFE||lifeSpots();const f=1/K,h=townHour(t),season=seasonOf(t),warm=season!=='winter',day=h>=7&&h<20,s=pt/1000;
   const vx0=cam.x-20,vy0=cam.y-20,vx1=cam.x+innerWidth/cam.z+20,vy1=cam.y+innerHeight/cam.z+20,inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
   const px=(x,y,c)=>{g.fillStyle=c;g.fillRect(Math.round(x*K)/K,Math.round(y*K)/K,f,f)};
   // fish rings on the river and the pond
-  for(const [x,y,i] of LIFE.F){if(!inV(x,y))continue;const per=5+hash(i,305)*6,ph=(s/per+hash(i,306))%1;if(ph>.35)continue;const r=1+ph*14;g.fillStyle=season==='winter'?'#ffffff60':'#d6eefaa0';
+  for(const [x,y,i] of LIFE.F){if(!inV(x,y)||(y>H&&season==='winter'&&lakeIn(x,y)<ICE+6))continue;const per=5+hash(i,305)*6,ph=(s/per+hash(i,306))%1;if(ph>.35)continue;const r=1+ph*14;g.fillStyle=season==='winter'?'#ffffff60':'#d6eefaa0';
     for(let a=0;a<6.28;a+=.5/r+.25)g.fillRect(Math.round((x+Math.cos(a)*r/K*1.6)*K)/K,Math.round((y+Math.sin(a)*r/K*.8)*K)/K,f,f);if(ph<.05)px(x,y-.5,'#c8e4f4')}
+  if(vy1>H)shoreLife(g,season,day,s,inV,px);
   if(day&&warm){// butterflies
     const BC=['#fbb4c8','#fff2a8','#ffffff','#c4a0f0','#f0a040'];
     for(let k=0;k<LIFE.S.length;k+=3){const [x0,y0,i]=LIFE.S[k],x=x0+Math.sin(s*.31+i)*9+Math.sin(s*.83+i*2)*3,y=y0+Math.cos(s*.27+i)*6+Math.sin(s*1.7+i)*1.5-2;if(!inV(x,y))continue;
@@ -1409,6 +1443,33 @@ function life(g,t,pt){if(CLASSIC)return;LIFE=LIFE||lifeSpots();const f=1/K,h=tow
     for(let b=0;b<5;b++){const per=40+b*9,ph=((s+b*13)/per)%1,y0=-560+hash(b,307)*900,x=-30+ph*(W+60),y=y0+Math.sin(ph*6+b)*20;if(!inV(x,y+14))continue;const up=Math.sin(s*9+b)>0;
       g.fillStyle='#00000030';g.fillRect(x+6,y+16,1,f);
       for(const [a,c] of [[-2,up?-1:0],[-1,up?-1:-.34],[0,0],[1,up?-1:-.34],[2,up?-1:0]])px(x+a*f*1.5,y+c*f*1.5,'#2a2420')}}
+}
+/* wild animals of the lake shore: ducks, herons, frogs, dragonflies, jumping fish, a flock over the water */
+const ICE=46; // winter: the lake is frozen this far from the shore, open water beyond
+const DUCKS=[[330,650,26,12],[430,560,22,11],[560,640,24,14],[640,560,20,9],[400,800,24,12]],HERONS=[[246,676,1],[452,652,-1],[195,744,1]];
+function duckHD(g,x,y,kind,flip,dive){sprite(g,'duck'+[kind,flip,dive],x,y,[-5,-5,5,4],q=>{const C=[['#8d939a','#c9ced0','#2f7a4a','#5c3a26'],['#8a6238','#b98c58','#7a5230','#6d4a2a'],['#e0b83c','#f6dc78','#e8c850','#e0b83c']][kind];
+    if(kind===2){q.ell(0,0,4,2.6,C[1]);q.rect(-3,1,6,1,C[0]);q.ell(3,-3,2,2,C[1]);q.put(6,-3,'#e08a28');q.put(4,-4,'#2a1a10');return}
+    if(dive){q.poly([[-3,2],[0,-10],[4,2]],C[0]);q.poly([[-1,-4],[0,-10],[2,-4]],C[1]);q.rect(4,-1,3,1,'#e8a030');return}
+    q.ell(-1,0,8,4,C[0]);q.poly([[-11,-5],[-6,-3],[-6,2]],C[0]);q.ell(-1,-1,5,2.4,C[1]);q.rect(-4,0,6,1,C[0]);q.ell(5,0,3,3,C[3]);q.rect(5,-6,3,5,C[2]);q.ell(7,-7,3,2.6,C[2]);if(!kind)q.rect(5,-3,3,1,'#f7f2e8');q.rect(10,-7,3,2,'#e8a030');q.put(8,-8,'#15100c')},{flip})}
+function heronHD(g,x,y,flip,look){sprite(g,'heron'+[flip,look],x,y,[-7,-15,8,3],q=>{q.shadow(1,0,9,2.4);q.line(-1,-12,-1,0,1,'#8a6a3a');q.line(3,-12,3,0,1,'#8a6a3a');q.ell(0,-17,9,5,'#8fa3b4');q.ell(-3,-18,6,3,'#64788c');q.poly([[-14,-13],[-6,-20],[-4,-14]],'#4a5a6c');q.rect(5,-15,2,4,'#dfe6ea');
+    const hy=look===1?-24:-37,hx=look===1?14:9;q.line(7,-19,look===1?11:6,look===1?-22:-29,3,'#c4d0d8');q.line(look===1?11:6,look===1?-22:-29,hx,hy,2,'#dfe6ea');q.ell(hx,hy,3,2.4,'#f2f5f6');q.line(hx-5,hy-2,hx+1,hy-2,1,'#232c38');q.line(hx+3,hy+(look===1?1:0),hx+10,hy+(look===1?4:look===2?-1:1),2,'#e0a030');q.put(hx+1,hy-1,'#15100c')},{flip})}
+const frogHD=(g,x,y,up)=>sprite(g,'frog'+up,x,y,[-3,-3,3,2],q=>{q.ell(0,0,3.4,2.4+up*.4,'#5fa64a');q.ell(0,-1,2,1.2,'#8ac85e');q.put(-2,-3,'#e8d860');q.put(2,-3,'#e8d860');q.put(-4,1,'#3f7a34');q.put(4,1,'#3f7a34')});
+function shoreLife(g,season,day,s,inV,px){const f=1/K,win=season==='winter';
+  // sun sparkles on the open water
+  if(day)for(let i=0;i<150;i++){const n=Math.floor(s*.5+hash(i,320)*9),x=180+hash(i,n+321)*520,y=430+hash(i+500,n+321)*430,p=(s*.5+hash(i,320)*9)%1;if(!inV(x,y)||p>.4||revealed(x,y)>.95||lakeIn(x,y)<(win?ICE+8:12))continue;px(x,y,'#eafaff');px(x+f,y,'#cfeefa');if(p>.1&&p<.3){px(x-f,y,'#cfeefa');px(x+2*f,y,'#9fd4ee')}}
+  g.imageSmoothingEnabled=cam.z*dpr<K;
+  // duck families: slow loops, a soft wake, now and then a dive
+  DUCKS.forEach(([cx,cy,rx,ry],d)=>{if(win&&lakeIn(cx,cy)<ICE+rx)return;const kids=!win&&d%2===0?4:0,sp=day?.07:.012;for(let k=0;k<2+kids;k++){const a=s*sp*(d&1?-1:1)+d*1.7-(d&1?-1:1)*(k<2?k*.42:.62+k*.17),x=cx+Math.cos(a)*rx,y=cy+Math.sin(a)*ry+Math.sin(s*1.7+k+d)*.2;if(!inV(x,y))continue;const left=(Math.sin(a)>0)===(d%2===0),w=left?1:-1;
+      if(day)for(let j=1;j<4;j++)for(const v of [-1,1])px(x+w*(3+j*1.5),y+1+v*j*.55,'#bfe4f4a0');duckHD(g,x,y,k<2?k:2,left,k<2&&day&&(s*.09+hash(d,k+330))%1<.06)}});
+  if(!win){for(const [x,y,w] of HERONS)if(inV(x,y))heronHD(g,x,y,w<0,[0,0,1,0,2,0][Math.floor(s/2.6+x)%6]);
+    LILIES.forEach(([x,y],i)=>{if(i%3===0&&inV(x,y))frogHD(g,x,y-.7,Math.sin(s*2.4+i)>.6?1:0)});
+    // a fish jumps out and falls back with a ring
+    for(let i=0;i<LIFE.F.length;i++){const [x,y,n]=LIFE.F[i];if(y<H||i%3)continue;const per=13+hash(n,331)*12,p=((s/per+hash(n,332))%1)*per;if(p>1||!inV(x,y)||lakeIn(x,y)<14)continue;const X=x+(p-.5)*7,Y=y-Math.sin(p*Math.PI)*6;sprite(g,'fish'+(p<.33?0:p<.66?1:2),X,Y,[-3,-3,3,3],q=>{const t=p<.33?-3:p<.66?0:3;q.line(-4,-t,3,t,3,'#a9bccb');q.line(-4,1-t,3,t+1,1,'#eef4f6');q.poly([[-8,-t-3],[-4,-t],[-8,-t+4]],'#7f97a8');q.put(3,t-1,'#15100c')})}}
+  g.imageSmoothingEnabled=false;
+  // dragonflies over the reeds and lilies
+  if(day&&!win)for(let i=0;i<22;i++){const [a,b]=LILIES[i%LILIES.length],x=a+Math.sin(Math.floor(s*.7+i*.37)*2.1+i)*11+Math.sin(s*3+i)*1.2,y=b+Math.cos(Math.floor(s*.7+i*.37)*1.7+i*2)*8-3;if(!inV(x,y))continue;const c=['#3aa0d8','#d8483a','#4ab87a'][i%3];for(let j=0;j<5;j++)px(x+j*f,y,j?c:'#1c2430');if(Math.sin(s*40+i)>-.3)for(const v of [-1,1]){px(x+f,y+v*f,'#e4f6ff');px(x+f,y+v*2*f,'#e4f6ffb0');px(x+2*f,y+v*f,'#e4f6ffb0')}}
+  // a small flock crosses the lake
+  if(day){const p=(s/52)%1,x0=-30+p*820,y0=600+Math.sin(p*5)*60;for(let b=0;b<7;b++){const m=b+1>>1,x=x0-m*7,y=y0+(b&1?-1:1)*m*4.5,up=Math.sin(s*7+b*.6)>0;if(!inV(x,y+14))continue;g.fillStyle='#00000026';g.fillRect(x+6,y+18,1.4,f);for(const [a,c] of [[-3,up?-2:1],[-2,up?-1:.5],[-1,0],[0,0],[1,0],[2,up?-1:.5],[3,up?-2:1]])px(x+a*f,y+c*f,Math.abs(a)>2?'#2a2420':'#f4f0ea')}}
 }
 // fireflies glow, so they are drawn after the night tint
 function fireflies(g,t,pt){if(CLASSIC||!LIFE||!isNight(t)||seasonOf(t)==='winter')return;const f=1/K,s=pt/1000,vx0=cam.x-5,vy0=cam.y-5,vx1=cam.x+innerWidth/cam.z+5,vy1=cam.y+innerHeight/cam.z+5,inV=(x,y)=>x>vx0&&x<vx1&&y>vy0&&y<vy1;
@@ -1424,7 +1485,7 @@ function frame(){
   ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#e9e4dc';ctx.fillRect(0,0,cv.width,cv.height);
   const z=cam.z*dpr;ctx.setTransform(z,0,0,z,Math.round(-cam.x*z),Math.round(-cam.y*z));ctx.imageSmoothingEnabled=false;
   const ground=worldFor(season);if(!ground){loadingSign();requestAnimationFrame(frame);return}
-  ctx.imageSmoothingEnabled=!CLASSIC&&z<K;ctx.drawImage(ground,0,-NY,W,H+NY);ctx.imageSmoothingEnabled=false; // zoomed out: average the fine pixels instead of dropping them
+  ctx.imageSmoothingEnabled=!CLASSIC&&z<K;ctx.drawImage(ground,0,-NY,W,H+NY);drawSouth(ctx,season,z);ctx.imageSmoothingEnabled=false; // zoomed out: average the fine pixels instead of dropping them
   for(let i=0;i<46;i++){const y=((hash(i,30)*(H+NY)+pt/60)%(H+NY))-NY,x=riverX(y)-5+hash(i,31)*10;R(ctx,x,y,3,1,season==='winter'?'#ffffff':'#9fcdf0')}
   pos={};for(const c of present(t))pos[c.id]=where(c.id,t,st);const f=pos.fox,n=pos.nutley;
   const inCab=st.lv.camp>=2&&n.act==='sleep',cpr=activeProject(st,t),nap=n.act==='nap'||(n.act==='sleep'&&!inCab),cabP=cpr&&cpr.place==='camp'?st.prog/cpr.wood:0,voting=VOTE&&t>=VOTE.t&&t<VOTE.t1;
@@ -1445,7 +1506,7 @@ function frame(){
   if(season==='winter')snow(ctx,pt);
   clouds(ctx,pt);
   const hr=townHour(t),night=hr<6||hr>=21?.38:hr<7?.38*(7-hr):hr>=20?.38*(hr-20):0;
-  if(night>0){ctx.globalAlpha=night;R(ctx,-50,-NY-50,W+100,H+NY+100,'#14204a');ctx.globalAlpha=1;(CLASSIC?campfire:fireHD)(ctx,pt,true)}
+  if(night>0){ctx.globalAlpha=night;R(ctx,-50,-NY-50,SOUTH.w+100,H+NY+SOUTH.h+100,'#14204a');ctx.globalAlpha=1;(CLASSIC?campfire:fireHD)(ctx,pt,true)}
   fireflies(ctx,t,pt);
   const sel=pinned||hot;
   if(sel&&sel.kind==='place'){const [bx,by,bw,bh]=D.places.find(p=>p.id===sel.id).box,bl=Math.floor(pt/400)%2?'#f2c14e':'#fff';for(let i=0;i<bw;i+=3){R(ctx,bx+i,by,2,1,bl);R(ctx,bx+i,by+bh,2,1,bl)}for(let i=0;i<bh;i+=3){R(ctx,bx,by+i,1,2,bl);R(ctx,bx+bw,by+i,1,2,bl)}}
@@ -1457,7 +1518,7 @@ function frame(){
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
 if(location.hash==='#dev'){document.getElementById('tt').style.display=''}
-window.__debug={paintGround:s=>{let n;const it=buildWorldHD(s);while(!(n=it.next()).done);return n.value},cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
+window.__debug={kit:{W,H,NY,K,HC,SOUTH,LILIES,HERONS,DUCKS,ICE,hh,vn,fbm,tone,ramp,riverX,forestEdge,creekY,lakeIn,revealed,treeHD,hash,cl},paintSpill:(s,rows)=>{let n;const spill={rows},it=buildWorldHD(s,spill);while(!(n=it.next()).done);return{ground:n.value,spill:spill.img}},tiles,paintGround:s=>{let n;const it=buildWorldHD(s);while(!(n=it.next()).done);return n.value},cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
 }
 </script>
 <script>
