@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--panel:#2a1a14;--edge:#5a3a24;--ink:#f7e6bb;--dim:#c9b38a;--gold:#f2c14e}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:#1b120e;color:var(--ink);font:15px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow:hidden;touch-action:none}
+html,body{font-variant-ligatures:none;margin:0;height:100%;background:#1b120e;color:var(--ink);font:15px/1.45 "Pixelify Sans",system-ui,sans-serif;overflow:hidden;touch-action:none}
 button{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -153,12 +153,16 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   ],
   "startProgress": 12,
   "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
+  "logistics": { "since": "2026-12-24T18:00:00Z", "handLogs": 2, "handStones": 1, "cart": 5, "note": "Logs and stones go to the depot first. The fox carries them from there to the building site: by hand until the workshop makes a hand cart." },
+  "silo": { "cap": 200, "share": 50, "fishPerTrip": 0.4, "mushroomLoad": 5, "note": "One store for all food. The fox brings fish, Mom Badger carts her mushrooms down, Nutley's acorns live here too. Whoever eats in town takes it from here. share = most fish, and most mushrooms, it takes, so the acorn harvest still fits." },
   "firewood": { "hour": 21, "logs": 2, "winterLogs": 4 },
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
     { "place": "camp", "level": 2, "wood": 80, "news": "Nutley's log cabin is finished. Nutley moved in. The fox kept the tent." },
     { "place": "townwell", "level": 1, "wood": 10, "stone": 15, "from": "2026-12-22T18:00:00Z", "news": "The well is finished! No more trips to the river. Nutley painted his own face on the sign." },
     { "place": "depot", "level": 2, "wood": 60, "news": "Depot upgraded: room for 100 logs." },
+    { "place": "workshop", "level": 1, "wood": 30, "from": "2026-12-24T18:00:00Z", "start": "New rule: everything goes through the depot first. Next up is a workshop, and new buildings wait for its hand cart.", "news": "The workshop is finished! First product: a hand cart. The fox's back says thank you." },
+    { "place": "silo", "level": 1, "wood": 40, "stone": 10, "after": "workshop", "news": "The silo is finished: all the town's food under one roof. Nutley asked for the only key." },
     { "place": "badgerhouse", "level": 1, "wood": 20, "stone": 40, "news": "The badger house is finished. The family moved out of the tent." },
     { "place": "court", "level": 2, "wood": 150, "after": "badgerhouse", "news": "Courthouse level 2: columns! Very democratic." }
   ],
@@ -175,6 +179,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "badgerstore", "name": "Mushroom & Worm Store", "purpose": "The badgers' pantry under a big mushroom roof. Mom Badger brings the mushrooms she picks and keeps the worm beds in front of the door. The whole family eats here.", "runBy": "Mom Badger", "box": [130, -499, 38, 47], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
+    { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "Nobody yet (the fox borrows it)", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
+    { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -227,7 +233,7 @@ function revealedS(x,y){if(y<300)return 9;const w=(vn(x*.03,y*.03,67)-.5)*30,k=c
   return 1+(a>0&&b>0?Math.hypot(a,b):Math.max(a,b))}
 const SP={home:{fox:[250,240],nutley:[304,220]},tent:[240,224],cabin:[342,224],fire:[256,232],hammock:[[288,214],[320,214]],
   depot:[236,200],court:[304,200],water:[riverX(248)-15,248],fish:[riverX(276)-14,276],berries:[[236,294],[250,302]],oak:[200,236],sign:[196,334],
-  slots:[]};
+  workshop:[176,126],silo:[292,346],slots:[]};
 /* the badgers' north camp, at the foot of the big mountain (Ep. 2) */
 const DY=-240; /* north rocks sit ~85 m from the courthouse */
 const zig=pts=>{const out=[];for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
@@ -239,7 +245,9 @@ const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x
 const GROW=D.forest.growHours*36e5;
 const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
   /* town streets: straight, on the 8px grid */
-  [[200,248],[384,248]],[[264,152],[264,248]],[[216,200],[344,200]]];
+  [[200,248],[384,248]],[[264,152],[264,248]],[[216,200],[344,200]],
+  /* the craft yard by the forest, and the food corner between the berries, the garden beds and the fishing spot */
+  [[176,200],[176,138]],[[264,248],[264,356],[292,356]]];
 const PALETTE={autumn:{c:'#c8552a',h:'#e0782a',s:'#7a2e18',hi:'#f29a52',g:['#7aa048','#82a64e','#76994a'],tuft:'#5e8a3a'},
   winter:{c:'#5a6a56',h:'#e8ecf0',s:'#3a4a3a',hi:'#ffffff',g:['#dfe6ea','#e8eef2','#d6dee4'],tuft:'#c4ced6'},
   spring:{c:'#3f8a48',h:'#e8a0c0',s:'#2a5a2c',hi:'#f6c6da',g:['#6fae4a','#78b552','#69a444'],tuft:'#5a9a3a'},
@@ -280,7 +288,7 @@ const CLASSIC=/classic/.test(location.search);
    AFTER ANY CHANGE TO buildWorldHD, the palettes or the geography: run ground/build.js and raise GROUND_V. ?paint ignores the pictures.
    If a picture is missing or slow, the ground is painted here instead, in slices between frames. Until it is ready worldFor gives the last
    season's ground (null on the very first visit: the loading sign shows). Two seasons are kept, each is ~23 MB. */
-const GROUND_V=3,PAINT=/paint/.test(location.search),pics={};
+const GROUND_V=4,PAINT=/paint/.test(location.search),pics={};
 let job=null,lastWorld=null,paintPct=0;
 function keepWorld(s,c){for(const k of Object.keys(worlds))if(worlds[k]!==lastWorld)delete worlds[k];worlds[s]=c;job=null;return c}
 function groundPic(s){const q=pics[s]={bad:false,t:performance.now()},im=new Image();im.onerror=()=>{q.bad=true};
@@ -363,7 +371,7 @@ function* buildWorldHD(season,spill){
     for(let k=0;k<K*2;k++)shade(fx,FY(b)+k,.72)}
   yield 0.47;
   // 4b) a full meadow (22 Dec 2026): flower patches, garden beds, bushes, mushrooms, stumps, stones, tall grass, reeds, lilies, a lily pond
-  const GROVES=[];{const KEEP=[];const add=v=>{if(Array.isArray(v)&&typeof v[0]==='number')KEEP.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(add)};add(SP.home);add([SP.tent,SP.cabin,SP.fire,SP.depot,SP.court,SP.water,SP.fish,SP.sign,SP.oak,...SP.hammock,...SP.berries]);
+  const GROVES=[];{const KEEP=[];const add=v=>{if(Array.isArray(v)&&typeof v[0]==='number')KEEP.push(v);else if(v&&typeof v==='object')Object.values(v).forEach(add)};add(SP.home);add([SP.tent,SP.cabin,SP.fire,SP.depot,SP.court,SP.water,SP.fish,SP.sign,SP.oak,...SP.hammock,...SP.berries,SP.workshop,[160,112],[192,112],[150,132],[202,132],SP.silo,[292,326],[312,342],[318,320],[340,290]]);
    add([NB.tent,NB.store,NB.chest,NB.pool,NB.pile,NB.house,NB.well,NB.cart,...NB.beds,...NB.quarry]);
    const sp=season==='spring',su=season==='summer',au=season==='autumn';
    const near=(x,y,r)=>{if(revealed(x,y)>.95)return true;if(y<cliffBase(x)+8)return true;if(Math.abs(x-riverX(y))<14+r)return true;
@@ -505,16 +513,30 @@ function plan(id,c,st){
   const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch.awake[0]+S.wakeLater||h>=ch.awake[1]-S.sleepEarlier)return'sleep';
   if(c%(ch.drinkEvery-S.drinkFaster)===1)return'drink';
   if(c%ch.eatEvery===3)return'eat';
-  if(id==='fox'){const W=D.foxWork,onShift=!W||W.shifts.some(([a,b])=>h>=a&&h<b);if(!onShift||(W&&c%W.chopEvery))return c%3===0&&firstStump(st)>=0?'plant':'fish';if(st.full)return c%2&&firstStump(st)>=0?'plant':'fish';if(chooseTree(st)<0)return c%2&&firstStump(st)>=0?'plant':'fish';return'chop'}
+  if(id==='fox'){const W=D.foxWork,onShift=!W||W.shifts.some(([a,b])=>h>=a&&h<b);if(onShift&&(st.full||!W||c%W.chopEvery)&&haulJob(st,t))return'deliver';if(!onShift||(W&&c%W.chopEvery))return c%3===0&&firstStump(st)>=0?'plant':'fish';if(st.full)return c%2&&firstStump(st)>=0?'plant':'fish';if(chooseTree(st)<0)return c%2&&firstStump(st)>=0?'plant':'fish';return'chop'}
   const r=hash(c,77);if(S.acornHarvest&&r<.12)return'gather';return r<.15?'nap':r<.86?'wander':r<.94?'inspect':'pose';
 }
 
 /* badgers work at night: Dad breaks stones, Mom tends worm beds and picks mushrooms, the kids play */
 function badgerPlan(ch,c,st,t){const h=townHour(t);if(!(h>=ch.awake[0]||h<ch.awake[1]))return'sleep';
   if(c%ch.drinkEvery===1)return'drink';if(c%ch.eatEvery===3)return'eat';
-  if(ch.id==='dadbadger')return st.cart>=D.stone.cart?'haul':'quarry';
+  if(ch.id==='dadbadger')return st.cart>=D.stone.cart?(stoneHome(st,t)?'haulhome':'haul'):'quarry';
+  if(ch.id==='mombadger'&&st.progs&&st.lv.silo>=1&&st.mush>=D.silo.mushroomLoad&&st.siloMush+D.silo.mushroomLoad<=D.silo.share&&foodSum(st)+D.silo.mushroomLoad<=D.silo.cap)return'foodhaul';
   if(ch.id==='mombadger')return hash(c,93)<.3?'mushroom':'worms';
   return'play'}
+
+/* ---------- hauling (from D.logistics.since): everything is stored in the depot first, then the fox takes it to the building site ---------- */
+const LOGI=D.logistics?TS(D.logistics.since):Infinity;
+const foodSum=st=>st.fish+st.siloMush+st.acorns;
+const fishHome=(st,c)=>st.lv.silo>=1&&st.fish<D.silo.share&&foodSum(st)<D.silo.cap&&hash(c,98)<D.silo.fishPerTrip;
+/* the next load from the depot: by hand 2 logs or 1 stone a trip, with the workshop's cart 5 of anything; several trips fit in one cycle */
+function haulJob(st,t){if(!st.progs||t<LOGI)return null;const cart=st.lv.workshop>=1,L=D.logistics;
+  for(const i of eligible(st,t)){const p=D.projects[i],far=p.place==='badgerhouse';
+    for(const [what,have,need] of [['stone',st.stone,(p.stone||0)-st.stoneIn[i]],['log',st.stock,p.wood-st.progs[i]]]){if(need<=0||!have||(far&&!cart))continue;
+      const per=cart?L.cart:what==='log'?L.handLogs:L.handStones,n=Math.min(have,need,per*(far?1:cart?2:3));if(n>=Math.min(need,per*(cart?1:2)))return{i,place:p.place,what,n,per,cart}}}
+  return null}
+/* the quarry is next door to the badger house: stones for it do not go to town and back */
+function stoneHome(st,t){if(!st.progs||t<LOGI)return null;const i=eligible(st,t).find(i=>st.stoneIn[i]<(D.projects[i].stone||0));return i!==undefined&&D.projects[i].place==='badgerhouse'?{i}:null}
 
 /* ---------- simulation: replays every cycle since day 1 (deterministic) ---------- */
 let sim={c:-1};
@@ -522,13 +544,13 @@ function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.len
 function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
 function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
 function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);const last={};D.characters.forEach(c=>last[c.id]={drink:0,eat:0});
-  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,last,
+  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,last,
     c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
-const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
+const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(t<LOGI||st.lv.workshop>=1||p.place==='workshop'||st.progs[i]>0)&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
 function pickProject(st,t){const e=eligible(st,t);st.pi=e.length?e[0]:D.projects.length;st.prog=st.progs[st.pi]||0}
 function woodTarget(st,t){return eligible(st,t).find(i=>st.progs[i]<D.projects[i].wood)}
 const EVENTS=[...ARR.map(a=>({t:a.t,txt:a.news})),...(VOTE?[{t:VOTE.t1,txt:VOTE.news}]:[]),...(D.adventure?[{t:TS(D.adventure.since),txt:D.adventure.news}]:[]),
-  ...D.projects.filter(p=>p.fromT).map(p=>({t:p.fromT,txt:p.place==='townwell'?'Well construction started under the stars. Nutley \'inspects\' in a hard hat.':`Work started: ${p.place}.`}))];
+  ...D.projects.filter(p=>p.fromT).map(p=>({t:p.fromT,txt:p.place==='townwell'?'Well construction started under the stars. Nutley \'inspects\' in a hard hat.':p.start||`Work started: ${p.place}.`}))];
 function step(st){
   const c=st.c,t=START+c*CYC;pickProject(st,t);
   for(const ev of EVENTS)if(ev.t>=t&&ev.t<t+CYC)st.news.push({c,txt:`${dateOf(ev.t)}: ${ev.txt}`});
@@ -536,19 +558,23 @@ function step(st){
   while(st.fells.length&&st.fells[0]<c-144)st.fells.shift();
   while(st.chops.length&&st.chops[0]<c-144)st.chops.shift();while(st.plants.length&&st.plants[0]<c-144)st.plants.shift();
   if(D.firewood){const fw=D.firewood,hh=townHour(t),prev=townHour(t-CYC);if(Math.floor(hh)===fw.hour&&Math.floor(prev)!==fw.hour){const n=seasonOf(t)==='winter'?fw.winterLogs:fw.logs;st.stock=Math.max(0,st.stock-n);if(st.stock<st.cap*0.75)st.wasFull=false}}
-  st.full=st.stock>=st.cap&&woodTarget(st,t)===undefined;
-  for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){st.acorns+=2;st.gathered+=2}
+  st.full=st.stock>=st.cap&&(t>=LOGI||woodTarget(st,t)===undefined);
+  for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='fox'&&st.fish>0)st.fish--;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){const k=st.lv.silo>=1?Math.max(0,Math.min(2,D.silo.cap-foodSum(st))):2;st.acorns+=k;st.gathered+=k}
     if(p==='quarry'&&hash(c,91)<D.stone.perNight/60)st.cart++;
+    if(p==='haulhome'){const j=stoneHome(st,t),k=Math.min(st.cart,D.projects[j.i].stone-st.stoneIn[j.i]);st.stoneIn[j.i]+=k;st.quarried+=k;st.cart-=k;finishProjects(st,t,c)}
+    if(p==='foodhaul'){const k=Math.min(st.mush,D.stone.cart*2,D.silo.share-st.siloMush,D.silo.cap-foodSum(st));st.mush-=k;st.siloMush+=k}
     if(p==='haul'){st.stone+=st.cart;st.quarried+=st.cart;st.cart=0}
     if(p==='mushroom'&&hash(c,94)<D.mushrooms.perNight/18&&st.mush<D.mushrooms.chestCap)st.mush++;
     if(ch.id==='fox'){
-      if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const wi=woodTarget(st,t);
+      if(p==='deliver'){const j=haulJob(st,t);if(j.what==='log'){st.stock-=j.n;st.progs[j.i]+=j.n}else{st.stone-=j.n;st.stoneIn[j.i]+=j.n}if(st.stock<st.cap*.75)st.wasFull=false;finishProjects(st,t,c)}
+      if(p==='fish'&&fishHome(st,c))st.fish++;
+      if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const wi=t>=LOGI?undefined:woodTarget(st,t);
         if(wi!==undefined){st.progs[wi]++;finishProjects(st,t,c)}
         else{st.stock=Math.min(st.cap,st.stock+1);if(st.stock>=st.cap&&!st.wasFull){st.news.push({c,txt:`${dateOf(t)}: Depot full! The fox went fishing.`});st.wasFull=true}}}
       if(p==='plant')plantOne(st,t+CYC,c);
       if(chooseTree(st)<0&&!st.noTrees){st.noTrees=true;if(c-st.lastNoTree>144){st.lastNoTree=c;st.news.push({c,txt:`${dateOf(t)}: The grove is empty! The fox is planting and waiting.`})}}else if(chooseTree(st)>=0)st.noTrees=false;
     }}
-  {const si0=D.projects.findIndex((p,i)=>!st.done[i]&&p.stone&&st.stoneIn[i]<p.stone),si=eligible(st,t).includes(si0)?si0:undefined;if(si!==undefined&&st.stone>0){const k=Math.min(st.stone,D.projects[si].stone-st.stoneIn[si]);st.stone-=k;st.stoneIn[si]+=k}}
+  {const si0=D.projects.findIndex((p,i)=>!st.done[i]&&p.stone&&st.stoneIn[i]<p.stone),si=t<LOGI&&eligible(st,t).includes(si0)?si0:undefined;if(si!==undefined&&st.stone>0){const k=Math.min(st.stone,D.projects[si].stone-st.stoneIn[si]);st.stone-=k;st.stoneIn[si]+=k}}
   finishProjects(st,t,c);
   const ns=seasonOf(t+CYC),os=seasonOf(t);if(ns!==os)st.news.push({c,txt:`${dateOf(t+CYC)}: ${ns[0].toUpperCase()+ns.slice(1)} has arrived. ${D.seasons[ns].note}`});
   st.c++;
@@ -572,7 +598,7 @@ function stateAt(t){const target=Math.max(0,Math.floor((t-START)/CYC));
 /* ---------- free time: nobody stands still, they stroll around at random (same walk for every viewer) ---------- */
 const ROAM={town:[206,198,372,296],north:[90,-496,204,-449]},roams=new Map();
 /* things nobody walks through: [left, top, right, bottom] */
-const SOLID=[[224,210,256,235],[249,226,263,238],[324,206,360,238],[286,205,322,217],[213,152,266,197],[276,128,332,187],[328,164,356,190],[286,254,336,280],[160,240,230,288],
+const SOLID=[[224,210,256,235],[249,226,263,238],[324,206,360,238],[286,205,322,217],[213,152,266,197],[276,128,332,187],[328,164,356,190],[286,254,336,280],[160,240,230,288],[153,98,198,132],[276,316,308,353],
   [99,-490,125,-469],[133,-499,168,-472],[132,-468,166,-453],[164,-507,192,-490],[81,-461,111,-437],[72,-504,90,-492],[158,-460,186,-440]];
 const solid=(x,y)=>x>riverX(y)-20||y<cliffBase(x)+9||SOLID.some(b=>x>b[0]&&x<b[2]&&y>b[1]&&y<b[3]);
 /* is the straight way free? (starting next to a wall is fine, walking into one is not) */
@@ -586,7 +612,7 @@ function startSpot(id,c){const ch=CH[id],home=SP.home[id];if(id==='fox'||c<1)ret
 /* Nutley idles around everywhere that is open and dry, not only in town. WALK says where feet fit (1 bit per 6 px cell, row by row from the north edge: no water,
    trees, cliffs, fog or buildings, and always reachable from home); node ground/build.js writes it. Run that again when a building or the geography changes.
    He always ends a cycle where the next one starts, so he is back in the village in time for a vote, newcomers, meals and bed. */
-const WCELL=6,WW=128,WH=248,WALK=/*walk*/'AAAAAAAA+QcAAAAAAAAAAAAAAAAAAP8DAAAAAAAAAAAAAAAAAADwAwAAAAAAAAAAAAAAAAAA8AEAAAAAAAAAAAAAAAAAQPsBAAAAAAAAAAAAAAAAAOD/AQAAAAAAAAAAAAAAAADg/wAAAAAAAAAAAAAAAAAA8P8AAAAAAAAAAAAAAAAAAPj/AAAAAAAAAAAAAAAAAAD8fwAAAAAAAAAAAAAAAAAA/H8AAAAAAAAAAAAAAAAAAP5/AAAAAAAAAAAAAAAAAAD+PwAAAAAAAAAAAAAAAAAA9z8AAAAAAAAAAAAAAAAAgOE/AAAAAAAAAAAAAAAAAIDxPwAAAAAAAAAAAACPIADw+T8AAAAAAAAAAAD/jz8A+fk/AAAAAAAAAAAA//8h8PGZPwAAAAAAAAAAAP//IfD5nz8AAAAAAAAAAAD//yHw//8/AAAAAAAAAAAA///h////cwAAAAAAAAAAAP//P3D/P2MAAAAAAAAAAAD/PzwA/j9HAAAAAAAAAAAA/z/8A+7/ZwAAAAAAAAAAAP8//APG//8AAAAAAAAAAAD/P/wD7v//AAAAAAAAAAAA/////////wEAAAAAAAAAAP/////j//8BAAAAAAAAAAD///9/wv//AQAAAAAAAAAA////f+L//wMAAAAAAAAAAP/////jf/gDAAAAAAAAAAD//////z/4BwAAAAAAAAAA/////38++A8AAAAAAAAAAP+///8//P8PAAAAAAAAAAD/H///f/7/HwAAAAAAAAAA/5///////x8AAAAAAAAAAP+f/5////8HAAAAAAAAAAD/n/+H////BwAAAAAAAAAA////4////wcAAAAAAAAAAP///+f///8HAAAAAAAAAAD//////3/8BwAAAAAAAAAA//////9//A8AAAAAAAAAAP//////f/wHAAAAAAAAAAD/8P//////BwAAAAAAAAAA+PD//////wcAAAAAAAAAAPiR//+j/78HAAAAAAAAAAD5j//4g+QfZwIAAAAAAAAA/8//+I/AH/8DAAAAAAAAAP////8PwJ//AwAAAAAAAAD/////A8r//wMAAAAAAAAA/////4P/w/8DAAAAAAAAAP/////P/4F/AwAAAAAAAAD////////BPwIAAAAAAAAA////////Yz4CAAAAAAAAAP///////z/8AwAAAAAAAAD///////9//gMAAAAAAAAA//////////8BAAAAAAAAAP////v/////AQAAAAAAAAD////x////zwEAAAAAAAAA////8P///8cBAAAAAAAAAP////n////PAAAAAAAAAAD//////////wAAAAAAAAAA//////////8AAAAAAAAAAP////////9/AAAAAAAAAAD/////////fwAAAAAAAAAA//7/////+T8AAAAAAAAAAH/+//////E/AAAAAAAAAAB/+P//////PwAAAAAAAAAA//D//////x8AAAAAAAAAAP/z7//P//8fAAAAAAAAAAD//4H/z3/+DwAAAAAAAAAA//+Zj59PfA8AAAAAAAAAAP///4+fTzwOAAAAAAAAAAD+//8H/8M/BAAAAAAAAAAA8P//L//xfwQAAAAAAAAAAPD/////8/8EAAAAAAAAAADg///3///9AwAAAAAAAAAAwP//4/9/+AMAAAAAAAAAAID//6P/H/wDAAAAAAAAAACA//8H/w/8AwAAAAAAAAAAgM//x/8f/gMAAAAAAAAAAICP/4//P/wDAAAAAAAAAAAAwf8P/n+YAgAAAAAAAAAAAPB/Xv7/EQAAAAAAAAAAAADgf07+/xMAAAAAAAAAAAAA4MPJ////AwAAAAAAAAAAAOAA8f///wcAAAAAAAAAAADwAPn///8HAAAAAAAAAAAAcAD/////BwAAAAAAAAAAAHAA/v///wcAAAAAAAAAAABwMMb///8PAAAAAAAAAAAA+nnH////DwAAAAAAAAAAAP7/D////x8AAAAAAAAAAACM/z////8fAAAAAAAAAAAAhP/////xPwAAAAAAAAAAAID///9/8D8AAAAAAAAAAACA////P/B8AAAAAAAAAAAAAPz/////eAAAAAAAAAAAAAD8//P/B/gAAAAAAAAAAAAA/P/z/wf8AAAAAAAAAAAAAPD/+/8P/AEAAAAAAAAAAADg//////0BAAAAAAAAAAAA4P//////AwAAAAAAAAAAAPDP/////wMAAAAAAAAAAADwz///f/4DAAAAAAAAAAAA+E/+5z/wAAAAAAAAAAAAAPB//gN/MAAAAAAAAAAAAAD4//8APgAAAAAAAAAAAAAA8P9/AH4AAAAAAAAAAAAAAAD/fwD/AAAAAAAAAAAAAAAA8P8C/hwAAAAAAAAAAAAAAPD/A/D/AAAAAAAAAAAAAAD+/x/w/wMAAAAAAAAAAACA//8f+P8fAAAAAAAAAAAA4H/7P/j/PwAAAAAAAAAAAPh/8D/4/z8AAAAAAAAAAAD8//h///8/AAAAAAAAAAAA/P/5////PwAAAAAAAAAAAPz//5///z8AAAAAAAAAAAD+//8f/v8nAAAAAAAAAAAA+P//P4CPJwAAAAAAAAAAAPj//z+Ajz8AAAAAAAAAAAD4//8/gN8fAAAAAAAAAAAAIP7/P4D/HwAAAAAAAAAAAAD+DzCA/x8AAAAAAAAAAAAA/g8wgP8PAAAAAAAAAAAAAJ4PMAD4DwAAAAAAAAAAAIAfDzAA+A8AAAAAAAAAAACAPw4wAPgHAAAAAAAAAAAAgH8OMAB4BgAAAAAAAAAAAID/D/B/GAIAAAAAAAAAAADA/w/w/x8DAAAAAAAAAAAAwP////+fAwAAAAAAAAAAAMA///8A8AEAAAAAAAAAAADADx/4APABAAAAAAAAAAAAYAEf+D/wAAAAAAAAAAAAACDwH/g/8AAAAAAAAAAAAABg8BjwP/AAAAAAAAAAAAAAQPr48z9wAAAAAAAAAAAAAMQHwP//fwAAAAAAAAAAAADkB8D//38AAAAAAAAAAAAA/AfA/wB/AAAAAAAAAAAAAPgHwP8AJwAAAAAAAAAAAAD8B8D/ADcAAAAAAAAAAAAAwAfA/wA/AAAAAAAAAAAAAMAHwP8APwAAAAAAAAAAAADwB8D//yQAAAAAAAAAAAAA8P////8kAAAAAAAAAAAAAOD/////MAAAAAAAAAAAAADw/////yAAAAAAAAAAAAAA3P////8nAAAAAAAAAAAAAIz/////BwAAAAAAAAAAAACM/////x8AAAAAAAAAAAAA/v////9/AAAAAAAAAAAAAM7/////fAAAAAAAAAAAAADO////x/wAAAAAAAAAAAAA/P///4f/AAAAAAAAAAAAAP7///+P/wAAAAAAAAAAAAD8////v/8BAAAAAAAAAAAA/v/z////AQAAAAAAAAAAAP7/8////wMAAAAAAAAAAAB8/vH///EDAAAAAAAAAAAAeOD4///hBwAAAAAAAAAAAPjh4f//AQYAAAAAAAAAAAD45+P//wEOAAAAAAAAAAAA8Mf///d/DgAAAAAAAAAAAPDD///jfx8AAAAAAAAAAADg9///4z88AAAAAAAAAAAA4P////N/KAAAAAAAAAAAAOD/////bwAAAAAAAAAAAADg3f///88AAAAAAAAAAAAAwIj/5//jAQAAAAAAAAAAAMDM48f/8QEAAAAAAAAAAAAAz+Pj5/8BAAAAAAAAAAAAAJ/j9+f/AwAAAAAAAAAAAACf3////wMAAAAAAAAAAAAA/5////wBAAAAAAAAAAAAgP+f/38YAAAAAAAAAAAAAMD///9/AAAAAAAAAAAAAAAA/v//fwAAAAAAAAAAAAAAAP7///8DAAAAAAAAAAAAAAD8x///AQAAAAAAAAAAAAAA+If/fwAAAAAAAAAAAAAAAPzHfwQAAAAAAAAAAAAAAAD+738AAAAAAAAAAAAAAAD4/3N8DAAAAAAAAAAAAAAAiP9x/A4AAAAAAAAAAAAAAAD48/8PAAAAAAAAAAAAAAAA8P//DwAAAAAAAAAAAAAAAPCP/wcAAAAAAAAAAAAAAAD4B/4BAAAAAAAAAAAAAAAA+A/8AAAAAAAAAAAAAAAAAPg//gAAAAAAAAAAAAAAAAD4j58AAAAAAAAAAAAAAAAA+AefAAAAAAAAAAAAAAAAAPAHfwAAAAAAAAAAAAAAAABwB38AAAAAAAAAAAAAAAAAMIF/AAAAAAAAAAAAAAAAAHDxJwAAAAAAAAAAAAAAAADwAQAAAAAAAAAAAAAAAAAA4AMAAAAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADAGwYAAAAAAAAAAAAAAAAAAD8CAAAAAAAAAAAAAAAAAAD+AwAAAAAAAAAAAAAAAAAA/AMAAAAAAAAAAAAAAAAAAPwDAAAAAAAAAAAAAAAAAAD8AwAAAAAAAAAAAAAAAAAAmAMAAAAAAAAAAAAAAAAAAJADAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAA4AEAAAAAAAAAAAAAAAAAAOABAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='/*end*/;
+const WCELL=6,WW=128,WH=248,WALK=/*walk*/'AAAAAAAA+QcAAAAAAAAAAAAAAAAAAP8DAAAAAAAAAAAAAAAAAADwAwAAAAAAAAAAAAAAAAAA8AEAAAAAAAAAAAAAAAAAQPsBAAAAAAAAAAAAAAAAAOD/AQAAAAAAAAAAAAAAAADg/wAAAAAAAAAAAAAAAAAA8P8AAAAAAAAAAAAAAAAAAPj/AAAAAAAAAAAAAAAAAAD8fwAAAAAAAAAAAAAAAAAA/H8AAAAAAAAAAAAAAAAAAP5/AAAAAAAAAAAAAAAAAAD+PwAAAAAAAAAAAAAAAAAA9z8AAAAAAAAAAAAAAAAAgOE/AAAAAAAAAAAAAAAAAIDxPwAAAAAAAAAAAACPIADw+T8AAAAAAAAAAAD/jz8A+fk/AAAAAAAAAAAA//8h8PGZPwAAAAAAAAAAAP//IfD5nz8AAAAAAAAAAAD//yHw//8/AAAAAAAAAAAA///h////cwAAAAAAAAAAAP//P3D/P2MAAAAAAAAAAAD/PzwA/j9HAAAAAAAAAAAA/z/8A+7/ZwAAAAAAAAAAAP8//APG//8AAAAAAAAAAAD/P/wD7v//AAAAAAAAAAAA/////////wEAAAAAAAAAAP/////j//8BAAAAAAAAAAD///9/wv//AQAAAAAAAAAA////f+L//wMAAAAAAAAAAP/////jf/gDAAAAAAAAAAD//////z/4BwAAAAAAAAAA/////38++A8AAAAAAAAAAP+///8//P8PAAAAAAAAAAD/H///f/7/HwAAAAAAAAAA/5///////x8AAAAAAAAAAP+f/5////8HAAAAAAAAAAD/n/+H////BwAAAAAAAAAA////4////wcAAAAAAAAAAP///+f///8HAAAAAAAAAAD//////3/8BwAAAAAAAAAA//////9//A8AAAAAAAAAAP//////f/wHAAAAAAAAAAD/8P//////BwAAAAAAAAAA+PD//////wcAAAAAAAAAAPiR//+j/78HAAAAAAAAAAD5j//4g+QfZwIAAAAAAAAA/8//+I/AH/8DAAAAAAAAAP////8PwJ//AwAAAAAAAAD/////A8r//wMAAAAAAAAA/////4P/w/8DAAAAAAAAAP/////P/4F/AwAAAAAAAAD////////BPwIAAAAAAAAA////////Yz4CAAAAAAAAAP///////z/8AwAAAAAAAAD///////9//gMAAAAAAAAA//////////8BAAAAAAAAAP////v/////AQAAAAAAAAD////x////zwEAAAAAAAAA////8P///8cBAAAAAAAAAP////n////PAAAAAAAAAAD//////////wAAAAAAAAAA//////////8AAAAAAAAAAP////////9/AAAAAAAAAAD/////////fwAAAAAAAAAA//7/////+T8AAAAAAAAAAH/+//////E/AAAAAAAAAAB/+P//////PwAAAAAAAAAA//D//////x8AAAAAAAAAAP/z7//P//8fAAAAAAAAAAD//4H/z3/+DwAAAAAAAAAA//+Zj59PfA8AAAAAAAAAAP///4+fTzwOAAAAAAAAAAD+//8H/8M/BAAAAAAAAAAA8P//L//xfwQAAAAAAAAAAPD/////8/8EAAAAAAAAAADg///3///9AwAAAAAAAAAAwP//4/9/+AMAAAAAAAAAAID//6P/H/wDAAAAAAAAAACA//8H/w/8AwAAAAAAAAAAgM//x/8f/gMAAAAAAAAAAICP/4//P/wDAAAAAAAAAAAAwf8P/n+YAgAAAAAAAAAAAPB/Xv7/EQAAAAAAAAAAAADgf07+/xMAAAAAAAAAAAAA4MPJ////AwAAAAAAAAAAAOAA8f///wcAAAAAAAAAAADwAPn///8HAAAAAAAAAAAAcAD/////BwAAAAAAAAAAAHAA/v///wcAAAAAAAAAAABwMMb///8PAAAAAAAAAAAA+nnH////DwAAAAAAAAAAAP7/D////x8AAAAAAAAAAACM/z////8fAAAAAAAAAAAAhP/////xPwAAAAAAAAAAAID///9/8D8AAAAAAAAAAACA////P/B8AAAAAAAAAAAAAPz/////eAAAAAAAAAAAAAD8//P/B/gAAAAAAAAAAAAA/P/z/wf8AAAAAAAAAAAAAPD/+/8P/AEAAAAAAAAAAADg//////0BAAAAAAAAAAAA4P//////AwAAAAAAAAAAAPDP/////wMAAAAAAAAAAADwz///f/4DAAAAAAAAAAAA+E/+5z/wAAAAAAAAAAAAAPB//gN/MAAAAAAAAAAAAAD4//8APgAAAAAAAAAAAAAA8P9/AH4AAAAAAAAAAAAAAAD/fwD/AAAAAAAAAAAAAAAA8P8C/hwAAAAAAAAAAAAAAPD/A/D/AAAAAAAAAAAAAAD+/x/w/wMAAAAAAAAAAACA//8f+P8fAAAAAAAAAAAA4P//P/j/PwAAAAAAAAAAAPgD/j/4/z8AAAAAAAAAAAD8A/5///8/AAAAAAAAAAAA/AP+////PwAAAAAAAAAAAPwDPp///z8AAAAAAAAAAAD+Ax4e/v8nAAAAAAAAAAAA+AMeP4CPJwAAAAAAAAAAAPj//z+Ajz8AAAAAAAAAAAD4//8/gN8fAAAAAAAAAAAAIP7/P4D/HwAAAAAAAAAAAAD+DzCA/x8AAAAAAAAAAAAA/g8wgP8PAAAAAAAAAAAAAP4PMAD4DwAAAAAAAAAAAID/DzAA+A8AAAAAAAAAAACAfw4wAPgHAAAAAAAAAAAAgH8OMAB4BgAAAAAAAAAAAID/D/B/GAIAAAAAAAAAAADA/w/w/x8DAAAAAAAAAAAAwP////+fAwAAAAAAAAAAAMA///8A8AEAAAAAAAAAAADADx/4APABAAAAAAAAAAAAYAEf+D/wAAAAAAAAAAAAACDwH/g/8AAAAAAAAAAAAABg8BjwP/AAAAAAAAAAAAAAQPr48z9wAAAAAAAAAAAAAMQHwP//fwAAAAAAAAAAAADkB8D//38AAAAAAAAAAAAA/AfA/wB/AAAAAAAAAAAAAPgHwP8AJwAAAAAAAAAAAAD8B8D/ADcAAAAAAAAAAAAAwAfA/wA/AAAAAAAAAAAAAMAHwP8APwAAAAAAAAAAAADwB8D//z8AAAAAAAAAAAAA8P////8/AAAAAAAAAAAAAOD/////PwAAAAAAAAAAAADw/////ycAAAAAAAAAAAAA3P////8nAAAAAAAAAAAAAIz/////BwAAAAAAAAAAAACM//8/+B8AAAAAAAAAAAAA/v//P/h/AAAAAAAAAAAAAM7//z/4fAAAAAAAAAAAAADO//8/+PwAAAAAAAAAAAAA/P//P/j/AAAAAAAAAAAAAP7//z/4/wAAAAAAAAAAAAD8//////8BAAAAAAAAAAAA/v/z////AQAAAAAAAAAAAP7/8////wMAAAAAAAAAAAB8/vH///EDAAAAAAAAAAAAeOD4///hBwAAAAAAAAAAAPjh4f//AQYAAAAAAAAAAAD45+P//wEOAAAAAAAAAAAA8Mf///d/DgAAAAAAAAAAAPDD///jfx8AAAAAAAAAAADg9///4z88AAAAAAAAAAAA4P////N/KAAAAAAAAAAAAOD/////bwAAAAAAAAAAAADg3f///88AAAAAAAAAAAAAwIj/5//jAQAAAAAAAAAAAMDM48f/8QEAAAAAAAAAAAAAz+Pj5/8BAAAAAAAAAAAAAJ/j9+f/AwAAAAAAAAAAAACf3////wMAAAAAAAAAAAAA/5////wBAAAAAAAAAAAAgP+f/38YAAAAAAAAAAAAAMD///9/AAAAAAAAAAAAAAAA/v//fwAAAAAAAAAAAAAAAP7///8DAAAAAAAAAAAAAAD8x///AQAAAAAAAAAAAAAA+If/fwAAAAAAAAAAAAAAAPzHfwQAAAAAAAAAAAAAAAD+738AAAAAAAAAAAAAAAD4/3N8DAAAAAAAAAAAAAAAiP9x/A4AAAAAAAAAAAAAAAD48/8PAAAAAAAAAAAAAAAA8P//DwAAAAAAAAAAAAAAAPCP/wcAAAAAAAAAAAAAAAD4B/4BAAAAAAAAAAAAAAAA+A/8AAAAAAAAAAAAAAAAAPg//gAAAAAAAAAAAAAAAAD4j58AAAAAAAAAAAAAAAAA+AefAAAAAAAAAAAAAAAAAPAHfwAAAAAAAAAAAAAAAABwB38AAAAAAAAAAAAAAAAAMIF/AAAAAAAAAAAAAAAAAHDxJwAAAAAAAAAAAAAAAADwAQAAAAAAAAAAAAAAAAAA4AMAAAAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADAGwYAAAAAAAAAAAAAAAAAAD8CAAAAAAAAAAAAAAAAAAD+AwAAAAAAAAAAAAAAAAAA/AMAAAAAAAAAAAAAAAAAAPwDAAAAAAAAAAAAAAAAAAD8AwAAAAAAAAAAAAAAAAAAmAMAAAAAAAAAAAAAAAAAAJADAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAA4AEAAAAAAAAAAAAAAAAAAOABAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='/*end*/;
 let walkBits=null,walkList=null,southAt=0; // walkList is sorted from north to south; southAt = where the lake shore begins
 function walkMap(){if(!walkBits){const s=atob(WALK);walkBits=new Uint8Array(WW*WH);walkList=[];for(let i=0;i<WW*WH;i++)if(s.charCodeAt(i>>3)>>(i&7)&1){walkBits[i]=1;walkList.push(i)}southAt=walkList.findIndex(i=>i>=(H-20+NY)/WCELL*WW)}return walkBits}
 /* anywhere, but every third time the lake shore: he found it, after all */
@@ -621,12 +647,14 @@ function roamLegs(id,c,pos,t){const key=[id,c,pos,t.toFixed(2)].join();let L=roa
   leg(home,'walk',ch.speed);wait(CYC/1000,id==='fox'?'rest':'look');
   if(roams.size>60)roams.clear();roams.set(key,L);return L}
 
+/* the way from the depot to each building site, around the houses */
+const SITE={workshop:[[212,199],[176,199],[176,138]],silo:[[264,201],[264,356],[286,357]],depot:[[224,199]],court:[[298,202]],townwell:[[264,201],[264,248],[287,262]],camp:[[264,201],[330,242]]};
 /* ---------- moving a character through its current cycle ---------- */
 const OFS={nutley:[-12,-1],fox:[12,-3],dadbadger:[-6,8],mombadger:[6,8],kid1:[-15,11],kid2:[15,11]};
 function route(id,c,act,st){
   const H0=SP.home[id],sp=CH[id].speed,wp=[];let t=0,pos=startSpot(id,c);
-  const go=(to,carry)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);wp.push({t0:t,t1:t+d/sp,a:pos,b:to,act:carry||'walk'});t+=d/sp;pos=to};
-  const stay=(s,a)=>{wp.push({t0:t,t1:t+s,a:pos,b:pos,act:a});t+=s};
+  const go=(to,carry,cargo)=>{const d=Math.hypot(to[0]-pos[0],to[1]-pos[1]);wp.push({t0:t,t1:t+d/sp,a:pos,b:to,act:carry||'walk',cargo});t+=d/sp;pos=to};
+  const stay=(s,a,cargo)=>{wp.push({t0:t,t1:t+s,a:pos,b:pos,act:a,cargo,flip:wp.length?wp[wp.length-1].b[0]<wp[wp.length-1].a[0]:undefined});t+=s};
   const roam=()=>wp.push(...roamLegs(id,c,pos,t));
   const ti=act==='plant'?firstStump(st):chooseTree(st),slot=LOG[Math.max(0,ti)],near=[slot[0]+8,slot[1]+2];
   if(act==='away')return[{t0:0,t1:1e9,a:[-99,-99],b:[-99,-99],act:'away'}];
@@ -640,11 +668,18 @@ function route(id,c,act,st){
   if(CH[id].family==='badger')return routeB(id,c,act,st,wp,go,stay,()=>pos,p=>pos=p,toNorth,fromNorth,roam);
   if(act==='sleep'){stay(600,'sleep')}
   else if(act==='chop'){go(near);stay(150,'chop');go(SP.depot,'carry');stay(3,'drop');roam()}
+  else if(act==='deliver'){const j=haulJob(st,START+c*CYC),way=j.place==='badgerhouse'?null:SITE[j.place],D0=[240,199];let left=j.n;if(pos[1]>205){go([264,236]);go([264,201])}go(D0);
+    while(left>0){const k=Math.min(left,j.per),cg=[j.what,k],a=j.cart?'cart':'carry';left-=k;stay(6,j.cart?'load':'drop',j.cart?['',0]:cg);
+      if(way){for(const p of way)go(p,a,cg);stay(j.cart?10:7,j.cart?'load':'drop',cg);if(left>0||j.cart){for(const p of [...way].reverse().slice(1))go(p,j.cart?'cart':'walk',['',0]);go(D0,j.cart?'cart':'walk',['',0])}}
+      else{const to=[NB.house[0]+14,NB.house[1]+16];go([264,200],a,cg);for(const p of NB.path)if(p[1]>to[1])go(p,a,cg);go(to,a,cg);stay(12,'load',cg);for(const p of [...NB.path].reverse())if(p[1]>to[1])go(p,a,['',0]);go([264,200],a,['',0]);go(D0,a,['',0])}}
+    if(way){const p=way[way.length-1];if(t<330){for(const w of way)go(w);stay(60,'build')}}roam()}
   else if(act==='drink'&&st.lv.townwell>=1){go([NB.well[0]+(id==='fox'?9:-9),NB.well[1]+2]);stay(30,'drink');roam()}
   else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');roam()}
-  else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');roam()}
+  else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');if(st.lv.silo>=1){for(const p of [[264,250],[264,356],[282,357]])go(p);stay(8,'drop')}roam()}
+  else if(act==='eat'&&st.lv.silo>=1&&(id==='nutley'?st.acorns:st.fish)>0){if(pos[1]<310){go([264,248]);go([264,352])}go([SP.silo[0]+(id==='fox'?-9:-14),SP.silo[1]+12]);stay(40,'eat');roam()}
   else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');roam()}
-  else if(act==='fish'){go(SP.fish);stay(CYC/1000-2*t-3,'fish');go(H0);stay(600,'rest')}
+  else if(act==='fish'&&fishHome(st,c)){go([345,248]);go(SP.fish);stay(CYC/1000-2*t-60,'fish');for(const p of [[342,290],[312,354],[302,357]])go(p,'carry',['fish',1]);stay(5,'drop',['fish',1]);go([264,356]);go([264,248]);go(H0);stay(600,'rest')}
+  else if(act==='fish'){const by=st.lv.townwell>=1&&Math.hypot(pos[0]-H0[0],pos[1]-H0[1])<12;if(by)go([345,248]);go(SP.fish);stay(CYC/1000-2*t-3,'fish');if(by)go([345,248]);go(H0);stay(600,'rest')}
   else if(act==='plant'){go(near);stay(40,'plant');roam()}
   else if(act==='adventure'){stay(10,'announce');for(const p of TRIP)go(p);stay(9,'wow');stay(70,'look');stay(14,'pose');go([310,528]);stay(80,'look');go([314,508]);stay(40,'look');stay(12,'pose');stay(30,'look');for(const p of TRIP_BACK)go(p);go(H0);roam()}
   else if(act==='nap'){stay(600,'nap')}
@@ -655,19 +690,21 @@ function route(id,c,act,st){
   return wp;
 }
 /* where Nutley goes to "inspect" in his hard hat: an open building site with stone in it */
-function hardHatSite(st){const w=projOf(st,'townwell');if(w&&w.on)return NB.well;const b=projOf(st,'badgerhouse');if(b&&b.on&&(b.wood||b.stone))return NB.house;return null}
+function hardHatSite(st){const w=projOf(st,'townwell');if(w&&w.on&&eligible(st,TT).includes(w.i))return NB.well;for(const k of ['workshop','silo'])if(eligible(st,TT).some(i=>D.projects[i].place===k&&st.progs[i]>0))return SP[k].map((v,i)=>v+(i?9:-6));const b=projOf(st,'badgerhouse');if(b&&b.on&&(b.wood||b.stone))return NB.house;return null}
 function routeB(id,c,act,st,wp,go,stay,getPos,setPos,toNorth,fromNorth,roam){
   if(act==='sleep'){stay(600,'sleep');return wp}
   if(act==='drink'){go([NB.pool[0]+(hash(c,id.length)*8-4),NB.pool[1]+5]);stay(40,'drink');roam();return wp}
   if(act==='eat'){go([NB.chest[0]-4,NB.chest[1]+4]);stay(50,'eat');roam();return wp}
   if(act==='quarry'){const q=NB.quarry[c%3];go(q);stay(600,'quarry');return wp}
+  if(act==='haulhome'){go(NB.pile);stay(20,'load');go([NB.house[0]-20,NB.house[1]+8],'cart');stay(25,'unload');roam();return wp}
+  if(act==='foodhaul'){const m=['mush',5];go([NB.chest[0]-5,NB.chest[1]+6]);stay(15,'load',m);for(const p of [...NB.path].reverse())go(p,'cart',m);go([264,201],'cart',m);go([264,356],'cart',m);go([286,357],'cart',m);stay(20,'unload',m);go([264,356],'cart',['',0]);go([264,201],'cart',['',0]);for(const p of NB.path)go(p,'cart',['',0]);roam();return wp}
   if(act==='haul'){go(NB.pile);stay(20,'load');setPos(NB.pile);go([NB.pile[0]-20,NB.pile[1]+8],'cart');for(const p of [...NB.path].reverse())go(p,'cart');go([264,200],'cart');go([SP.depot[0]+6,SP.depot[1]-4],'cart');stay(25,'unload');go([264,200]);toNorth();roam();return wp}
   if(act==='worms'){go(NB.tend[c%3]);stay(600,'worms');return wp}
   if(act==='mushroom'){for(let i=0;i<4;i++)go([90+hash(c,i*3+9)*80,-222+DY+hash(c,i*3+10)*30],'mushroom');go([NB.chest[0]-5,NB.chest[1]+3]);stay(20,'stash');roam();return wp}
   roam();return wp} // the kids, and anyone else without a job
 function where(id,t,st){
   const c=Math.floor((t-START)/CYC),u=(t-START-c*CYC)/1000,act=plan(id,c,st),wp=route(id,c,act,st);
-  for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,flip:w.flip===undefined?w.b[0]<w.a[0]:w.flip,idle:w.idle,u,c}}
+  for(const w of wp)if(u>=w.t0&&u<w.t1){const f=(u-w.t0)/(w.t1-w.t0||1);return{x:w.a[0]+(w.b[0]-w.a[0])*f,y:w.a[1]+(w.b[1]-w.a[1])*f,act:w.act,plan:act,cargo:w.cargo,flip:w.flip===undefined?w.b[0]<w.a[0]:w.flip,idle:w.idle,u,c}}
   const l=wp[wp.length-1];return{x:l.b[0],y:l.b[1],act:l.act,plan:act,flip:l.flip,idle:l.idle,u,c};
 }
 function needs(id,t,st,w){
@@ -678,7 +715,7 @@ function needs(id,t,st,w){
   mood=Math.max(5,Math.min(100,Math.round(mood-(thirst<30?15:0)-(hunger<30?15:0))));
   return{thirst,hunger,mood};
 }
-const LABEL={announce:'Announcing an adventure',wow:'Discovering the lake',look:'Looking around',away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
+const LABEL={build:'Building',announce:'Announcing an adventure',wow:'Discovering the lake',look:'Looking around',away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
 
 /* ---------- sprites ---------- */
 function fox(g,f,t){
@@ -767,6 +804,7 @@ function tags(g,st,t){const pr=activeProject(st,t);
   const at={court:[304,CLASSIC?120:117],depot:[238,CLASSIC?150:146],camp:[240,206],cabin:[342,CLASSIC?203:199],sign:[196,312],well:[383,234]};
   for(const id of ['townwell','badgerhouse']){const q=projOf(st,id),xy=id==='townwell'?[NB.well[0],NB.well[1]-20]:[NB.house[0],NB.house[1]-24];
     if(q&&q.on&&(id==='townwell'||q.wood||q.stone))levelTag(g,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
+  if(t>=LOGI)for(const id of ['workshop','silo']){const q=projOf(st,id),[x,y]=SP[id],yy=y-(q?20:id==='silo'?52:38);if(q){if(q.wood||q.stone)levelTag(g,x,yy,`W${q.wood}/${q.p.wood}`+(q.p.stone?` S${q.stone}/${q.p.stone}`:''),'#f7e6bb')}else if(id==='silo')levelTag(g,x,yy,`${foodSum(st)}/${D.silo.cap}`)}
   if(ARR[0]&&t>=ARR[0].t)levelTag(g,NB.store[0],NB.store[1]-25,`STORE ${st.mush}/${D.mushrooms.chestCap}`);
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
     if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`+(st.quarried?` STONE ${st.stone}`:'');
@@ -866,6 +904,7 @@ function show(p){shown=p;$('card').classList.toggle('on',!!p);$('res').innerHTML
   if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+present(nowT()).length+') · tap to follow</b>'+present(nowT()).map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
   if(p.kind==='place'){const d=D.places.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent=d.purpose;$('fwrap').style.display='';}
   else{const d=D.characters.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent='';$('fwrap').style.display='none'}}
+const NICE={townwell:'well',badgerhouse:'badger house',court:'courthouse',depot:'depot upgrade',camp:'house'};
 function cardUpdate(st,t,pt){if(!shown)return;
   if(shown.kind==='place'){const d=D.places.find(x=>x.id===shown.id);frontView(d,st,pt);$('needs').innerHTML='';
     const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${lawsAt(t).length} decision(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
@@ -874,18 +913,21 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
     if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
     if(d.id==='badgerstore')status=`${st.mush} mushrooms · ${D.wormBeds.beds*D.wormBeds.perBed} worms`;
+    if(d.id==='workshop'||d.id==='silo'){const q=projOf(st,d.id);status=q?(d.id==='silo'&&st.lv.workshop<1?'Planned: comes after the workshop':`Under construction: ${projTxt(q)}`):d.id==='silo'?`${foodSum(st)}/${D.silo.cap} food in store`:'Finished · the hand cart is in use'}
     if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
-    if(pr&&pr.place===d.id&&!['townwell','badgerhouse'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
+    if(pr&&pr.place===d.id&&!['townwell','badgerhouse','workshop','silo'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
     const rows=[['Run by',d.runBy],['Status',status]];
     if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
-    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
+    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr&&TT<LOGI?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
+    if(d.id==='depot'&&TT>=LOGI){const j=haulJob(st,TT);rows.push(['Next load',j?`${j.n} ${j.what}${j.n>1?'s':''} to the ${NICE[j.place]||j.place}`:'nothing to deliver right now']);rows.push(['Carried by',`the fox, ${st.lv.workshop>=1?`hand cart (${D.logistics.cart} at a time)`:'on his shoulder until the workshop makes a cart'}`])}
+    if(d.id==='silo')rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns]);if(d.id==='workshop')rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
     if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
     if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
     if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
     if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${st.mush}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
   else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
-    $('cp').textContent=w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':LABEL[w.act]||w.act;
+    $('cp').textContent=w.plan==='deliver'&&w.cargo?(w.cargo[1]?`Taking ${w.cargo[1]} ${w.cargo[0]}${w.cargo[1]>1?'s':''} from the depot to the building site`:'Going back for the next load'):w.cargo&&w.cargo[0]==='fish'?'Bringing a fish to the silo':w.plan==='foodhaul'&&w.cargo?(w.cargo[1]?'Taking mushrooms to the silo':'Pulling the empty cart home'):w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
     $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
     $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${String(d.awake[1]).padStart(2,'0')}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
@@ -1006,6 +1048,8 @@ const blooms=(q,x0,x1,y,win)=>{for(let x=x0;x<=x1;x+=3){const n=hh(x,y,77);q.rec
 const windowHD=(q,x,y,w,h,lit)=>{q.rect(x-2,y-2,w+4,h+4,MT.wood[4]);q.rect(x-2,y+h+1,w+4,1,MT.wood[1]);q.rect(x,y,w,h,(X,Y)=>lit?(X-x+Y-y<w*.7?'#ffe9a0':'#f2c14e'):(X-x+Y-y<w*.6?'#5c7c94':'#34485c'));q.rect(x+(w>>1),y,1,h,MT.wood[1]);q.rect(x,y+(h>>1),w,1,MT.wood[1])};
 const signHD=(q,x,y,w,h,s,c,k,rp)=>{rp=rp||MT.pale;q.rect(x,y,w,h,(X,Y)=>Y===y?rp[4]:Y>=y+h-2?rp[0]:tone(rp,.55+(vn(X*.12,Y*.9,79)-.5)*.4,X,Y,.1));k=k||2;q.txt(s,x+Math.round((w-(s.length*4-1)*k)/2),y+Math.round((h-5*k)/2),c||'#2a1a10',k);q.put(x+1,y+1,MT.stone[1]);q.put(x+w-2,y+1,MT.stone[1])};
 const cartHD=(q,x,y,n)=>{for(let i=0;i<n;i++)boulder(q,x-9+(i%3)*9,y-9-((i/3)|0)*6,5,4);q.rect(x-15,y-6,30,11,logsM(MT.wood,6));q.rect(x-15,y-6,2,11,MT.wood[1]);q.rect(x+13,y-6,2,11,MT.wood[1]);for(const a of [-9,9]){q.ell(x+a,y+7,4.5,4.5,MT.dark[1]);q.ell(x+a,y+7,3,3,MT.wood[3]);q.line(x+a-3,y+7,x+a+3,y+7,1,MT.dark[1]);q.line(x+a,y+4,x+a,y+10,1,MT.dark[1])}};
+const crate=(q,x,y,what,n)=>{for(let i=0;i<n;i++){const X=x-9+(i%3)*9,Y=y-9-((i/3)|0)*6;if(what==='log')logEnd(q,X,Y,4.6);else if(what==='mush'){q.rect(X-1,Y,3,4,'#f7f2e8');q.ell(X,Y-1,4,3,'#c83a2a');q.put(X-1,Y-2,'#ffffff');q.put(X+2,Y-1,'#ffffff')}else if(what==='stone')boulder(q,X,Y,5,4)}cartHD(q,x,y,0)};
+const fishSpr=(q,x,y)=>{q.ell(x,y,8,3.6,'#7f9fb4');q.ell(x,y+1,7,2,'#e4eef2');q.poly([[x-13,y-4],[x-6,y],[x-13,y+5]],'#5f8098');q.put(x+5,y-1,'#15100c')};
 const stakes=(q,x0,y0,x1,y1)=>{const rope=(X,Y)=>((X+Y)&3)<2?'#f2e4b8':'#c8b484';q.line(x0,y0-3,x1,y0-3,1,rope);q.line(x0,y1-3,x1,y1-3,1,rope);q.line(x0,y0-3,x0,y1-3,1,rope);q.line(x1,y0-3,x1,y1-3,1,rope);for(const x of [x0,x1])for(const y of [y0,y1])POST(q,x-2,y-7,12,4)};
 /* soft light: stepped rings, no contour */
 function glowHD(g,x,y,r,a){g.globalAlpha=a;sprite(g,'glow'+r,x,y,[-r,-r,r,r],q=>{const R2=r*K;for(let b=-R2;b<R2;b++)for(let c=-R2;c<R2;c++){const d=Math.hypot(b,c)/R2,v=Math.floor((1-d)*5+(BAY[(b&3)*4+(c&3)]/16-.5)*.8);if(v>0)q.put(c,b,'#f8c860',Math.min(250,v*50))}},{plain:1});g.globalAlpha=1}
@@ -1116,6 +1160,36 @@ function wellHD(g,st,t,season){if(!VOTE||t<VOTE.t1)return;const [x,y]=NB.well,q0
   if(!on){sprite(g,'wsoon',x,y,[-13,-5,13,10],q=>{stakes(q,-30,-12,30,20);POST(q,-2,12,10,4);signHD(q,-25,-9,50,21,'SOON',0,3)});return}
   const n=Math.round(q0.stone/q0.p.stone*16),wd=q0.wood;sprite(g,'wdig'+[n,wd],x,y,[-25,-7,13,10],q=>{q.ell(0,1,25,14,HC.soil[4]);q.ell(0,0,21,11,HC.soil[1]);q.ell(0,2,16,8,'#24160e');for(let i=0;i<n;i++){const a=i/16*6.283;boulder(q,Math.cos(a)*24,Math.sin(a)*14,4.4,3.6)}for(let i=0;i<wd;i++)logEnd(q,-66+(i%5)*9,14-((i/5)|0)*8,4.4)});
   const k=Math.min(5,st.stone);sprite(g,'cart'+k,...NB.cart,[-7,-8,7,6],q=>{q.shadow(0,12,17,4);cartHD(q,0,0,k)})}
+/* the workshop: an open shed with a workbench; the silo: a round store on stone feet. Both rise with the logs and stones that really arrived */
+const siteOf=(st,id)=>{const i=D.projects.findIndex(p=>p.place===id);if(st.lv[id]>=1)return 1;const p=D.projects[i];return Math.min(.99,(st.progs[i]+(st.stoneIn[i]||0))/(p.wood+(p.stone||0)))};
+function workshopHD(g,st,t,season){if(t<LOGI)return;const [x,y]=SP.workshop,win=season==='winter',p=siteOf(st,'workshop'),k=p>=1?9:Math.floor(p*8);
+  sprite(g,'wshop'+[k,win],x,y,[-23,-32,23,9],q=>{if(k<9){stakes(q,-58,-40,58,20);if(!k){POST(q,-2,-8,16,4);signHD(q,-44,-32,88,22,'WORKSHOP',0,2);return}}
+    q.shadow(6,14,62,9);q.rect(-54,-42,108,54,(X,Y)=>tone(win?HC.snowroad:HC.soil,.55+(vn(X*.15,Y*.15,83)-.5)*.5,X,Y,.4));
+    const wall=k>=9?6:Math.min(6,k);for(let r=0;r<wall;r++)q.rect(-54,-6-r*8,108,8,at(logsM(MT.wood,8),0,-6-r*8));
+    for(const X of [-56,-3,50])POST(q,X,-58+(k<4?22:0),74-(k<4?22:0),6);
+    if(k>=6)q.rect(-58,-60,116,5,logsM(MT.wood,5));
+    if(k<9){for(let i=0;i<Math.max(1,6-k);i++)logEnd(q,64-(i%3)*9-8,14-((i/3)|0)*8,4.4);return}
+    // tools on the wall, workbench, sawhorse, wheel
+    q.line(-44,-32,-32,-32,2,MT.wood[4]);q.rect(-34,-36,7,8,MT.stone[4]);q.poly([[-20,-36],[2,-33],[2,-29],[-20,-27]],MT.stone[4]);for(let X=-19;X<2;X+=3)q.put(X,-27,MT.stone[1]);q.rect(2,-35,6,8,MT.wood[4]);q.line(20,-38,20,-26,2,MT.wood[4]);q.rect(15,-39,12,5,MT.stone[3]);
+    q.rect(-46,-13,46,6,planksM(MT.pale,9));q.rect(-46,-13,46,1,MT.pale[4]);for(const X of [-43,-7])POST(q,X,-7,16,5);q.rect(-40,-18,9,5,MT.wood[3]);q.rect(-24,-16,14,3,MT.pale[4]);for(const [a,b] of [[-28,9],[-20,11],[-33,12],[-14,8],[-24,13]])q.rect(a,b,3,1,MT.pale[4]);
+    q.ell(27,-1,12,12,MT.dark[1]);q.ell(27,-1,9.4,9.4,MT.wood[3]);q.ell(27,-1,7.4,7.4,MT.dark[2]);for(let a=0;a<3.14;a+=.785)q.line(27-Math.cos(a)*9,-1-Math.sin(a)*9,27+Math.cos(a)*9,-1+Math.sin(a)*9,2,MT.wood[4]);q.ell(27,-1,2.6,2.6,MT.pale[3]);
+    for(let i=0;i<6;i++)q.rect(41,8-i*3,11,2,i&1?MT.pale[2]:MT.pale[3]);
+    q.poly([[-66,-48],[-52,-88],[52,-88],[66,-48]],tilesM(MT.green));q.rect(-66,-49,133,4,MT.wood[1]);q.rect(-52,-90,105,3,MT.wood[4]);
+    signHD(q,-37,-62,74,18,'WORKSHOP','#2a1a10',2);if(win)q.snow(-66,66,-92,-54,8);blooms(q,-64,-50,17,win);blooms(q,52,64,17,win)})}
+function siloHD(g,st,t,season){if(t<LOGI)return;const [x,y]=SP.silo,win=season==='winter',on=st.lv.workshop>=1,p=on?siteOf(st,'silo'):0,k=p>=1?9:Math.floor(p*8),full=k>=9?Math.ceil(foodSum(st)/D.silo.cap*4):0;
+  sprite(g,'silo'+[k,on,win,full],x,y,[-20,-45,20,9],q=>{if(k<9){stakes(q,-40,-34,40,20);if(!k){POST(q,-2,-8,16,4);signHD(q,-26,-32,52,22,on?'SILO':'SOON',0,3);return}}
+    q.shadow(8,14,38,10);for(const X of [-24,-8,8,24]){boulder(q,X,12,6,5);q.rect(X-3,5,7,5,MT.stone[2]);q.rect(X-6,3,13,3,MT.stone[4])}q.rect(-32,-2,65,6,logsM(MT.wood,6));if(k<2)return;
+    const top=k>=9?-76:-6-k*9,body=(X,Y)=>{const u=X/29,c=Math.floor(Math.asin(cl(u,-1,1))*8);return tone(MT.pale,.72-u*.34-u*u*.18+(hh(c,3,87)-.5)*.2-(Math.asin(cl(u,-1,1))*8-c<.14?.3:0)+(vn(X*.6,Y*.08,74)-.5)*.2,X,Y,.2)};
+    for(let X=-29;X<=29;X++){const e=Math.round(Math.sqrt(1-(X/29.5)**2)*6);for(let Y=top;Y<-5+e;Y++)q.put(X,Y,body)}
+    for(const Y of [-66,-42,-16])if(Y>top)for(let X=-29;X<=29;X++){const e=Math.round(Math.sqrt(1-(X/29.5)**2)*6);for(let j=0;j<3;j++)q.put(X,Y+e+j,tone(MT.stone,.65-X/70-(j===2?.3:0),X,j,.2))}
+    if(k<9){q.ell(0,top,29,6,MT.dark[1]);for(let i=0;i<5;i++)logEnd(q,38+(i%2)*9,12-((i/2)|0)*8,4.2);return}
+    q.poly([[-38,-70],[0,-122],[38,-70]],tilesM(MT.red,X=>X<0?.12:-.14));for(let X=-38;X<=38;X++){const e=Math.round(Math.sqrt(1-(X/38.5)**2)*7);for(let j=0;j<e;j++)q.put(X,-70+j,j>e-3?MT.red[0]:tone(MT.red,.5-X/110,X,j,.3))}
+    q.ell(0,-123,3,3,'#f2c14e');q.rect(0,-133,1,9,MT.wood[1]);q.poly([[1,-133],[13,-130],[1,-126]],'#f2c14e');
+    q.rect(-9,-26,19,25,MT.wood[1]);q.rect(-7,-24,15,23,planksM(MT.brown,4));q.rect(4,-13,2,3,'#f2c14e');q.rect(-7,-19,15,2,MT.stone[1]);q.rect(-7,-7,15,2,MT.stone[1]);
+    q.rect(-6,-60,13,11,MT.wood[1]);q.rect(-4,-58,9,7,full?'#d89a3a':MT.dark[0]);if(full)for(let i=0;i<full;i++)q.rect(-3+i*2,-54,2,2,'#f2c97a');
+    for(const X of [15,24])q.line(X,8,X-1,-56,2,MT.wood[3]);for(let Y=-50;Y<6;Y+=7)q.rect(15,Y,10,2,MT.wood[4]);
+    signHD(q,-19,-44,35,15,'FOOD','#2a1a10',2);barrelMini(q,-34,14);q.rect(-14,6,29,3,MT.wood[3]);q.rect(-14,9,29,2,MT.wood[1]);q.rect(-11,11,23,3,MT.wood[2]);if(win)q.snow(-38,38,-126,-70,8);blooms(q,27,38,18,win)})}
+const barrelMini=(q,x,y)=>{q.ell(x,y-7,7,9,planksM(MT.wood,3));q.rect(x-6,y-11,13,1,MT.stone[1]);q.rect(x-6,y-4,13,1,MT.stone[1]);q.ell(x,y-14,5,2,MT.pale[2])};
 function ballotHD(g){const [x,y]=VOTE.spot;sprite(g,'ballot',x,y,[-28,-30,36,8],q=>{q.shadow(1,12,14,4);q.rect(-10,-9,22,20,planksM(MT.wood,6));q.rect(-12,-11,26,4,MT.wood[4]);q.rect(-5,-10,12,2,MT.dark[0]);q.rect(-3,-16,8,7,'#f7f2e8');q.rect(-1,-14,4,1,'#8a7a6a');q.rect(-6,-2,14,8,'#f7ecd0');q.line(-3,2,0,4,1,'#a8322a');q.line(0,4,5,-1,1,'#a8322a');
   for(const [bx,s,c] of [[-22,'WELL'],[16,'STATUE',1]]){const w=tw(s)*3+9,X=bx*3-6;POST(q,X+w/2-2,-51,57,5);q.rect(X,-83,w,42,'#f7f2e8');q.rect(X,-43,w,2,'#cdbb90');const m=X+Math.round(w/2);
     if(c){q.ell(m,-69,4,6,'#f2c14e');q.ell(m-6,-71,4,6,'#e0a030');q.ell(m+2,-76,3,3,'#ffe08a');q.rect(m-7,-63,15,2,'#8a5a2a')}else{q.poly([[m-9,-74],[m,-81],[m+9,-74]],'#b83a2a');q.rect(m-6,-74,1,8,MT.wood[1]);q.rect(m+5,-74,1,8,MT.wood[1]);q.rect(m-7,-68,15,6,MT.stone[3])}q.txt(s,X+5,-59,'#2a1a10',3)}})}
@@ -1198,8 +1272,9 @@ const acornHD=(q,x,y)=>{q.ell(x,y,2.6,3.2,'#c8823a');q.rect(x-1,y-1,1,2,'#e8b070
 const bubble=(g,x,y,s,c)=>sprite(g,'bub'+s,x,y,[-4,-6,5,5],q=>{q.ell(1,-2,9,9,'#fff8e8');q.poly([[-5,5],[0,5],[-6,12]],'#fff8e8');q.txt(s,-2,-9,c,3)});
 const speech=(g,x,y,L)=>{const w=Math.max(...L.map(l=>l.length))*12+8,h=L.length*20+8,l=Math.ceil(w/6)+2;sprite(g,'say'+L.join('|'),x,y,[-l,-Math.ceil(h/3)-5,l,2],q=>{const x0=-Math.round(w/2),y0=-h-9;q.rect(x0+2,y0,w-4,h,'#fff8e8');q.rect(x0,y0+2,w,h-4,'#fff8e8');q.poly([[-3,-10],[6,-10],[0,0]],'#fff8e8');L.forEach((s,i)=>q.txt(s,Math.round(-(s.length*12-3)/2),y0+6+i*20,'#2a1a10',3))})};
 const ripple=(g,x,y,pt)=>{const r=Math.floor(pt/300)%3;sprite(g,'rip'+r,x,y,[-5,-4,5,4],q=>{for(let k=0;k<=r;k++){const R=4+k*4;for(let a=0;a<6.28;a+=.1)q.put(Math.cos(a)*R,Math.sin(a)*R*.4,k===r?'#d6eefa':'#9fcdf0')}if(!r)q.put(0,-4,'#ffffff')},{plain:1})};
-function foxHD(g,f,pt){if(f.act==='sleep')return;const a=f.act,mv=a==='walk'||a==='carry',s=stepOf(mv,pt,115),i=idle(pt,4),up=Math.floor(pt/(a==='ice'?200:250))%2,fr=['chop','ice','fish','eat'].includes(a)?up:0,L=LEG[s],carry=a==='carry'||a==='drop';
-  sprite(g,'fox'+[a,s,i.blink,i.sway,i.br,i.ear,fr,!!f.flip],f.x,f.y,[-22,-22,22,7],q=>{const b=s===2||s===4?-1:s?0:i.br,w=i.sway,low=a==='drink'||a==='plant'||a==='ice',dy=low?7:0,dx=low?5:0;q.shadow(-3,9,16,4);
+function foxHD(g,f,pt){if(f.act==='sleep')return;const a=f.act==='build'?'chop':f.act,cg=f.cargo||['log',1],pull=a==='cart'||a==='load',mv=a==='walk'||a==='carry'||a==='cart',s=stepOf(mv,pt,115),i=idle(pt,4),up=Math.floor(pt/(a==='ice'?200:250))%2,fr=['chop','ice','fish','eat'].includes(a)?up:0,L=LEG[s],carry=a==='carry'||a==='drop';
+  if(pull){const k=f.flip?1:-1;sprite(g,'fcart'+[cg,k],f.x+k*15,f.y+1,[-9,-9,9,6],q=>{q.shadow(0,12,20,4);q.line(-k*15,2,-k*27,-2,2,MT.wood[3]);crate(q,0,0,cg[0],cg[1])})}
+  sprite(g,'fox'+[a,s,i.blink,i.sway,i.br,i.ear,fr,!!f.flip,carry?cg:''],f.x,f.y,[-22,-22,22,7],q=>{const b=s===2||s===4?-1:s?0:i.br,w=i.sway,low=a==='drink'||a==='plant'||a==='ice',dy=low?7:0,dx=low?5:0;q.shadow(-3,9,16,4);
     const T=[[-5,-1,3],[-11,2,4.6],[-17,2+w*.3,5.6],[-23,-1+w*.7,5.4],[-28,-6+w,4],[-30,-10+w,2.4]];for(const p of [0,1])for(let k=0;k<5;k++)for(let u=0;u<1;u+=.2){const m=j=>T[k][j]+(T[k+1][j]-T[k][j])*u,wt=k+u>2.9;p?q.ell(m(0),m(1)-m(2)*.35,m(2)*.7,m(2)*.4,wt?'#ffffff':FXC.f[2]):q.ell(m(0),m(1),m(2),m(2),wt?FXC.w:FXC.f[1])}
     for(const [x,o] of [[-3,2],[3,0]]){q.line(x,-1,x+L[o]*.8,7+L[o+1],4,o?FXC.k:FXC.kl);q.ell(x+1+L[o],8+L[o+1],4,2.2,FXC.k)}
     q.ell(0,-4,6.4,7,furM(0,-4,6.4,7,FXC.f));q.ell(dx*.4,-13+b+dy*.6,5.6,9,furM(dx*.4,-13,5.6,9,FXC.f));q.ell(3+dx*.4,-12+b+dy*.6,3.2,8.6,FXC.w);q.ell(3,-4,2.6,3.4,FXC.ws);
@@ -1207,7 +1282,8 @@ function foxHD(g,f,pt){if(f.act==='sleep')return;const a=f.act,mv=a==='walk'||a=
     q.ell(X,Y,8,6.6,furM(X,Y,8,6.6,FXC.f));q.ell(X+2,Y+4,6,3.4,FXC.w);q.poly([[X+4,Y-1],[X+15,Y+3],[X+14,Y+5],[X+4,Y+7]],FXC.w);q.poly([[X+4,Y-2],[X+14,Y+2],[X+12,Y+3],[X+4,Y+2]],FXC.f[1]);q.rect(X+13,Y+1,3,3,'#1b0c09');q.line(X+6,Y+6,X+11,Y+6,1,'#7c2212');
     eyeHD(q,X-1,Y-3,4,5,i.blink,0,FXC.f[1]);eyeHD(q,X+6,Y-3,3,4,i.blink,0,FXC.f[1]);
     const arm=(x1,y1)=>{q.line(-1+dx*.4,-17+b+dy*.6,(x1-1)*.5,(y1-17)*.5+3,3.6,FXC.f[1]);q.line((x1-1)*.5,(y1-17)*.5+3,x1,y1,3.4,FXC.k)};
-    if(carry){logCarry(q,-1,-21+b);arm(5,-20+b)}
+    if(carry){if(cg[0]==='stone')boulder(q,6,-19+b,8,6);else if(cg[0]==='fish')fishSpr(q,8,-17+b);else{logCarry(q,-1,-21+b);if(cg[1]>1)logCarry(q,1,-29+b)}arm(5,cg[0]==='log'?-20+b:-14+b)}
+    else if(pull)arm(-9,-9+b)
     else if(a==='chop'){if(up){q.line(6,-18,13,-37,2,MT.wood[4]);q.poly([[10,-41],[20,-42],[21,-33],[13,-35]],MT.stone[4]);q.rect(19,-41,2,8,'#ffffff');arm(8,-22)}else{q.line(6,-12,25,-7,2,MT.wood[4]);q.poly([[22,-10],[29,-9],[30,1],[23,0]],MT.stone[4]);q.rect(23,-1,8,2,'#ffffff');arm(9,-12);for(const [u,v] of [[31,-8],[35,-13],[29,-15],[37,-4]])q.rect(u,v,2,2,MT.pale[3])}}
     else if(a==='plant'){arm(13,-1);q.rect(16,-3,2,11,MT.wood[2]);q.ell(14,-4,3,2,'#5aa35c');q.ell(20,-5,3,2,'#7fc05e');q.ell(17,-8,2.4,3,'#5aa35c');q.ell(17,9,7,2.4,HC.soil[2])}
     else if(a==='fish'){q.line(6,-13,44,-29,2,MT.wood[3]);q.line(45,-29,45,9+up,1,'#e8e8e8');q.rect(43,9+up,4,3,'#d8402c');q.rect(43,12+up,4,2,'#f7f2e8');arm(9,-14)}
@@ -1217,8 +1293,8 @@ function foxHD(g,f,pt){if(f.act==='sleep')return;const a=f.act,mv=a==='walk'||a=
     else{q.line(-2,-17+b,-3+L[2],-7+b,3.6,FXC.f[1]);q.ell(-3+L[2],-6+b,2.2,2.4,FXC.k);if(!mv){q.ell(6,-8+b,2.2,2.4,FXC.k)}}},{flip:f.flip&&a!=='fish'});
   if(a==='drink')ripple(g,f.x+(f.flip?-9:9),f.y+2,pt)}
 function badgerHD(g,b,pt,ch){if(b.act==='sleep'||b.act==='away')return;const a=b.act,kid=ch.look==='kid',sm=ch.id==='kid2',mv=['walk','cart','play','mushroom'].includes(a),s=stepOf(mv,pt,140),i=idle(pt,ch.id.length*3+ch.id.charCodeAt(0)),up=Math.floor(pt/(a==='quarry'?300:400))%2,fr=['quarry','worms','vote','eat','play'].includes(a)?up:0,L=LEG[s],z=kid?(sm?.55:.66):1,wide=['cart','load','unload'].includes(a);
-  sprite(g,'bad'+[ch.look,z,a,s,i.blink,i.br,i.ear,fr,!!b.flip],b.x,b.y,wide?[-20,-13,20,6]:[-14,-14,14,6],q=>{const y0=9-9*z,v=(x,y)=>[x*z,y*z+y0],E2=(x,y,rx,ry,c)=>q.ell(...v(x,y),rx*z,ry*z,c),bo=s===2||s===4?-1:s?0:i.br*.6;q.shadow(0,9,17*z,4*z+1);
-    if(wide){q.line(-14,2,-24,2,2,MT.wood[3]);cartHD(q,-38,1,a==='unload'?0:4)}
+  sprite(g,'bad'+[ch.look,z,a,s,i.blink,i.br,i.ear,fr,!!b.flip,b.cargo],b.x,b.y,wide?[-20,-13,20,6]:[-14,-14,14,6],q=>{const y0=9-9*z,v=(x,y)=>[x*z,y*z+y0],E2=(x,y,rx,ry,c)=>q.ell(...v(x,y),rx*z,ry*z,c),bo=s===2||s===4?-1:s?0:i.br*.6;q.shadow(0,9,17*z,4*z+1);
+    if(wide){q.line(-14,2,-24,2,2,MT.wood[3]);if(b.cargo)crate(q,-38,1,b.cargo[0],b.cargo[1]);else cartHD(q,-38,1,a==='unload'?0:4)}
     const jump=a==='play'&&fr?-3:0;for(const [x,o] of [[-10,0],[-4,2],[5,0],[10,2]])E2(x+L[o]*.7,6+L[o+1]+jump,3,3.4,o?BC.k:BC.kl);
     E2(-16,-2+jump+i.br,3.4,2.4,BC.g[1]);E2(-1,-2+bo+jump,15.5,9,furM(-1*z,-2*z+y0,15.5*z,9*z,BC.g));E2(-1,4+bo+jump,12,3,BC.k);E2(-3,-8+bo+jump,9,2,BC.g[2]);
     const lo=a==='drink'||a==='worms'||a==='eat'?4:0,X=14,Y=-5+bo+lo+jump;E2(X-5,Y-7,3,3,BC.k);E2(X-5+(i.ear?-1:0),Y-7,1.6,1.6,'#f0a8b4');E2(X,Y,8.4,6.8,BC.w);E2(X+7,Y+2.6,4.6,3.2,BC.w);E2(X+3,Y+5,5,1.8,BC.ws);
@@ -1379,6 +1455,24 @@ const FRONT={
     shirt(334,34,48,'#e8b03a','#c08422');shirt(398,30,56,'#f08ab8','#c8648f');shirt(456,20,30,'#6aa9dd','#4680b4');shirt(504,16,25,'#7fc05e','#569640');
     q.shadow(440,293,66,6);for(const x of [392,486]){q.rect(x-15,270,31,22,planksM(MT.wood,6));q.ell(x,270,15,5,MT.pale[3]);q.ell(x,270,9,3,MT.pale[1]);q.ell(x,270,6,2,MT.pale[3])}
     lantern(q,268,280,1);feet(q,314,372,293,c.win);feet(q,508,556,293,c.win);if(c.win)q.snow(376,502,262,270,3)}],
+  workshop:(st,c)=>{const p=siteOf(st,'workshop'),k=p>=1?9:Math.floor(p*8),win=c.win;return[[k,win],q=>{if(!k)return soonHD(q,300,292,'SOON');q.shadow(304,293,220,11);
+    const rows=k>=9?8:Math.min(8,k+1);for(let r=0;r<rows;r++)logRow(q,120,278-r*14,360,14);if(k<9){for(const x of [108,294,480])beam(q,x,k>3?150:210,k>3?142:82,12);if(k>5)q.rect(96,146,408,8,at(logsM(MT.wood,8),0,146));logPile(q,512,293,4,Math.max(2,14-k*2),8);feet(q,140,250,293,win);return}
+    q.line(150,186,182,186,3,MT.wood[4]);q.rect(176,178,16,18,MT.stone[4]);q.poly([[212,182],[272,188],[272,196],[212,204]],MT.stone[4]);for(let x=214;x<270;x+=5)q.rect(x,202-((x-214)*.12|0),2,3,MT.stone[1]);q.rect(272,182,14,18,MT.wood[4]);q.line(414,176,414,212,4,MT.wood[4]);q.rect(402,172,26,11,MT.stone[3]);q.line(446,176,446,206,3,MT.wood[3]);q.poly([[438,204],[455,204],[446,218]],MT.stone[4]);
+    q.rect(136,238,170,11,planksM(MT.pale,17));q.rect(136,238,170,2,MT.pale[4]);for(const x of [146,284])beam(q,x,249,44,10);q.rect(156,226,26,12,MT.wood[3]);q.rect(162,221,8,6,MT.wood[4]);q.rect(206,231,64,7,at(logsM(MT.pale,7),0,231));for(let i=0;i<22;i++)q.rect(150+hh(i,1,88)*150,286+hh(i,2,88)*8,5,2,MT.pale[3+(i&1)]);
+    q.ell(388,262,30,30,MT.dark[1]);q.ell(388,262,25,25,MT.wood[3]);q.ell(388,262,20,20,MT.dark[2]);for(let a=0;a<3.14;a+=.524)q.line(388-Math.cos(a)*24,262-Math.sin(a)*24,388+Math.cos(a)*24,262+Math.sin(a)*24,4,MT.wood[4]);q.ell(388,262,6,6,MT.pale[3]);
+    for(let i=0;i<8;i++)q.rect(436,286-i*6,52,5,i&1?MT.pale[2]:MT.pale[3]);for(const x of [108,480])beam(q,x,150,143,13);
+    q.poly([[70,160],[116,84],[484,84],[530,160]],tilesM(MT.green,()=>0));q.rect(70,157,461,7,MT.wood[1]);q.rect(116,80,369,6,MT.wood[4]);signHD(q,196,128,208,40,'WORKSHOP','#2a1a10',6);lantern(q,300,174,c.lit);feet(q,150,290,294,win);feet(q,420,500,294,win);if(win)q.snow(70,530,76,140,10)}]},
+  silo:(st,c)=>{const on=st.lv.workshop>=1,p=on?siteOf(st,'silo'):0,k=p>=1?9:Math.floor(p*8),n=[st.fish,st.siloMush,st.acorns].map(v=>Math.min(5,Math.ceil(v/6))),win=c.win;return[[k,n,win],q=>{if(!k)return soonHD(q,300,292,'SOON');q.shadow(304,294,150,11);
+    for(const x of [222,274,326,378]){boulder(q,x,288,15,10);q.rect(x-6,268,13,14,MT.stone[2]);q.rect(x-14,262,29,7,MT.stone[4])}q.rect(196,250,208,13,at(logsM(MT.wood,13),0,250));const top=k>=9?92:250-k*17;
+    for(let x=-92;x<=92;x++)for(let y=top;y<250;y++){const u=x/93,a=Math.asin(u)*9,cc=Math.floor(a);q.put(300+x,y,tone(MT.pale,.74-u*.3-u*u*.2+(hh(cc,3,87)-.5)*.22-(a-cc<.08?.35:0)+(vn(x*.5,y*.05,74)-.5)*.22,x,y,.2))}
+    for(const y of [112,168,226])if(y>top)for(let x=-93;x<=93;x++)for(let j=0;j<6;j++)q.put(300+x,y+j,tone(MT.stone,.68-x/220-(j>3?.3:0),x,j,.2));
+    if(k<9){logPile(q,430,293,4,Math.max(2,14-k*2),8);feet(q,140,190,293,win);return}
+    q.poly([[176,100],[300,10],[424,100]],tilesM(MT.red,X=>X<300?.12:-.12));q.rect(180,98,241,7,MT.red[0]);q.ell(300,10,6,6,'#f2c14e');
+    q.rect(262,176,76,75,MT.wood[1]);q.rect(268,182,64,69,planksM(MT.brown,10));for(const y of [194,232])q.rect(268,y,64,5,MT.stone[1]);q.ell(323,216,4,4,'#f2c14e');signHD(q,244,128,112,36,'FOOD','#2a1a10',6);
+    q.rect(256,263,88,8,MT.wood[4]);q.rect(256,271,88,3,MT.wood[1]);q.rect(248,280,104,8,MT.wood[3]);q.rect(248,288,104,4,MT.wood[1]);
+    q.rect(86,262,72,30,planksM(MT.wood,9));q.rect(86,262,72,3,MT.wood[4]);for(let i=0;i<n[0];i++)fishSpr(q,102+(i%3)*18,258-((i/3)|0)*8);
+    q.rect(436,262,58,30,planksM(MT.wood,9));q.rect(436,262,58,3,MT.wood[4]);for(let i=0;i<n[1];i++){const X=446+(i%3)*18,Y=256-((i/3)|0)*9;q.rect(X-2,Y,5,7,'#f7f2e8');q.ell(X,Y-1,7,5,'#c83a2a');q.rect(X-3,Y-3,2,2,'#ffffff');q.rect(X+2,Y-2,2,2,'#ffffff')}
+    barrel(q,520,293);for(let i=0;i<n[2];i++)acornHD(q,510+i*5,264-(i&1)*3);feet(q,170,205,294,win);feet(q,396,430,294,win);if(win)q.snow(176,424,2,98,10)}]},
   badgerstore:(st,c)=>{const n=Math.min(12,Math.ceil(st.mush/3.4));return[[n,c.win],q=>{q.shadow(206,293,150,10);
     q.rect(126,170,149,122,(X,Y)=>tone(MT.cream,.72-(X-126)*.0028+(vn(X*.09,Y*.09,99)-.5)*.34,X,Y,.35));q.rect(122,268,157,24,at(blocksM(MT.stone,20,12),122,268));
     capHD(q,200,168,142,116,CAPS);
@@ -1529,7 +1623,7 @@ function frame(){
   if(CLASSIC){slotTrees(ctx,st,t,P);oakview(ctx);depot(ctx,st);court(ctx,st,pt);northCamp(ctx,st,t,pt);townWell(ctx,st,t,pt);if(voting)ballot(ctx,pt);
     camp(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cabP);campfire(ctx,pt,isNight(t));hammock(ctx,pt,nap,P);
     for(const [id,p] of folk)id==='fox'?fox(ctx,p,pt):id==='nutley'?nutley(ctx,p,pt):badger(ctx,p,pt,CH[id]);lionCameo(ctx,t);sign(ctx)}
-  else{ctx.imageSmoothingEnabled=z<K;slotTreesHD(ctx,st,t,season);oakviewHD(ctx);depotHD(ctx,st,season);courtHD(ctx,st,t,pt,season);northCampHD(ctx,st,t,pt,season);wellHD(ctx,st,t,season);
+  else{ctx.imageSmoothingEnabled=z<K;slotTreesHD(ctx,st,t,season);oakviewHD(ctx);depotHD(ctx,st,season);courtHD(ctx,st,t,pt,season);northCampHD(ctx,st,t,pt,season);wellHD(ctx,st,t,season);workshopHD(ctx,st,t,season);siloHD(ctx,st,t,season);
     campHD(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cabP,season,pt);fireHD(ctx,pt,isNight(t));hammockHD(ctx,pt,nap,season);if(voting)ballotHD(ctx);
     for(const [id,p] of folk)id==='fox'?foxHD(ctx,p,pt):id==='nutley'?nutleyHD(ctx,p,pt):badgerHD(ctx,p,pt,CH[id]);lionHD(ctx,t);bigSignHD(ctx);ctx.imageSmoothingEnabled=false}
   life(ctx,t,pt);
@@ -1548,7 +1642,7 @@ function frame(){
   if(sel&&sel.kind==='char'){const p=pos[sel.id];const up=CLASSIC?12:sel.id==='fox'?18:sel.id==='nutley'?16:11;poly(ctx,[[p.x-3,p.y-up-4],[p.x+3,p.y-up-4],[p.x,p.y-up]],'#f2c14e')}
   cardUpdate(st,t,pt);newsUpdate(st);if(view&&$('hbd'))$('hbd').textContent=dateOf(t)+' '+String(Math.floor(townHour(t))).padStart(2,'0')+':00';
   const pr=activeProject(st,t);
-  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span><i>Acorns</i><span>${st.acorns}</span><i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock)$('stock').innerHTML=lastStock=stockH;
+  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span>${st.lv.silo>=1?`<i>Food</i><span>${foodSum(st)}/${D.silo.cap}</span>`:`<i>Acorns</i><span>${st.acorns}</span>`}<i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock)$('stock').innerHTML=lastStock=stockH;
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
