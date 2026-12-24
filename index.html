@@ -1669,10 +1669,10 @@ const POLL = {
   sub: "Vote for the town's next resident.",
   done: "",                                     // what happened, shown under the closed poll
   last: "<b>Last time the badgers won!</b> They moved in on Dec 21.",
-  opts: [ { id: "beaver", name: "Beaver", job: "Builder", img: "poll/beaver.webp" },
-          { id: "owl", name: "Owl", job: "Teacher", img: "poll/owl.webp" },
-          { id: "hedgehog", name: "Hedgehog", job: "Healer", img: "poll/hedgehog.webp" } ],
-  extra: { beaver: 0, owl: 0, hedgehog: 0 }     // votes from the YouTube / Instagram polls, added in by hand
+  opts: [ { id: "otter", name: "Otter", job: "Fisher", img: "poll/otter.webp" },
+          { id: "beaver", name: "Beaver", job: "Builder", img: "poll/beaver.webp" },
+          { id: "owl", name: "Owl", job: "Teacher", img: "poll/owl.webp" } ],
+  extra: { otter: 0, beaver: 0, owl: 0 }        // votes from the YouTube / Instagram polls, added in by hand
 };
 (function(){
   const $p = id => document.getElementById(id), KEY = 'nutpoll-' + POLL.id;

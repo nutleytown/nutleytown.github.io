@@ -7,31 +7,28 @@ const root = path.resolve(__dirname, '..');
 
 /* Runs inside index.html, next to its painter. (0,0) = between the feet, all numbers are fine pixels, everybody looks left. */
 function pollPainters() {
-  const W = 270, H = 201, FUR = { hedgehog: ['#8a6242', '#b88a60', '#d0a678'], beaver: ['#57301a', '#7a4828', '#935c36'], owl: ['#6a4524', '#94683a', '#b08450'] };
+  const W = 270, H = 201, FUR = { otter: ['#664632', '#8f684c', '#aa8262'], beaver: ['#57301a', '#7a4828', '#935c36'], owl: ['#6a4524', '#94683a', '#b08450'] };
   const eye = (q, x, y, rx, ry, px) => { q.ell(x, y, rx + 1.6, ry + 1.6, '#1b0c09'); q.ell(x, y, rx, ry, '#fff8e8'); q.ell(x + px, y + 1, rx * .48, ry * .55, '#1b0c09'); q.rect(x + px - 2, y - 2, 2, 2, '#ffffff') };
   const arm = (q, x0, y0, x1, y1, x2, y2, t, c, hand) => { for (const [k, d] of [['#2a160c', 2.4], [c, 0]]) { q.line(x0, y0, x1, y1, t + d, k); q.line(x1, y1, x2, y2, t + d, k); q.ell(x2, y2, t * .62 + d / 2, t * .62 + d / 2, d ? k : hand) } };
   const ANIMALS = {
-    hedgehog(q) {
-      const F = FUR.hedgehog, S = ['#3a2618', '#5e402a', '#80593a', '#d8b98a'], L = '#f6e8cc';
-      q.shadow(8, 0, 54, 7);
-      for (let ring = 0; ring < 6; ring++) for (let k = 0; k <= 26; k++) {                                                    // quills, from the outside in
-        const a = -2.35 + k / 26 * 3.75 + (ring & 1) * .07, r = 1 - ring * .15, x = 16 + Math.cos(a) * 46 * r, y = -62 + Math.sin(a) * 56 * r, dx = Math.cos(a) * 15 + 4, dy = Math.sin(a) * 15 + 3;
-        if (y > -9) continue; q.poly([[x - dy * .34, y + dx * .34], [x + dx, y + dy], [x + dy * .34, y - dx * .34]], S[(k + ring) % 3]); q.line(x + dx * .72, y + dy * .72, x + dx, y + dy, 1, S[3]) }
-      q.ell(20, -56, 24, 44, S[0]);
-      q.ell(14, -6, 20, 6.5, F[0]); q.ell(-16, -5, 20, 6.5, F[1]);
-      q.ell(-6, -40, 31, 36, furM(-6, -40, 31, 36, F)); q.ell(-13, -37, 21, 29, L); q.ell(-10, -17, 15, 7, '#dcc49c');
-      q.ell(10, -103, 9, 10, F[0]); q.ell(9, -102, 5, 6, '#e0a08c');
-      q.ell(-10, -86, 28, 24, furM(-10, -86, 28, 24, F)); q.ell(-14, -82, 23, 18, L);
-      q.poly([[-28, -92], [-55, -80], [-54, -74], [-26, -68]], (x, y) => y > -74 ? '#dcc49c' : L); q.ell(-55, -78, 5.6, 5, '#1b0c09'); q.rect(-58, -81, 3, 2, '#8a7a78');
-      q.line(-46, -72, -30, -68, 1, '#6a3a24'); q.line(-30, -68, -24, -71, 1, '#6a3a24'); q.ell(-10, -73, 5, 3, '#eeb09a');
-      for (let k = 0; k < 6; k++) { const x = -30 + k * 8; q.poly([[x - 5, -101 - Math.min(k, 3) * 2], [x + 5 + k, -122 - Math.min(k, 3) * 2], [x + 6, -100]], S[k % 3]); q.line(x + 3 + k * .7, -117 - Math.min(k, 3) * 2, x + 5 + k, -121 - Math.min(k, 3) * 2, 1, S[3]) }
-      eye(q, -29, -90, 5.6, 7, -2); eye(q, -11, -90, 7, 8, -2.4);
-      q.line(-22, -62, 22, -26, 3, '#7a3a26');                                                                               // healer's bag
-      q.rect(8, -36, 32, 25, (x, y) => y < -25 ? '#c0583a' : '#98402a'); q.rect(8, -26, 32, 1, '#5e2418'); q.ell(24, -18, 6.5, 4, '#cfe8a0'); q.line(16, -14, 29, -20, 1, '#458a3c');
-      arm(q, 4, -60, -10, -42, -36, -44, 8, F[1], F[2]);
-      q.line(-38, -34, -47, -66, 2, '#458a3c');                                                                              // a sprig of herbs
-      for (const [x, y] of [[-50, -50], [-37, -52], [-53, -60], [-41, -63]]) { q.ell(x, y, 5.6, 3.4, '#1f4a24'); q.ell(x, y, 4.4, 2.4, '#7fc05e') }
-      for (const [x, y] of [[-48, -71], [-52, -67], [-44, -68]]) q.ell(x, y, 2.6, 2.6, '#b48ae0'); q.ell(-37, -43, 5.4, 4.8, F[2]);
+    otter(q) {
+      const F = FUR.otter, L = '#f0dfc0', LS = '#d6bf98';
+      q.shadow(16, 0, 60, 7);
+      for (const [o, c] of [[0, F[1]], [3, F[0]]]) for (let u = 0; u <= 1; u += .02) q.ell(20 + u * 66, -13 + o - Math.sin(u * 2.6) * 7 - u * u * 13, 13 - u * 9, (13 - u * 9) * (o ? .62 : 1), c);   // long tail
+      q.ell(18, -6, 21, 6.5, F[0]); q.ell(-12, -5, 22, 6.5, F[1]); for (const x of [-30, -25, -20]) q.line(x, -4, x + 1, -1, 1, F[0]);
+      q.ell(6, -32, 30, 30, furM(6, -32, 30, 30, F)); q.ell(2, -66, 23, 38, furM(2, -66, 23, 38, F));
+      q.ell(-8, -34, 18, 26, L); q.ell(-8, -66, 13, 32, L); q.ell(-5, -16, 13, 7, LS);
+      q.ell(14, -126, 7, 7, F[0]); q.ell(13, -125, 3.6, 3.6, '#d89a86');
+      q.ell(-8, -112, 28, 23, furM(-8, -112, 28, 23, F)); q.ell(-14, -101, 21, 12, L); q.ell(-30, -104, 15, 11, L); q.ell(-26, -96, 13, 4.5, LS);
+      q.ell(-26, -132, 5.4, 5.4, F[1]);
+      q.ell(-43, -110, 6.4, 4.8, '#1b0c09'); q.rect(-46, -113, 3, 2, '#8a7a78');
+      q.line(-42, -104, -36, -98, 1, '#5a3420'); q.line(-36, -98, -19, -100, 1, '#5a3420'); q.line(-19, -100, -16, -103, 1, '#5a3420');
+      for (const [y, d] of [[-106, -4], [-102, 0], [-98, 4]]) q.line(-22, y, 0, y + d, 1, '#6a4a34');
+      eye(q, -27, -119, 5.8, 7, -2); eye(q, -8, -119, 7, 8, -2.4);
+      const f = (u, v) => [-52 + u * .82 - v * .57, -62 + u * .57 + v * .82], T = (p, c) => q.poly(p.map(([u, v]) => f(u, v)), c);                 // the catch of the day
+      for (const [g, k] of [[2.2, '#14283a'], [0, 0]]) { T([[20, 0], [38 + g, -13 - g], [33 + g, 0], [38 + g, 13 + g]], k || '#3a7494'); T([[-6, -8], [4, -18 - g], [10, -7]], k || '#3a7494'); for (let u = -22 - g; u <= 24; u += .5) { const h = (11 + g) * Math.sqrt(Math.max(0, 1 - ((u - 0) / (24 + g)) ** 2)); for (let v = -h; v <= h; v += .5) q.put(...f(u, v), k || (v < -3 ? '#4a8cb0' : v < 4 ? '#7fb8d0' : '#dcecee')) } }
+      for (const u of [0, 7, 14]) q.line(...f(u, -4), ...f(u + 2, 3), 1, '#3a7494'); q.line(...f(-9, -6), ...f(-8, 6), 1, '#3a7494'); q.ell(...f(-15, -2), 3, 3, '#fff8e8'); q.rect(f(-15, -2)[0] - 1, f(-15, -2)[1] - 1, 2, 2, '#1b0c09');
+      arm(q, 6, -82, 4, -60, -34, -50, 9, F[1], F[0]);
     },
     beaver(q) {
       const F = FUR.beaver, L = '#b98455';
@@ -71,9 +68,9 @@ function pollPainters() {
     }
   };
   return who => {
-    const pick = { hedgehog: 150, beaver: 20, owl: 300 }[who], bg = painter(0, 0, 200, 112); cardBack(bg, 'forest', 'spring', false);
+    const pick = { otter: 150, beaver: 20, owl: 300 }[who], bg = painter(0, 0, 200, 112); cardBack(bg, 'forest', 'spring', false);
     const back = finish(bg, true), q = painter(0, 0, W / K, H / K);
-    const dx = who === 'beaver' ? 124 : 138, dy = 184;
+    const dx = who === 'owl' ? 138 : 124, dy = 184;
     // every painter call is moved to the middle of the card
     const put = q.put; q.put = (x, y, c, a) => { x = Math.round(x); y = Math.round(y); if (typeof c === 'function') c = c(x, y); if (c) put(x + dx, y + dy, c, a) };
     ANIMALS[who](q); for (const s of q.SH) { s[0] += dx; s[1] += dy }
@@ -88,7 +85,7 @@ function pollPainters() {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace('window.__debug={', () => 'window.__poll=(' + pollPainters + ')();window.__debug={');
   await page.route(/^https?:/, r => r.request().url() === 'http://poll.test/' ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort());
   await page.goto('http://poll.test/');
-  for (const who of process.argv.length > 2 ? process.argv.slice(2) : ['beaver', 'owl', 'hedgehog']) {
+  for (const who of process.argv.length > 2 ? process.argv.slice(2) : ['otter', 'beaver', 'owl']) {
     const png = path.join(__dirname, who + '.tmp.png');
     fs.writeFileSync(png, Buffer.from((await page.evaluate(w => __poll(w), who)).split(',')[1], 'base64'));
     execFileSync('python3', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],lossless=True,quality=90,method=5)', png, path.join(__dirname, who + '.webp')]);
