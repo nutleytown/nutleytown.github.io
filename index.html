@@ -153,16 +153,16 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   ],
   "startProgress": 12,
   "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
-  "logistics": { "since": "2026-12-23T09:00:00Z", "handLogs": 2, "handStones": 1, "cart": 5, "note": "Logs and stones go to the depot first. The fox carries them from there to the building site: by hand until the workshop makes a hand cart." },
+  "logistics": { "since": "2026-12-24T18:00:00Z", "handLogs": 2, "handStones": 1, "cart": 5, "note": "Logs and stones go to the depot first. The fox carries them from there to the building site: by hand until the workshop makes a hand cart." },
   "silo": { "cap": 200, "share": 50, "fishPerTrip": 0.4, "mushroomLoad": 5, "note": "One store for all food. The fox brings fish, Mom Badger carts her mushrooms down, Nutley's acorns live here too. Whoever eats in town takes it from here. share = most fish, and most mushrooms, it takes, so the acorn harvest still fits." },
   "firewood": { "hour": 21, "logs": 2, "winterLogs": 4 },
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
     { "place": "camp", "level": 2, "wood": 80, "news": "Nutley's log cabin is finished. Nutley moved in. The fox kept the tent." },
-    { "place": "workshop", "level": 1, "wood": 30, "from": "2026-12-23T09:00:00Z", "start": "New rule: everything goes through the depot first. The workshop comes first, everything else waits for its hand cart.", "news": "The workshop is finished! First product: a hand cart. The fox's back says thank you." },
     { "place": "townwell", "level": 1, "wood": 10, "stone": 15, "from": "2026-12-22T18:00:00Z", "news": "The well is finished! No more trips to the river. Nutley painted his own face on the sign." },
-    { "place": "silo", "level": 1, "wood": 40, "stone": 10, "after": "workshop", "news": "The silo is finished: all the town's food under one roof. Nutley asked for the only key." },
     { "place": "depot", "level": 2, "wood": 60, "news": "Depot upgraded: room for 100 logs." },
+    { "place": "workshop", "level": 1, "wood": 30, "from": "2026-12-24T18:00:00Z", "start": "New rule: everything goes through the depot first. Next up is a workshop, and new buildings wait for its hand cart.", "news": "The workshop is finished! First product: a hand cart. The fox's back says thank you." },
+    { "place": "silo", "level": 1, "wood": 40, "stone": 10, "after": "workshop", "news": "The silo is finished: all the town's food under one roof. Nutley asked for the only key." },
     { "place": "badgerhouse", "level": 1, "wood": 20, "stone": 40, "news": "The badger house is finished. The family moved out of the tent." },
     { "place": "court", "level": 2, "wood": 150, "after": "badgerhouse", "news": "Courthouse level 2: columns! Very democratic." }
   ],
@@ -179,8 +179,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "badgerstore", "name": "Mushroom & Worm Store", "purpose": "The badgers' pantry under a big mushroom roof. Mom Badger brings the mushrooms she picks and keeps the worm beds in front of the door. The whole family eats here.", "runBy": "Mom Badger", "box": [130, -499, 38, 47], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
-    { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "Nobody yet (the fox borrows it)", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-23T09:00:00Z" },
-    { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-23T09:00:00Z" },
+    { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "Nobody yet (the fox borrows it)", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
+    { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -546,7 +546,7 @@ function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'s
 function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);const last={};D.characters.forEach(c=>last[c.id]={drink:0,eat:0});
   return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,last,
     c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
-const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(t<LOGI||st.lv.workshop>=1||p.place==='workshop')&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
+const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(t<LOGI||st.lv.workshop>=1||p.place==='workshop'||st.progs[i]>0)&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
 function pickProject(st,t){const e=eligible(st,t);st.pi=e.length?e[0]:D.projects.length;st.prog=st.progs[st.pi]||0}
 function woodTarget(st,t){return eligible(st,t).find(i=>st.progs[i]<D.projects[i].wood)}
 const EVENTS=[...ARR.map(a=>({t:a.t,txt:a.news})),...(VOTE?[{t:VOTE.t1,txt:VOTE.news}]:[]),...(D.adventure?[{t:TS(D.adventure.since),txt:D.adventure.news}]:[]),
