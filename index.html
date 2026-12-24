@@ -26,10 +26,16 @@ button{font-family:inherit}
 #stock{top:12px;right:12px;display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:15px}
 #stock i{font-style:normal;color:var(--dim)}
 @media(max-width:560px){#title{top:10px;left:10px;right:10px}#stock{top:104px;right:10px;font-size:14px}}
+#latest{top:88px;left:12px;display:grid;gap:4px;padding:4px 12px;font-size:15px}
+#latest a,#latest button{display:flex;align-items:center;min-height:34px;padding:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+#latest a{color:var(--gold);font-weight:700}#latest a:hover,#latest button:hover{text-decoration:underline}
+#latest a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(max-width:560px){#latest{top:102px;left:10px;right:10px;padding:2px 10px;display:flex;justify-content:space-between;gap:8px;font-size:13px;white-space:nowrap}#latest a,#latest button{min-height:36px}#stock{top:150px}}
 </style>
 <canvas id="map" aria-label="Town map"></canvas>
 <div id="title" class="pill"><b>Nutley &amp; Co.</b><span>Town map · drag · pinch or scroll to zoom · tap a place or a character</span></div>
 <div id="stock" class="pill" aria-live="polite"></div>
+<div id="latest" class="pill"><a id="latestvid" target="_blank" rel="noopener"></a><button id="latestpoll" aria-haspopup="dialog"></button></div>
 
 <style>
 #zoom{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
@@ -54,6 +60,8 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #poll .bar{height:26px;background:#2a1a12;position:relative;font-weight:700;font-size:15px;line-height:26px}
 #poll .bar i{position:absolute;left:0;top:0;bottom:0;background:#6a8a3a;transition:width .6s}#poll .opt.win .bar i{background:#c8962a}
 #poll .bar span{position:relative}
+#poll .who{display:block;padding:5px 2px 6px;font-weight:700;font-size:17px;line-height:1.15}#poll .who small{display:block;color:var(--gold);font-size:13px;font-weight:500}
+#poll .watch{color:var(--gold)}
 #poll .note{margin:12px 0 0;font-size:14px;color:var(--ink)}#poll .note b{color:var(--gold)}
 @media(max-width:560px){#pollbtn{right:auto;left:68px}#poll h2{font-size:19px}#poll .opts{gap:6px}}
 #hist{bottom:64px;right:12px;width:min(320px,calc(100% - 24px));display:none;font-size:14px}#hist.on{display:block}#hist b{color:var(--gold)}
@@ -1652,21 +1660,27 @@ window.__debug={startFollow:id=>startFollow(id),onTrip,CYC,START,kit:{solid,home
 </script>
 <script>
 /* ===== Polls: votes are counted as GoatCounter events; results are shown as percentages only ===== */
+const VIDEO = { title: "Ep. 2 · The First Vote", url: "https://youtu.be/xUQYxJQG7eA" }; // latest episode on the channel: change both when a new one is out
 const POLL = {
-  id: "ep1-newcomer",
-  open: false,                                  // set to false to close the poll (shows the final result)
-  winner: "badger",                             // final result, counted together with the YouTube / Instagram polls
-  q: "Who moves in next?",
-  sub: "Vote for the town's next resident. The winner arrives soon and lives in a tent for a while.",
-  opts: [ { id: "beaver", name: "Beaver", img: "poll/beaver.png" },
-          { id: "rabbit", name: "Rabbit", img: "poll/rabbit.png" },
-          { id: "badger", name: "Badger", img: "poll/badger.png" } ],
-  extra: { beaver: 0, rabbit: 0, badger: 0 }    // votes from the YouTube / Instagram polls, added in by hand
+  id: "ep2-newcomer",                           // a new id for every poll, so that the counts start from zero
+  open: true,                                   // set to false to close the poll (shows the final result)
+  winner: "",                                   // final result once closed, counted together with the YouTube / Instagram polls
+  q: "Who should move to Oakview next?",
+  sub: "Vote for the town's next resident.",
+  done: "",                                     // what happened, shown under the closed poll
+  last: "<b>Last time the badgers won!</b> They moved in on Dec 21.",
+  opts: [ { id: "rabbit", name: "Rabbit", job: "Farmer", img: "poll/rabbit.webp" },
+          { id: "beaver", name: "Beaver", job: "Builder", img: "poll/beaver.webp" },
+          { id: "owl", name: "Owl", job: "Teacher", img: "poll/owl.webp" } ],
+  extra: { rabbit: 0, beaver: 0, owl: 0 }       // votes from the YouTube / Instagram polls, added in by hand
 };
 (function(){
   const $p = id => document.getElementById(id), KEY = 'nutpoll-' + POLL.id;
   let mine = null; try { mine = localStorage.getItem(KEY) } catch (e) {}
   const bg = $p('pollbg'), box = $p('pollin'), btn = $p('pollbtn');
+  const vid = $p('latestvid'), ask = $p('latestpoll');
+  vid.href = VIDEO.url; vid.textContent = '▶ ' + VIDEO.title;
+  ask.style.display = POLL.open ? '' : 'none'; ask.textContent = '🗳️ Who moves in next?';
   let seen = false; try { seen = localStorage.getItem(KEY + '-seen') } catch (e) {}
   if (!seen && !mine && POLL.open) btn.classList.add('new');
   async function counts() {
@@ -1685,9 +1699,9 @@ const POLL = {
     const best = res && tot ? Math.max(...Object.values(res)) : -1;
     box.innerHTML = '<h2 id="pollq">' + (POLL.open ? '' : 'Closed: ') + POLL.q + '</h2><p class="sub">' + POLL.sub + '</p><div class="opts">' +
       POLL.opts.map(o => { const pc = res && tot ? Math.round(100 * res[o.id] / tot) : 0, win = !POLL.open && (POLL.winner ? o.id === POLL.winner : res && res[o.id] === best && tot);
-        return '<button class="opt' + (mine === o.id ? ' mine' : '') + (win ? ' win' : '') + '" data-id="' + o.id + '"' + (showRes ? ' disabled' : '') + ' aria-label="' + o.name + (showRes ? ' ' + pc + ' percent' : '') + '">' +
-          '<img src="' + o.img + '" alt="">' + (showRes ? '<div class="bar"><i style="width:' + pc + '%"></i><span>' + (res ? pc + '%' : '…') + '</span></div>' : '') + '</button>'; }).join('') +
-      '</div><p class="note">' + (!POLL.open ? '<b>The badgers won!</b> They moved in on Dec 21 (Ep. 2). Thanks for voting!' : mine ? '<b>Thanks for voting!</b> You can check back any time.' : 'Tap an animal to vote. One vote per visitor.') + '</p>';
+        return '<button class="opt' + (mine === o.id ? ' mine' : '') + (win ? ' win' : '') + '" data-id="' + o.id + '"' + (showRes ? ' disabled' : '') + ' aria-label="' + o.name + ', ' + o.job + (showRes ? ' ' + pc + ' percent' : '') + '">' +
+          '<img src="' + o.img + '" alt="" width="270" height="201"><span class="who">' + o.name + '<small>' + o.job + '</small></span>' + (showRes ? '<div class="bar"><i style="width:' + pc + '%"></i><span>' + (res ? pc + '%' : '…') + '</span></div>' : '') + '</button>'; }).join('') +
+      '</div><p class="note">' + (!POLL.open ? POLL.done : mine ? '<b>Thanks for voting!</b> You can check back any time.' : 'Tap an animal to vote. One vote per visitor.') + '</p><p class="note">' + POLL.last + ' <a class="watch" href="' + VIDEO.url + '" target="_blank" rel="noopener">Watch ' + VIDEO.title + '</a></p>';
     box.querySelectorAll('.opt:not(:disabled)').forEach(b => b.onclick = () => vote(b.dataset.id));
   }
   function vote(id) {
@@ -1698,7 +1712,7 @@ const POLL = {
   function open() { bg.classList.add('on'); btn.classList.remove('new'); try { localStorage.setItem(KEY + '-seen', '1') } catch (e) {}
     render(null); if (mine || !POLL.open) counts().then(render); else render(null); box.parentNode.querySelector('.x').focus(); }
   function close() { bg.classList.remove('on'); btn.focus(); }
-  btn.onclick = open; bg.querySelector('.x').onclick = close;
+  btn.onclick = ask.onclick = open; bg.querySelector('.x').onclick = close;
   bg.addEventListener('click', e => { if (e.target === bg) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && bg.classList.contains('on')) close(); });
   if (location.hash === '#poll') setTimeout(open, 300);
