@@ -280,33 +280,35 @@ Object.assign(SP.home,{dadbadger:[118,-228+DY],mombadger:[106,-227+DY],kid1:[112
 /* the rabbit family's camp (Ep. 3): everything hangs on the place of the tent */
 const RC=(([x,y])=>({tent:[x,y],bed:[x-24,y+3],tend:[[x-27,y+12],[x-20,y+12],[x-34,y+2]],out:[x-2,y+15]}))([338,306]);
 Object.assign(SP.home,{dadrabbit:[RC.tent[0]-5,RC.tent[1]+14],momrabbit:[RC.tent[0]+6,RC.tent[1]+14],bunny1:[RC.tent[0]-10,RC.tent[1]+18],bunny2:[RC.tent[0]+1,RC.tent[1]+19],bunny3:[RC.tent[0]+11,RC.tent[1]+18]});
-/* the farmland (25 Dec 2026): one single field between the village and the badgers, on both sides of the trail, down to the river and up to the forest. Nothing divides it:
-   the furrows run its whole length, bent like the trail on one side and like the river on the other, and crops stand in long strips between them. For the work it is counted in
-   pieces (a strip of about 25 x 70 px), and the order of the pieces is the order of clearing: the field starts at the village and its edge moves north. */
-const SECTION=70,WSTRIP=30;let FIELDP=null,LAND=null;
-function land(){if(LAND)return LAND;const Y0=-440,N=560,F=()=>new Float32Array(N),trail=F(),smooth=F(),fog=F(),west=F(),east=F(),P=NB.path;
+/* the farmland (25 Dec 2026): one village field west of the trail, from the village up to the badgers and over to the forest; the meadow between the trail and the river stays a meadow.
+   It is laid out in blocks, one crop to a block, that fit closely together and follow the bends of the trail. Footpaths run between the blocks. Two rows of blocks share a cart lane
+   that starts at the trail and widens into a work yard. A field here is a block with its half of the paths around it; the order of the fields is the order of clearing.
+   Coordinates: d = distance west of the trail, v = height along the slightly wavy rows; every row group g has the lane in its middle: block row k = 2g below it, k = 2g+1 above it. */
+const FROW=35,FLANE=11,FCOL=56,FBOT=84,FGROUP=2*FROW+FLANE,FPATH=2.3,YARD=52;let FIELDP=null,LAND=null;
+function land(){if(LAND)return LAND;const Y0=-440,N=560,F=()=>new Float32Array(N),trail=F(),smooth=F(),west=F(),P=NB.path;
   const soft=(a,w)=>{const c=a.slice();for(let i=0;i<N;i++){let m=0,n=0;for(let k=-w;k<=w;k++)if(i+k>=0&&i+k<N){m+=c[i+k];n++}a[i]=m/n}};
   for(let i=0;i<N;i++){const y=Y0+i;let x=P[0][0];for(let k=0;k<P.length-1;k++){const a=P[k],b=P[k+1];if(y<=a[1]&&y>=b[1]){x=a[0]+(b[0]-a[0])*(a[1]-y)/(a[1]-b[1]||1);break}}trail[i]=smooth[i]=x;
-    west[i]=Math.max(40+Math.sin(y*.037)*11+Math.sin(y*.091+1)*5,forestEdge(y)+11);let R=riverX(y)+20;while(revealed(R+4,y)>.95&&R>x+40)R-=1;fog[i]=R}
-  const f0=fog.slice();for(let i=0;i<N;i++)for(let k=-34;k<=60;k++)if(i+k>=0&&i+k<N)fog[i]=Math.min(fog[i],f0[i+k]);soft(fog,20);for(let i=0;i<N;i++)east[i]=Math.min(riverX(Y0+i)-17,fog[i]); // clear of the reeds and of the fog
-  soft(smooth,45);soft(west,8);soft(east,7);
-  const at=(a,y)=>{const v=cl(y-Y0,0,N-1.001),i=Math.floor(v);return a[i]+(a[i+1]-a[i])*(v-i)},T=y=>at(trail,y),VERGE=4.5;
-  /* u counts strips from the trail outward; X is the way back. East: 4 strips squeezed between trail and river. West: strips of equal width that straighten out towards the forest */
-  return LAND=[{bot:84,n:7,out:y=>at(west,y),U:(x,y)=>{const t=T(y)-VERGE,q=at(smooth,y)-VERGE-t,d=(t-x)/(1-q/150);return(d<=150?d:t+q-x)/WSTRIP},X:(u,y)=>{const d=u*WSTRIP,t=T(y)-VERGE,q=at(smooth,y)-VERGE-t;return t+q*Math.min(1,d/150)-d}},
-    {bot:86,n:7,out:y=>at(east,y),U:(x,y)=>{const a=T(y)+VERGE;return 4*(x-a)/(at(east,y)-a)},X:(u,y)=>{const a=T(y)+VERGE;return a+(at(east,y)-a)*u/4}}].map((G,side)=>({...G,line:(k,x)=>{const w=k===0||k===G.n?1.7:1;return G.bot-k*SECTION+Math.sin(x*.031+side*2+k*3.5)*4.5*w+Math.sin(x*.011+k*1.4)*4*w},T}))}
-function fields(){if(FIELDP)return FIELDP;const L=[];
-  land().forEach((G,side)=>{for(let k=0;k<G.n;k++){const m=G.bot-(k+.5)*SECTION;let c=4;if(!side){let w=0;for(let j=0;j<=8;j++){const y=m+(j/8-.5)*SECTION;w+=G.U(G.out(y),y)/9}c=Math.max(1,Math.round(w))}
-    for(let i=0;i<c;i++){const last=i===c-1,A=y=>G.X(i,y),B=last?G.out:y=>G.X(i+1,y),q={side,k,i,last,xl:side?A:y=>Math.max(G.out(y),B(y)),xr:side?B:A,yt:x=>G.line(k+1,x),yb:x=>G.line(k,x),y:m};
-      if(!side&&last)q.xl=G.out;q.x=(q.xl(m)+q.xr(m))/2;q.t=m-SECTION/2;q.b=m+SECTION/2;let x0=1e9,x1=-1e9;for(let y=q.t-9;y<=q.b+9;y+=2){x0=Math.min(x0,q.xl(y));x1=Math.max(x1,q.xr(y))}q.box=[Math.floor(x0)-4,Math.floor(q.t)-14,Math.ceil(x1)+4,Math.ceil(q.b)+13];L.push(q)}}});
-  L.sort((a,b)=>(a.k+(a.side?0:1.5))-(b.k+(b.side?0:1.5))||a.i-b.i);const map=new Map();L.forEach((q,n)=>map.set(q.side*1000+q.k*20+q.i,n));L.find=(x,y)=>{const S=land(),side=x>S[0].T(y)?1:0,G=S[side],u=G.U(x,y);if(u<0||(side?x>G.out(y):x<G.out(y)))return-1;
-    let k=Math.floor((G.bot-y)/SECTION);if(y>G.line(k,x))k--;else if(y<G.line(k+1,x))k++;if(k<0||k>=G.n)return-1;for(let i=Math.floor(u);i>=0;i--){const n=map.get(side*1000+k*20+i);if(n!==undefined)return n}return-1};
+    west[i]=Math.max(40+Math.sin(y*.037)*11+Math.sin(y*.091+1)*5,forestEdge(y)+11)}
+  soft(smooth,45);soft(west,14);soft(trail,3);const at=(a,y)=>{const v=cl(y-Y0,0,N-1.001),i=Math.floor(v);return a[i]+(a[i+1]-a[i])*(v-i)},T=y=>at(trail,y),VERGE=5.5;
+  /* the field keeps to every bend of the trail beside it and straightens out towards the forest */
+  const wave=x=>Math.sin(x*.03+.6)*3.4,X=(d,y)=>{const t=T(y)-VERGE,q=at(smooth,y)-VERGE-t;return t+q*Math.min(1,d/150)-d},D=(x,y)=>{const t=T(y)-VERGE,q=at(smooth,y)-VERGE-t,d=(t-x)/(1-q/150);return d<=150?d:t+q-x};
+  return LAND={T,X,D,wave,out:y=>at(west,y),v:(x,y)=>y-wave(x),laneV:(g,d)=>FBOT-g*FGROUP-FROW-FLANE/2+Math.sin(d*.05+g)*1.1}}
+function fields(){if(FIELDP)return FIELDP;const G=land(),L=[],rows=[];
+  for(let k=0;(k>>1)<6;k++){const g=k>>1,b=FBOT-g*FGROUP-(k&1?FROW+FLANE:0),t=b-FROW,m=(t+b)/2;let w=0;for(let j=0;j<=8;j++)w+=G.D(G.out(t+j*FROW/8),t+j*FROW/8)/9;const n=Math.max(1,Math.round(w/FCOL)),lines=[0];for(let i=1;i<n;i++)lines.push(i*FCOL+(hh(k,i,88)-.5)*13);rows.push(lines);
+    lines.forEach((l,i)=>{const last=i===n-1,rr=last?1e3:lines[i+1],q={k,g,i,last,l,r:rr,top:t,bot:b};q.xr=y=>G.X(l,y);q.xl=last?G.out:y=>Math.max(G.out(y),G.X(rr,y));q.yt=x=>(k&1?t:t-FLANE/2)+G.wave(x);q.yb=x=>(k&1?b+FLANE/2:b)+G.wave(x);
+      q.t=t;q.b=b;q.y=m;q.x=(q.xl(m)+q.xr(m))/2;let x0=1e9,x1=-1e9;for(let y=t-15;y<=b+15;y+=2){x0=Math.min(x0,q.xl(y));x1=Math.max(x1,q.xr(y))}q.box=[Math.floor(x0)-4,Math.floor(t)-(k&1?7:17),Math.ceil(x1)+(i?4:11),Math.ceil(b)+(k&1?18:7)];L.push(q)})}
+  L.sort((a,b)=>(a.g*2.6+a.i)-(b.g*2.6+b.i)||a.k-b.k);const map=new Map();L.forEach((q,n)=>map.set(q.k*20+q.i,n));
+  L.find=(x,y)=>{const d=G.D(x,y);if(d<0||x<G.out(y))return-1;const v=FBOT-G.v(x,y),g=Math.floor(v/FGROUP);if(v<0||g>5)return-1;const k=2*g+(v-g*FGROUP>FROW+FLANE/2?1:0),R=rows[k];let i=R.length-1;while(i>0&&d<R[i])i--;return map.get(k*20+i)};
   return FIELDP=L}
+/* how deep (x,y) lies inside the bare block of field q, without the paths around it and without the yard */
+function inBlock(q,x,y,d,v){const R=6,a=Math.min(d-q.l-(q.i?FPATH:0),q.last?x-land().out(y):q.r-FPATH-d)*.92,b=Math.min(v-q.top-(q.k&1?FPATH:0),q.bot-(q.k&1?0:FPATH)-v),e=a<R&&b<R?R-Math.hypot(R-a,R-b):Math.min(a,b);return Math.min(e,-inYard(q.g,d,v)-1.5)}
+const inYard=(g,d,v)=>8.6-Math.hypot((d-YARD)*.36,(v-land().laneV(g,d))*.86);
 /* how deep (x,y) lies inside piece q: 0 on its edge, below 0 outside */
 const plotIn=(q,x,y)=>Math.min((x-q.xl(y))*.86,(q.xr(y)-x)*.86,y-q.yt(x),q.yb(x)-y);
 const inBox=(q,x,y,m)=>x>q.box[0]-m&&x<q.box[2]+m&&y>q.box[1]-m&&y<q.box[3]+m;
 function nearPlot(x,y,m){let best=-1,d=-1e9;fields().forEach((q,i)=>{if(!inBox(q,x,y,m))return;const v=plotIn(q,x,y);if(v>d){d=v;best=i}});return[best,d]}
-/* does something of radius r at (x,y) stand across the rim of the field, or across a line where the field stops for a while? */
-const onBorder=(x,y,r)=>{let a=0,b=0;const F=fields(),k=new Set();for(let i=0;i<12;i++){const n=F.find(x+Math.cos(i*.5236)*(r+3),y+Math.sin(i*.5236)*(r+3));if(n<0)a++;else{b++;k.add(F[n].side*100+F[n].k)}}return b>0&&(a>0||k.size>1)};
+/* does something of radius r at (x,y) stand across the rim of a field? Then it would be cut in half once that field is opened */
+const onBorder=(x,y,r)=>{let a=0,b=0;const F=fields(),k=new Set();for(let i=0;i<12;i++){const n=F.find(x+Math.cos(i*.5236)*(r+3),y+Math.sin(i*.5236)*(r+3));if(n<0)a++;else{b++;k.add(n)}}return b>0&&(a>0||k.size>1)};
 const LOG=[];for(let r=0;r<8;r++)for(let k=0;k<3;k++){const y=150+r*13+(k%2)*5,x=forestEdge(y)+4+k*11;LOG.push([Math.round(x),Math.round(y)])}
 const GROW=D.forest.growHours*36e5;
 const ROADS=[[[-4,372],[60,362],[130,348],[170,318],[188,282],[200,248]],[[118,196],[160,198],[196,201],[216,200]],
@@ -608,12 +610,14 @@ const netOf=k=>k.yield-(k.seedOneIn?Math.ceil(k.yield/k.seedOneIn):0),seasonLeft
 function farmNeed(t){const n={veg:0,berry:0},noBerry=!D.farm.crops.some(k=>k.kind==='berry'&&k.seasons.includes(seasonOf(t)));for(const ch of present(t)){const e=D.farm.eats[ch.id];if(!e)continue;n.veg+=e.veg||0;if(!noBerry)n.berry+=e.berry||0;else if(e.veg)n.veg+=e.berry||0}return n}
 /* plots the residents need: a vegetable plot gives about 5 a day, a berry plot about 3 */
 function plotsNeeded(t){let v=0,b=-D.farm.wildBerriesPerDay;for(const ch of present(t)){const e=D.farm.eats[ch.id]||{};v+=e.veg||0;b+=e.berry||0}return Math.min(fields().length,Math.ceil(v*D.farm.spare/5)+Math.ceil(Math.max(0,b)*D.farm.spare/3))}
-const sameStrip=(a,b)=>{const P=fields()[a],Q=fields()[b];return P.side===Q.side&&P.i===Q.i&&Math.abs(P.k-Q.k)===1};
+const GROUPS={carrot:'root',radish:'root',turnip:'root',winterradish:'root',lettuce:'leaf',spinach:'leaf',cabbage:'leaf',broccoli:'leaf',kale:'leaf',cucumber:'fruit',zucchini:'fruit',strawberry:'berry',raspberry:'berry'};
+/* fields side by side, or across the lane or a footpath: there the same kind of product is sown, so the farm reads in groups */
+const nextTo=(a,b)=>{const P=fields()[a],Q=fields()[b];return a!==b&&Math.abs(P.k-Q.k)+Math.abs(P.i-Q.i)===1};
 /* what to sow in plot q now; null = nothing is needed, the soil rests */
 function chooseCrop(st,t,q){const F=st.farm,n=farmNeed(t),s=seasonOf(t),nx=SEASONS[(SEASONS.indexOf(s)+1)%4],left=seasonLeft(t);let best=null,top=0;
   for(const kind of ['veg','berry']){if(!n[kind])continue;const coming=F.plots.reduce((a,p)=>a+(p.crop&&CROP[p.crop].kind===kind?netOf(CROP[p.crop]):0),0),want=Math.min(n[kind]*D.farm.reserveDays*(left<9?1.4:1),D.farm.share[kind]),short=(want-F[kind]-coming)/n[kind];if(short<=0)continue;
     for(const k of D.farm.crops){if(k.kind!==kind||!k.seasons.includes(s)||k.days+1>left+(k.seasons.includes(nx)?SD:0))continue;
-      const score=100*short+k.liked-3*F.plots.filter(p=>p.crop===k.id).length-2*(q.last===k.id)-1.5*F.sown.slice(-3).filter(x=>x===k.id).length+(F[kind]<n[kind]*2?6/k.days:0)+(F.plots.some((p,j)=>p.crop===k.id&&sameStrip(j,F.plots.indexOf(q)))?12:0)+500;if(score>top){top=score;best=k.id}}}
+      const score=100*short+k.liked-3*F.plots.filter(p=>p.crop===k.id).length-2*(q.last===k.id)-1.5*F.sown.slice(-3).filter(x=>x===k.id).length+(F[kind]<n[kind]*2?6/k.days:0)+(F.plots.some((p,j)=>p.crop&&GROUPS[p.crop]===GROUPS[k.id]&&nextTo(j,F.plots.indexOf(q)))?4:0)+500;if(score>top){top=score;best=k.id}}}
   return best}
 /* the most urgent job in the fields; thirst: once a day, twice in summer */
 function farmJob(st,t){const F=st.farm;if(!F||t<FARM)return null;const dry=seasonOf(t)==='summer'?60:110;let i=F.plots.findIndex(q=>q.s==='ripe'&&F[CROP[q.crop].kind]<D.farm.share[CROP[q.crop].kind]);if(i>=0)return{k:'pick',i,crop:F.plots[i].crop};
@@ -622,7 +626,7 @@ function farmJob(st,t){const F=st.farm;if(!F||t<FARM)return null;const dry=seaso
   i=F.plots.findIndex((q,j)=>q.s==='grow'&&(j+st.c)%2===0);return i>=0?{k:'weed',i}:null}
 const farmStore=(st,kind,n)=>{const k=Math.max(0,Math.min(n,D.farm.share[kind]-st.farm[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));st.farm[kind]+=k;return k};
 function farmWork(st,t,c){const j=farmJob(st,t),F=st.farm;if(!j)return;const q=F.plots[j.i],say=x=>st.news.push({c,txt:`${dateOf(t)}: ${x}`});
-  if(j.k==='clear'){if(++q.w>=D.farm.clearWork){q.s='bare';q.rest=c;if(j.i>3)say(`The field grew again: ${j.i+1} strips now. More neighbours, more lunch.`)}}
+  if(j.k==='clear'){if(++q.w>=D.farm.clearWork){q.s='bare';q.rest=c;if(j.i>3)say(`The field grew again: ${j.i+1} fields now. More neighbours, more lunch.`)}}
   else if(j.k==='sow'){q.s='grow';q.crop=j.crop;q.g=0;q.wet=c;F.sown.push(j.crop);if(F.sown.length===1)say(`First field sown: ${CROP[j.crop].name}. Nutley asked which row was his.`)}
   else if(j.k==='water')q.wet=c;
   else if(j.k==='pick'){const k=CROP[q.crop];farmStore(st,k.kind,netOf(k));F.picked[k.id]=(F.picked[k.id]||0)+1;if(++F.harvests===1)say(`First harvest: ${netOf(k)} ${k.name}. Dad Rabbit cried a little.`);q.last=q.crop;q.crop=null;q.s='bare';q.rest=c}}
@@ -823,8 +827,8 @@ function routeR(id,c,act,st,wp,go,stay,getPos,roam){const n=RABBITS.indexOf(id),
   else if(act==='eat'&&st.lv.silo>=1&&st.farm.veg+st.farm.berry>1){to([SP.silo[0]-14+n*6,SP.silo[1]+13]);stay(45,'eat')}
   else if(act==='eat'){to(RC.tend[n%2]);stay(45,'eat')}
   else if(act==='farm'&&farmJob(st,START+c*CYC)){const j=farmJob(st,START+c*CYC),f=fields()[j.i];
-    // along the lane under the plot, three stops
-    for(let k=0;k<3;k++){const y=f.b-SECTION*(.25+k*.25),x=(f.xl(y)+f.xr(y))/2;to([Math.round(x),Math.round(y)]);stay(j.k==='pick'?45:75,j.k)}
+    // three stops, across the block
+    for(let k=0;k<3;k++){const y=f.b-FROW*(.2+k*.3),x=f.xl(y)+(f.xr(y)-f.xl(y))*(k===1?.3:.68);to([Math.round(x),Math.round(y)]);stay(j.k==='pick'?45:75,j.k)}
     if(j.k==='pick'){const cg=[CROP[j.crop].kind,1];for(const p of trek(getPos(),st.lv.silo>=1?[SP.silo[0]-6,SP.silo[1]+12]:SP.home.dadrabbit))go(p,'carry',cg);stay(8,'drop',cg)}}
   else if(act==='farm'){to(RC.tend[c%3]);stay(260,'farm')}
   else if(act==='berries'){to([SP.berries[c%2][0]+9,SP.berries[c%2][1]+4]);stay(120,'berries')}
@@ -1041,7 +1045,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
     if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
     if(d.id==='rabbitcamp')status='Tent · the family sleeps here at night';
-    if(d.id==='farm'){const F=st.farm.plots,op=F.filter(q=>q.s!=='clear').length;status=`${op} strip${op===1?'':'s'} tilled${F.length>op?' · clearing one more':''} · ${Math.max(1,Math.round(op/fields().length*100))}% of the land`}
+    if(d.id==='farm'){const F=st.farm.plots,op=F.filter(q=>q.s!=='clear').length;status=`${op} field${op===1?'':'s'} tilled${F.length>op?' · clearing one more':''} · ${Math.max(1,Math.round(op/fields().length*100))}% of the land`}
     if(d.id==='badgerstore')status=`${st.mush} mushrooms · ${D.wormBeds.beds*D.wormBeds.perBed} worms`;
     if(d.id==='workshop'||d.id==='silo'){const q=projOf(st,d.id);status=q?(d.id==='silo'&&st.lv.workshop<1?'Planned: comes after the workshop':`Under construction: ${projTxt(q)}`):d.id==='silo'?`${foodSum(st)}/${D.silo.cap} food in store`:'Finished · the hand cart is in use'}
     if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
@@ -1056,7 +1060,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
     if(d.id==='rabbitcamp'){rows.push(['Family',present(t).filter(c=>c.family==='rabbit').map(c=>c.name).join(', ')]);rows.push(['Carrots',seasonOf(t)==='winter'?'resting under the snow':['just planted','first green tips','growing well','ready to pull'][carrotStage(t)]])}
     if(d.id==='farm'){const F=st.farm,n=farmNeed(t),f1=v=>Math.round(v*10)/10;const many=F.plots.length>6;if(many){const by={};for(const q of F.plots)if(q.crop)by[q.crop]=(by[q.crop]||0)+1;rows.push(['Growing',Object.entries(by).map(([k,v])=>`${CROP[k].name} ×${v}`).join(', ')||'nothing right now'])}
-      F.plots.forEach((q,i)=>{if(many&&i!==shown.plot)return;const nm=q.crop&&cap1(CROP[q.crop].name),d1=q.crop&&CROP[q.crop].days-q.g/864e5;rows.push([`Strip ${i+1}`+(i===shown.plot&&!many?' ◂':''),q.s==='clear'?`being cleared: ${Math.round(q.w/D.farm.clearWork*100)}%`:q.s==='ripe'?`${nm}: ready to pick!`:q.crop?`${nm}: ready in ${fmtH(d1*24)}`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
+      F.plots.forEach((q,i)=>{if(many&&i!==shown.plot)return;const nm=q.crop&&cap1(CROP[q.crop].name),d1=q.crop&&CROP[q.crop].days-q.g/864e5;rows.push([`Field ${i+1}`+(i===shown.plot&&!many?' ◂':''),q.s==='clear'?`being cleared: ${Math.round(q.w/D.farm.clearWork*100)}%`:q.s==='ripe'?`${nm}: ready to pick!`:q.crop?`${nm}: ready in ${fmtH(d1*24)}`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
       rows.push(['In store',`${Math.round(F.veg)} vegetables · ${Math.round(F.berry)} ${Math.round(F.berry)===1?'berry':'berries'}`],['Town eats',`${f1(n.veg)} vegetables${n.berry?` and ${f1(n.berry)} berries`:''} a day`],['Fields needed',`${plotsNeeded(t)} for ${present(t).length} residents. New neighbours mean new fields`])}
     if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${st.mush}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
@@ -1478,51 +1482,88 @@ function rabbitCampHD(g,st,t,pt,season){const A=ARR[1];if(!A||t<A.t)return;const
   sprite(g,'rbundle',RC.tent[0]+17,RC.tent[1]+7,[-6,-8,6,4],q=>{q.shadow(0,7,11,3);q.ell(0,1,9,7,(X,Y)=>((X>>2)+(Y>>2))&1?'#d8483a':'#f7e6bb');q.poly([[-3,-5],[-7,-12],[1,-7],[7,-12],[4,-5]],'#c83a2a')});
   if(present(t).filter(c=>c.family==='rabbit').every(c=>pos[c.id]&&pos[c.id].act==='sleep'))sleepZ(g,RC.tent[0]+8,RC.tent[1]-16,pt)}
 /* ---------- the fields ----------
-   cropHD draws one plant with its foot at (x,y): k = 0 seed, 1 sprout, 2 young, 3 big, 4 ripe; s = size (1 on the map, 3 on the card) */
-function cropHD(q,id,x,y,k,s){const G2=MT.green2,B=(dx,dy,w,h,c)=>q.rect(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)),c),O=(dx,dy,rx,ry,c)=>q.ell(x+dx*s,y+dy*s,rx*s,ry*s,c),L=(a,b,c,d,col)=>q.line(x+a*s,y+b*s,x+c*s,y+d*s,s,col);
-  const ball=(dx,dy,r,rp)=>q.ell(x+dx*s,y+dy*s,r*s,r*s*.9,(X,Y)=>tone(rp,.6-((X-x-dx*s)+(Y-y-dy*s))/(r*s*3),X,Y,.2));
-  if(!k){B(0,-1,1,1,'#ead9a8');return}if(k===1){B(0,-3,1,3,G2[3]);B(-2,-4,2,1,G2[4]);B(1,-4,2,1,G2[4]);return}
-  const m=k-1; // 1..3
-  if(id==='carrot'){for(const u of [-2,-1,0,1,2]){L(0,0,u*(1+m*.5),-3-m*2.2+Math.abs(u),u&1?G2[2]:G2[4])}if(k>3){B(-1.5,-1,4,4,'#ee7c22');B(-1.5,-1,1,4,'#f8a850');B(-.5,3,2,1,'#c85a14')}}
-  else if(id==='lettuce'){ball(0,-1-m,1.6+m*1.3,ramp('#4f8a34 #6fae3e #97cc50 #c2e67a'));if(k>2){B(-1,-2-m,1,2,'#e2f4a8');B(1,-3-m,1,2,'#e2f4a8')}}
-  else if(id==='radish'){for(const u of [-1,0,1]){L(0,0,u*3,-3-m*1.4,G2[3]);O(u*3,-4-m*1.4,1.5,1.7,u?G2[2]:G2[4])}if(k>3){O(0,.6,3,2.6,'#d8285a');B(-1.5,-.8,1,1,'#ff9ab8');B(0,3,1,2,'#f7e6ee')}}
-  else if(id==='spinach'){for(const [u,h] of [[-3,-3],[3,-3],[-1.4,-5],[1.6,-5]])O(u*(.6+m*.2),h*(.5+m*.2),1+m*.5,1.2+m*.7,u<0?MT.green2[2]:MT.green2[1]);B(0,-4,1,4,'#8ac06a')}
-  else if(id==='cabbage'){for(const u of [-1,1])O(u*(1.6+m),-1,1.2+m*.7,1.6+m*.4,'#3f7f62');ball(0,-1.6-m*.6,1.5+m*1.2,ramp('#3f7f62 #62a47c #93c89c #c6e6bc'));if(k>3)L(-2,-5,2,-2,'#e4f4d4')}
-  else if(id==='broccoli'){B(-.5,-3-m,2,3+m,'#8ac06a');for(const u of [-1,1])O(u*(2+m*.6),-1.5,1.5+m*.4,1.3,'#3f7f52');if(k>2)for(const [u,h] of [[-2,-5],[2,-5],[0,-7],[0,-5]])O(u,h-m*.4,1+m*.5,1+m*.5,h<-6?'#4f9a48':'#2f7238')}
-  else if(id==='turnip'||id==='winterradish'){for(const u of [-1,0,1]){L(0,0,u*3,-4-m*1.6,G2[3]);O(u*3,-5-m*1.4,1.3,2.2,u?G2[2]:G2[4])}if(k>3){if(id==='turnip'){O(0,.8,3.6,3,'#f7f0e4');B(-3,-1.6,7,2,'#a44a9c');B(-2,-2.4,5,1,'#c878c0')}else{B(-1.5,-1.5,4,6,'#fbf6ea');B(-1.5,-1.5,4,1,'#a8d878');B(1.5,0,1,4,'#d6cdb8')}}}
-  else if(id==='kale'){B(0,-4-m,1,4+m,'#8ac06a');for(const [u,h] of [[-3,-3],[3,-3],[-2,-6],[2,-6],[0,-8]]){O(u*(.6+m*.15),h*(.5+m*.17),1+m*.5,1+m*.6,'#2c6656');B(u*(.6+m*.15)-1,h*(.5+m*.17)-1,1,1,'#6fb09a')}}
-  else if(id==='cucumber'||id==='raspberry'){const c=id==='cucumber';for(const u of [-3,3])B(u,-11,1,11,MT.wood[3]);B(-3,-11,7,1,MT.wood[4]);for(let i=0;i<m*3;i++)O(-3+(i*5)%7,-1-i*1.15,1.7,1.4,i&1?G2[2]:G2[3]);if(k===3)for(const [u,h] of [[-2,-4],[2,-7]])B(u,h,1.4,1.4,c?'#f7d84a':'#ffffff');if(k>3)for(const [u,h] of c?[[-3,-7],[0,-5],[3,-8]]:[[-3,-8],[0,-9],[2,-6],[-1,-4],[3,-3]]){if(c){B(u-.5,h,2,5,'#2f8a3c');B(u-.5,h,1,4,'#8ad86a')}else{O(u,h,1.4,1.5,'#d8286a');B(u-.6,h-1,1,1,'#ff9ac0')}}}
-  else if(id==='zucchini'){for(const [u,h] of [[-3,-3],[3,-3],[0,-5]])O(u*(.6+m*.2),h*(.5+m*.2),1.4+m*.7,1.2+m*.5,u?G2[2]:G2[3]);if(k===3)O(0,-3,1.6,1.4,'#f7c83a');if(k>3){B(-5,0,7,2.4,'#2c6e30');B(-5,0,7,1,'#7cc05a');B(2,0,1.6,2,'#f7c83a')}}
-  else if(id==='strawberry'){for(const [u,h] of [[-3,-1],[3,-1],[-1.6,-3],[1.8,-3]])O(u*(.5+m*.17),h*(.6+m*.15),1+m*.5,1+m*.35,u<0?G2[2]:G2[3]);if(k===3)for(const [u,h] of [[-2,-3],[2,-1]]){B(u,h,2,2,'#ffffff');B(u+.5,h+.5,1,1,'#f7c83a')}if(k>3)for(const [u,h] of [[-3.4,0],[0,1],[3.2,0]]){O(u,h,1.8,2,'#e0282e');B(u-.5,h-2,2,1,G2[4]);B(u-.6,h,1,1,'#ffd8a0')}}}
-const FTREES=/*farmtrees*/[[296,-407,5,0,51],[299,-405,6,0,51],[286,-403,7,0,51],[292,-402,5,0,51],[240,-393,7,0,50],[87,-389,5,1,60],[84,-382,5,1,61],[180,-373,4,0,58],[83,-373,5,1,61],[361,-368,6,0,52],[164,-362,6,0,59],[169,-361,6,0,58],[361,-353,6,0,52],[291,-345,8,0,50],[362,-338,7,2,52],[373,-336,5,2,52],[361,-332,7,2,42],[56,-331,6,2,57],[360,-328,4,2,42],[370,-327,7,2,42],[55,-327,4,2,57],[363,-327,6,2,42],[65,-327,6,2,56],[362,-321,7,2,42],[385,-320,5,2,42],[86,-319,5,1,56],[214,-318,6,0,39],[229,-316,4,0,39],[218,-315,6,0,39],[216,-315,4,0,39],[264,-313,6,0,40],[153,-312,6,2,53],[326,-311,8,0,41],[80,-311,5,1,56],[226,-311,5,0,39],[247,-310,7,0,40],[270,-303,6,0,40],[256,-301,5,0,40],[271,-300,5,0,40],[240,-299,4,0,40],[220,-299,5,0,39],[225,-298,5,0,39],[227,-295,5,0,39],[211,-292,5,0,39],[222,-290,7,0,39],[307,-288,5,1,41],[310,-286,6,1,41],[321,-284,5,1,41],[302,-279,6,1,41],[380,-277,7,0,42],[310,-274,5,1,41],[337,-268,7,0,31],[335,-266,7,0,31],[159,-241,6,0,45],[365,-238,7,0,32],[156,-238,8,0,45],[302,-197,6,0,31],[49,-194,6,2,38],[51,-187,5,2,38],[64,-183,6,2,37],[221,-174,4,1,20],[122,-172,5,1,35],[108,-168,6,1,36],[130,-167,5,1,35],[289,-165,7,0,22],[290,-164,7,0,22],[178,-161,7,2,33],[271,-160,6,0,21],[229,-160,5,1,20],[333,-157,7,0,23],[172,-153,6,2,34],[185,-152,5,2,33],[183,-149,4,2,33],[340,-148,7,0,23],[257,-147,7,0,21],[298,-130,5,3,21],[287,-127,5,3,21],[167,-127,7,0,26],[296,-120,5,3,21],[282,-119,6,3,20],[185,-118,4,3,26],[272,-118,5,3,20],[170,-114,7,0,26],[285,-107,7,2,12],[80,-107,5,2,28],[80,-105,7,2,28],[178,-100,6,2,26],[297,-100,6,2,13],[324,-93,7,1,14],[340,-93,4,1,15],[192,-91,6,2,25],[305,-90,6,2,14],[143,-90,5,3,27],[327,-89,6,1,14],[330,-88,5,1,15],[345,-88,4,1,15],[174,-84,4,2,26],[124,-80,5,0,27],[157,-76,7,0,26],[114,-76,4,0,27],[130,-74,5,0,27],[138,-73,5,3,26],[133,-72,5,0,27],[114,-70,6,1,27],[105,-70,6,1,28],[107,-69,4,1,28],[110,-69,5,1,27],[134,-68,6,3,27],[134,-67,7,0,27],[114,-64,5,0,27],[110,-63,6,0,27],[98,-63,4,1,28],[135,-61,5,3,18],[123,-61,5,0,19],[118,-57,5,0,19],[97,-53,6,1,19],[142,-52,6,3,18],[108,-49,7,0,19],[173,-47,8,0,17],[183,-37,5,0,17],[308,-23,5,2,5],[297,-19,7,2,5],[285,-17,5,2,5],[306,-16,5,2,5],[344,-8,7,3,7],[314,1,6,2,6],[333,2,5,2,6],[330,2,4,3,6],[209,2,5,0,17],[331,4,6,3,6],[317,6,5,2,6],[344,9,5,3,7],[113,16,7,0,11],[114,19,9,0,11],[175,33,6,3,10],[336,38,7,1,3],[175,38,4,3,10],[265,40,5,1,0],[193,40,4,3,9],[343,45,5,0,3],[279,48,6,1,1],[352,51,6,1,3],[332,51,6,1,3],[255,52,5,1,0],[286,53,5,1,1],[250,53,6,1,0],[333,53,4,0,3],[270,55,7,1,1],[271,58,4,1,1],[109,58,7,0,11],[250,59,5,1,0],[340,59,5,3,3],[242,62,6,1,0],[343,64,6,3,3],[281,66,6,2,1],[103,67,9,0,11],[280,68,6,2,1],[276,71,5,2,1],[257,72,5,1,1],[273,73,6,2,1],[273,74,6,2,1],[287,74,5,2,2],[97,75,9,0,11],[302,80,7,1,2],[277,85,5,1,1]]/*end*/; // [x, y, radius, kind, plot]: written by ground/build.js
+   cropHD draws one plant with its foot at (x,y): k = 0 seed, 1 sprout, 2 young, 3 big, 4 ripe; s = size (1.5 on the map, 3 on the card); w = 0 or 1, a slightly different plant.
+   Only a ripe plant shows its fruit or root, so a glance tells what can be picked. */
+const GP={lime:ramp('#4a8a2c #68aa36 #8cc848 #b4e066 #dcf49a'),mid:ramp('#1f5a2a #2f7a34 #46983e #68b650 #96d070'),dark:ramp('#123f28 #1c5632 #2a703a #3f8a46 #62a858'),blue:ramp('#2a6656 #3f8468 #62a47c #93c89c #cdeac0'),yel:ramp('#3c7a28 #569634 #78b444 #a0cc58 #c8e47c'),
+  kale:ramp('#173f3c #22584e #336f60 #4f8c76 #82b49a'),orange:ramp('#b84a0e #d8641a #f08428 #ffa84a #ffd08a'),pink:ramp('#8a1040 #b81c50 #dc3468 #f4648c #ffb0c4'),white:ramp('#b8a89a #d8cabc #ece2d4 #f8f2e6 #ffffff'),violet:ramp('#6a2468 #8c3a88 #aa52a4 #c878c0 #e8a8e0'),flor:ramp('#1f5a34 #2c7040 #3f8a4a #5aa65a #84c478'),zuc:ramp('#17421f #22592a #327238 #4c8e48 #86bc6a')};
+function cropHD(q,id,x,y,k,s,w){const z=s/1.5*(k===2?.58:k===3?.82:1),v=w?1:0,F=(c,X,Y)=>typeof c==='function'?c((X-x)/z,(Y-y)/z,X,Y):c;
+  const E=(a,b,rx,ry,c)=>q.ell(x+a*z,y+b*z,Math.max(.8,rx*z),Math.max(.8,ry*z),(X,Y)=>F(c,X,Y)),L=(a,b,c,d,wd,col)=>q.line(x+a*z,y+b*z,x+c*z,y+d*z,Math.max(1,wd*z),col),B=(a,b,ww,h,c)=>q.rect(Math.round(x+a*z),Math.round(y+b*z),Math.max(1,Math.round(ww*z)),Math.max(1,Math.round(h*z)),c),
+    P=(p,c)=>q.poly(p.map(([a,b])=>[x+a*z,y+b*z]),(X,Y)=>F(c,X,Y)),ball=(a,b,rx,ry,rp)=>E(a,b,rx,ry,(X,Y,gx,gy)=>tone(rp,.62-((X-a)/rx+(Y-b)/ry)*.36,gx,gy,.15)),
+    leaf=(x0,y0,x1,y1,wd,rp)=>{const n=Math.ceil(Math.hypot(x1-x0,y1-y0)*1.6*z);for(let i=0;i<=n;i++){const t=i/n,r=wd*Math.sin(Math.PI*(.12+t*.84)),a=x0+(x1-x0)*t;E(a,y0+(y1-y0)*t,r,r*.8,(X,Y,gx,gy)=>tone(rp,.35+t*.4-(X-a)*.05,gx,gy,.15))}L(x0,y0,x0+(x1-x0)*.85,y0+(y1-y0)*.85,1,rp[4])};
+  if(!k){B(-1,0,2,2,'#ead9a8');B(3,1,1,1,'#ead9a8');return}if(k===1){leaf(0,1,-4,-4,1.8,GP.lime);leaf(0,1,4,-5,1.8,GP.lime);B(0,0,1,2,GP.mid[2]);return}
+  const ripe=k>3,trellis=h=>{for(const a of [-9,8])B(a,-h,2,h+3,MT.wood[3]);for(const b of [-h+2,-h*.55])B(-10,b,21,1,MT.wood[4]);for(let i=0;i<9;i++)ball(-7+(i*5+v)%15,-3-i*(h-5)/9,3.6,3,GP.mid)};
+  ({carrot(){if(ripe){ball(0,1,4,3.4,GP.orange);B(-3,1,3,1,'#c85a14')}for(const [a,b] of [[-7,-9],[-4,-13],[0,-15],[4,-13],[7,-9]]){L(0,-1,a,b+v,1.4,a<0?GP.yel[3]:GP.yel[1]);for(const t of [.45,.7,.95]){const X=a*t,Y=-1+(b+v+1)*t;B(X-1,Y,3,1,GP.yel[a<1?3:2]);B(X,Y-1,1,1,GP.yel[4])}}},
+   lettuce(){for(const [a,b] of [[-7,-3],[7,-3],[-5,-8],[5,-8],[0,1]])ball(a,b,4.6,4,GP.lime.slice(0,4));ball(0,-5,6,5.4,GP.lime);for(const [a,b] of [[-3,-7],[1,-9],[3,-4],[-1,-3]])L(a,b,a+2,b-1,1,'#f0ffc0');L(-2,-2,3,-3,1,GP.lime[1])},
+   strawberry(){for(const [a,b] of [[-8,-3],[8,-3],[-5,-8],[5,-8],[0,-10]])leaf(0,-2,a,b,3.2,GP.dark);if(ripe)for(const [a,b] of [[-6,1],[1,2],[7,0]]){P([[a-3,b-3],[a+3.6,b-3],[a+.5,b+4]],X=>X<a?'#f23a3a':'#c81e2c');E(a,b-1.4,3,2,X=>X<a?'#ff5a50':'#dc2630');B(a-2,b-4,5,1,GP.dark[4]);B(a-1,b,1,1,'#ffe0a0');B(a+1,b+1,1,1,'#ffe0a0')}if(k===3||(ripe&&v)){for(const [a,b] of ripe?[[-1,-6]]:[[-3,-5],[4,-6]]){E(a,b,2,2,'#ffffff');B(a,b,1,1,'#f7c83a')}}},
+   radish(){for(const [a,b] of [[-6,-9],[6,-9],[-2,-13],[3,-12]])leaf(0,-2,a,b+v,2.8,GP.mid);if(ripe){ball(0,2,5,4.4,GP.pink);L(0,6,1,8,1,'#f7d6e0')}},
+   turnip(){for(const [a,b] of [[-7,-9],[7,-9],[-2,-14],[3,-13]])leaf(0,-3,a,b+v,3,GP.yel);if(ripe){ball(0,1.6,6,5,GP.white);E(0,-1.4,5.2,2.6,(X,Y,gx,gy)=>tone(GP.violet,.6-X/12,gx,gy,.2));L(0,6,1,8,1,'#ece2d4')}},
+   winterradish(){for(const [a,b] of [[-7,-10],[7,-10],[-3,-14],[3,-13]])leaf(0,-4,a,b+v,2.8,GP.mid);if(ripe){E(0,0,3.8,6,(X,Y,gx,gy)=>tone(GP.white,.66-X/9-(Y>3?.12:0),gx,gy,.15));B(-3,-5,6,2,'#a8d878')}},
+   cabbage(){for(const [a,b] of [[-9,-2],[9,-2],[-7,-8],[7,-8]])ball(a,b,5.4,4.6,GP.blue.slice(0,4));ball(0,2,8,4,GP.blue.slice(0,4));if(k<3){ball(0,-4,5,4.4,GP.blue);return}ball(0,-5,8,7,GP.blue);L(-5,-8,0,-2,1,'#e4f6d4');L(4,-9,0,-2,1,'#e4f6d4');L(0,-11,0,-2,1,'#d2ecc4')},
+   spinach(){for(const [a,b] of [[-9,-4],[9,-4],[-6,-10],[6,-10],[0,-12]])leaf(a*.2,0,a,b,4.8,GP.dark);for(const a of [-4,4])leaf(0,2,a,-4,3.6,GP.mid)},
+   broccoli(){for(const [a,b] of [[-9,-4],[9,-4],[-6,-9],[6,-9]])leaf(0,0,a,b,3.6,GP.kale);if(k>2){B(-1,-7,3,7,'#8ac06a');for(const [a,b] of ripe?[[-4,-10],[4,-10],[0,-13],[0,-8]]:[[-2,-9],[2,-9],[0,-11]]){ball(a,b,ripe?4.4:2.8,ripe?3.8:2.4,GP.flor);for(let i=0;i<4;i++)B(a-2+(i*3+v)%5,b-2+(i*2)%4,1,1,'#a4dc90')}}},
+   kale(){L(0,2,0,-8,2,'#9cc88a');for(const [a,b] of [[-9,-3],[9,-3],[-8,-10],[8,-10],[-3,-15],[4,-15]]){leaf(0,-3,a,b+v,3.8,GP.kale);for(const t of [.5,.8,1])B(a*t+(a<0?-3:2),b*t,1,1,GP.kale[4])}},
+   cucumber(){trellis(20);if(k===3)for(const [a,b] of [[-4,-8],[3,-14],[5,-6]]){E(a,b,1.8,1.8,'#f7d84a')}if(ripe)for(const [a,b] of [[-6,-16],[0,-11],[5,-17],[4,-6],[-4,-6]]){E(a,b,1.9,4.4,(X,Y,gx,gy)=>tone(GP.zuc,.62-(X-a)/3,gx,gy,.1));B(a-1,b-3,1,4,'#c4ec94')}},
+   raspberry(){trellis(22);if(k===3)for(const [a,b] of [[-5,-9],[2,-15],[5,-6]])E(a,b,1.6,1.6,'#ffffff');if(ripe)for(const [a,b] of [[-6,-15],[0,-18],[5,-12],[-3,-8],[4,-5],[-7,-3]]){E(a,b,2,2.2,'#d8286a');B(a-1,b-1,1,1,'#ffa0c4')}},
+   zucchini(){for(const [a,b] of [[-9,-5],[9,-6],[-4,-11],[5,-12]])ball(a,b,5.2,4.2,GP.mid);ball(0,-6,5,4,GP.mid);if(k===3)E(1,-7,2.4,2,'#f7c83a');if(ripe){for(const [a,b] of [[-3,1],[5,-1]]){E(a,b,6,2.6,(X,Y,gx,gy)=>tone(GP.zuc,.62-(Y-b)/5,gx,gy,.2));B(a-4,b-1,6,1,'#a4d480');B(a+5,b-1,2,2,'#f7c83a')}}}}[id])()}
+const FTREES=/*farmtrees*/[[87,-389,5,1,29],[84,-382,5,1,29],[180,-373,4,0,27],[83,-373,5,1,29],[164,-362,6,0,26],[169,-361,6,0,26],[56,-331,6,2,30],[55,-327,4,2,30],[65,-327,6,2,30],[86,-319,5,1,24],[153,-312,6,2,22],[80,-311,5,1,24],[159,-241,6,0,18],[156,-238,8,0,18],[49,-194,6,2,19],[51,-187,5,2,19],[64,-183,6,2,19],[122,-172,5,1,17],[108,-168,6,1,17],[130,-167,5,1,17],[178,-161,7,2,15],[172,-153,6,2,10],[185,-152,5,2,10],[183,-149,4,2,10],[167,-127,7,0,12],[185,-118,4,3,11],[170,-114,7,0,11],[80,-107,5,2,13],[80,-105,7,2,13],[178,-100,6,2,11],[192,-91,6,2,9],[143,-90,5,3,11],[174,-84,4,2,11],[124,-80,5,0,8],[157,-76,7,0,7],[114,-76,4,0,8],[130,-74,5,0,7],[138,-73,5,3,7],[133,-72,5,0,7],[114,-70,6,1,8],[105,-70,6,1,8],[107,-69,4,1,8],[110,-69,5,1,8],[134,-68,6,3,7],[134,-67,7,0,7],[114,-64,5,0,8],[110,-63,6,0,8],[98,-63,4,1,8],[135,-61,5,3,7],[123,-61,5,0,7],[118,-57,5,0,7],[97,-53,6,1,8],[142,-52,6,3,7],[108,-49,7,0,8],[173,-47,8,0,5],[183,-37,5,0,4],[209,2,5,0,4],[113,16,7,0,3],[114,19,9,0,3],[175,33,6,3,3],[175,38,4,3,3],[193,40,4,3,1],[109,58,7,0,2],[103,67,9,0,2],[97,75,9,0,2]]/*end*/; // [x, y, radius, kind, plot]: written by ground/build.js
 const cropStage=q=>q.s==='ripe'?4:Math.min(3,Math.floor(q.g/(CROP[q.crop].days*864e5)*3.4));
-const h2=(a,b)=>a[0]<=b[2]&&b[0]<=a[2]&&a[1]<=b[3]&&b[1]<=a[3];
-function farmHD(g,st,t,season){const win=season==='winter',F=st.farm.plots,LF=HC.leaf[season],GR=HC.grass[season],soil=win?HC.snowroad:HC.soil;
-  const L=fields(),open=F.map(q=>q.s!=='clear'),pet=win?null:season==='autumn'?['#e8822a','#d8aa28','#96509a']:['#fbb4c8','#fffaf0','#f4d65a','#c4a0e6'];
-  /* depth below the rim of the whole open field: a side with more open field behind it does not count */
-  const depth=(f,x,y,is)=>{const a=x-f.xl(y),b=f.xr(y)-x,c=y-f.yt(x),d=f.yb(x)-y,R=13;let h=99,v=99;if(a<R&&!is(L.find(f.xl(y)-1.2,y)))h=a*.86;if(b<R&&!is(L.find(f.xr(y)+1.2,y)))h=Math.min(h,b*.86);if(c<R&&!is(L.find(x,f.yt(x)-1.2)))v=c;if(d<R&&!is(L.find(x,f.yb(x)+1.2)))v=Math.min(v,d);return h<R&&v<R?R-Math.hypot(R-h,R-v):Math.min(h,v)};
-  const all=F.map((q,i)=>{const f=L[i],near=L.map((h,j)=>j).filter(j=>j!==i&&j<F.length&&h2(L[j].box,f.box)),mask=near.filter(j=>open[j]).join('.');return{q,i,f,mask}});
-  for(const {q,i,f,mask} of all){const [x0,y0,x1,y1]=f.box,cx=Math.round(f.x),cy=Math.round(f.y),w=q.s==='clear'?Math.floor(q.w/D.farm.clearWork*8):9,wet=q.crop&&st.c-q.wet<50,cl4=q.s==='bare'&&!win?cl(Math.floor((st.c-q.rest)/110),0,3):0,is=j=>j===i||(j>=0&&open[j]);
-    sprite(g,'soil'+[i,w,wet?1:0,season,cl4,q.crop||!q.last?0:1,mask],cx,cy,[x0-cx,y0-cy,x1-cx,y1-cy],p=>{const X0=(x0-cx)*K,X1=(x1-cx)*K,Y0=(y0-cy)*K,Y1=(y1-cy)*K,G=land()[f.side],stop=w<9?f.b-(w+.6)/8.6*(f.b-f.t):-1e9; // new land is opened from the old edge towards the north
-      const D2=new Float32Array((X1-X0)*(Y1-Y0)).fill(-9),deep=(X,Y)=>X<X0||X>=X1||Y<Y0||Y>=Y1?-9:D2[(Y-Y0)*(X1-X0)+X-X0];
-      for(let Y=Y0;Y<Y1;Y++)for(let X=X0;X<X1;X++){const wx=cx+(X+.5)/K,wy=cy+(Y+.5)/K,GX=X+cx*K,GY=Y+cy*K,own=L.find(wx,wy);if(own!==i&&is(own))continue;if(own!==i&&plotIn(f,wx,wy)<-3)continue;
-        const cut=stop+(vn(GX*.1,i,98)-.5)*7-wy;if(cut>0)continue;const d=depth(f,wx,wy,is)+(vn(GX*.07,GY*.07,33)-.5)*3-.6;if(d<-2.6)continue;D2[(Y-Y0)*(X1-X0)+X-X0]=d;
-        if(d<0){if((BAY[(GY&3)*4+(GX&3)]+.5)/16<1+d/2.6)p.put(X,Y,tone(soil,.42+(vn(GX*.3,GY*.3,95)-.5)*.4,GX,GY,.5));continue} // the rim fades into the grass
-        const ridge=Math.abs(Math.sin(G.U(wx,wy)*4*Math.PI));p.put(X,Y,tone(soil,(wet?.12:.2)+ridge*.42+(vn(GX*.3,GY*.3,94)-.5)*.35-(d<.8?.16:0),GX,GY,.5))}
-      if(!q.crop&&w>8)for(let n=0;n<(cl4?cl4*420:q.last&&!win?40:0);n++){const X=X0+hh(n,1,97)*(X1-X0)|0,Y=Y0+hh(n,2,97)*(Y1-Y0)|0;if(deep(X,Y)<.6)continue;if(!cl4){p.rect(X,Y,2,1,MT.pale[2+(n&1)]);continue}const G3=MT.green2[1+(hh(n,3,97)*3|0)];p.rect(X-1,Y,3,1,G3);p.rect(X,Y-1,1,3,G3);if(cl4>1&&n%14===0){p.rect(X,Y-3,2,2,n%28?'#f7f2e8':'#e8a0c8')}}
-      // field stones, grass and a few flowers along the rim only
-      for(let n=0;n<420;n++){const X=X0+hh(n,i,61)*(X1-X0)|0,Y=Y0+hh(n,i,62)*(Y1-Y0)|0,d=deep(X,Y),v=hh(n,i,63);if(d<-1.8||d>.7)continue;
-        if(v<.25)boulder(p,X,Y,2.6+v*5,2+v*3);else{for(let a=-2;a<=2;a++){const h=3+(2-Math.abs(a))*2;for(let e=0;e<h;e++)p.put(X+a*1.3+(e>h*.6?a*.5:0),Y-e,tone(win?HC.berry:GR,.2+e/h*.5,0,0,0))}if(pet&&v>.72){const c=pet[(v*97|0)%pet.length];p.rect(X-1,Y-8,3,1,c);p.rect(X,Y-9,1,3,c)}}}
-      if(w<9)for(let n=0;n<7;n++){const x=x0+8+hh(n,i,64)*(x1-x0-16),y=stop-4-hh(n,i,65)*(stop-f.t);if(plotIn(f,x,y)>2)boulder(p,(x-cx)*K,(y-cy)*K,5,4)}
+/* a plant with its own dark outline and a soft shadow, kept as a small picture: there are hundreds on the map */
+const PLANT=new Map();function plantPic(id,k,v,season){const key=id+k+v;let c=PLANT.get(key);if(!c){const q=painter(-6,-11,6,4);cropHD(q,id,0,0,k,1.5,v);if(k>1)q.SH.push([18,36,k>3?10:7,3.2]);c=finish(q,k<1);PLANT.set(key,c)}return c}
+const GAPX={raspberry:7,cucumber:7,zucchini:8.4,cabbage:7.4,broccoli:7.4,lettuce:6.4,spinach:6.6,kale:6.8,strawberry:6.2},rowsOf=id=>id==='raspberry'||id==='cucumber'?3:4;
+function farmHD(g,st,t,season){const win=season==='winter',F=st.farm.plots,LF=HC.leaf[season],GR=HC.grass[season],G=land(),L=fields(),open=F.map(q=>q.s!=='clear'),pet=win?null:season==='autumn'?['#e8822a','#d8aa28','#96509a']:['#fbb4c8','#fffaf0','#f4d65a','#c4a0e6'];
+  const DIRT=FDIRT,WAY=win?HC.snowroad:FWAY,BA=(X,Y)=>(BAY[(Y&3)*4+(X&3)]+.5)/16;
+  const all=F.map((q,i)=>{const f=L[i],nb=(k,d)=>L.some((h,j)=>open[j]&&h.k===k&&Math.min(h.r,1e3)>d[0]&&h.l<d[1]),e=n=>L.some((h,j)=>open[j]&&h.k===f.k&&h.i===n);
+    return{q,i,f,m:{E:e(f.i-1),W:e(f.i+1),V:nb(f.k&1?f.k+1:f.k-1,[f.l,f.r]),C:nb(f.k&1?f.k-1:f.k+1,[f.l,f.r])}}});
+  /* the ground: soil in ridges, trodden paths between open blocks, the lane and the yard */
+  for(const {q,i,f,m} of all){const [x0,y0,x1,y1]=f.box,cx=Math.round(f.x),cy=Math.round(f.y),w=q.s==='clear'?Math.floor(q.w/D.farm.clearWork*8):9,wet=q.crop&&st.c-q.wet<50,cl4=q.s==='bare'&&!win?cl(Math.floor((st.c-q.rest)/110),0,3):0,n=q.crop?rowsOf(q.crop):4;
+    sprite(g,'soil'+[i,w,wet?1:0,season,cl4,n,q.crop||!q.last?0:1,+m.E,+m.W,+m.V,+m.C],cx,cy,[x0-cx,y0-cy,x1-cx,y1-cy],p=>{const X0=(x0-cx)*K,X1=(x1-cx)*K,Y0=(y0-cy)*K,Y1=(y1-cy)*K,stop=w<9?f.b+2-(w+.6)/8.6*(f.b-f.t+4):-1e9,odd=f.k&1,deep=new Float32Array((X1-X0)*(Y1-Y0)).fill(-9),dp=(X,Y)=>X<X0||X>=X1||Y<Y0||Y>=Y1?-9:deep[(Y-Y0)*(X1-X0)+X-X0];
+      for(let Y=Y0;Y<Y1;Y++)for(let X=X0;X<X1;X++){const x=cx+(X+.5)/K,y=cy+(Y+.5)/K,GX=X+cx*K,GY=Y+cy*K,d=G.D(x,y),v=G.v(x,y),wob=(vn(GX*.06,GY*.06,62)-.5)*3+(vn(GX*.2,GY*.2,63)-.5)*1.4,out=x-G.out(y);
+        const lv=v-G.laneV(f.g,d);if((d<f.l&&(f.i||d<-8))||(d>=f.r)||out<-3)continue;
+        const e=Math.max(d>-8?Math.min(4.6-Math.abs(lv),out-2-lv*lv*.16)+wob*.25:-9,inYard(f.g,d,v)+wob*.4),b=d<0?-9:inBlock(f,x,y,d,v)+wob*.22,mineV=odd?v<f.bot+FLANE/2:v>f.top-FLANE/2;
+        if(w<9&&(b<=-1||stop+(vn(GX*.1,i,98)-.5)*7>y))continue; // new land is opened from its south end towards the north
+        if(b>0&&mineV){deep[(Y-Y0)*(X1-X0)+X-X0]=b;const h=(f.bot-f.top-4)/n,r=(v-f.top-2)/h,fr=r-Math.floor(r),up=.5-.5*Math.cos(fr*2*Math.PI),tn=.38+up*.34+(fr<.5?.07:-.05)+(vn(GX*.3,GY*.3,54)-.5)*.3-(b<.7?.26:0)-(wet?.16:0);
+          p.put(X,Y,win&&up>.55&&vn(GX*.12,GY*.2,59)>.46&&b>1?tone(HC.snowroad,.5+up*.4,GX,GY,.4):tone(DIRT,tn,GX,GY,.35));continue}
+        if(b>-.9&&mineV){p.put(X,Y,DIRT[v>f.bot-4?0:1]);continue}
+        if(w<9)continue;
+        if(e>0||(e>-1.2&&BA(GX,GY)<1+e/1.2)){if(!mineV&&(odd?v>f.bot+FLANE+1:v<f.top-FLANE-1))continue;const pb=vn(GX*.5,GY*.5,51)>.86,rut=Math.abs(Math.abs(lv)-2.1)<.45&&vn(GX*.2,GY*.4,84)>.35;
+          p.put(X,Y,pb&&e>1&&!win?HC.rock[4+(GX&1)]:tone(WAY,.55+(vn(GX*.12,GY*.12,52)-.5)*.5+(vn(GX*.6,GY*.6,53)-.5)*.25-(e<1?.22:0)-(rut?.28:0),GX,GY,.3));continue}
+        if(v<f.top||v>f.bot||d<0||out<0)continue;
+        // footpath: only where there is an open block on the other side too
+        const sE=f.i&&d-f.l<FPATH+1.2,sW=!f.last&&f.r-d<FPATH+1.2,sV=odd?v-f.top<FPATH+1.2:f.bot-v<FPATH+1.2;if(!((sE&&m.E)||(sW&&m.W)||(sV&&m.V&&f.g+(odd?1:0)>0)))continue;
+        p.put(X,Y,-b<1.35+(vn(GX*.3,GY*.3,81)-.5)*1.1?tone(win?HC.snow:GR,.2+vn(GX*.4,GY*.4,82)*.5,GX,GY,.4):tone(WAY,.6+(vn(GX*.15,GY*.15,83)-.5)*.5,GX,GY,.3))}
+      if(!q.crop&&w>8)for(let n=0;n<(cl4?cl4*420:q.last&&!win?40:0);n++){const X=X0+hh(n,1,97)*(X1-X0)|0,Y=Y0+hh(n,2,97)*(Y1-Y0)|0;if(dp(X,Y)<.6)continue;if(!cl4){p.rect(X,Y,2,1,MT.pale[2+(n&1)]);continue}const G3=MT.green2[1+(hh(n,3,97)*3|0)];p.rect(X-1,Y,3,1,G3);p.rect(X,Y-1,1,3,G3);if(cl4>1&&n%14===0){p.rect(X,Y-3,2,2,n%28?'#f7f2e8':'#e8a0c8')}}
+      if(w<9)for(let n=0;n<7;n++){const x=x0+8+hh(n,i,64)*(x1-x0-16),y=stop-4-hh(n,i,65)*(stop-f.t);if(inBlock(f,x,y,G.D(x,y),G.v(x,y))>3)boulder(p,(x-cx)*K,(y-cy)*K,5,4)}
+      // grass and a few flowers where the soil ends in the meadow
+      if(w>8)for(let n=0;n<260;n++){const X=X0+hh(n,i,61)*(X1-X0)|0,Y=Y0+hh(n,i,62)*(Y1-Y0)|0,b=dp(X,Y),u=hh(n,i,63),x=cx+X/K,y=cy+Y/K,d=G.D(x,y),v=G.v(x,y);if(b<0||b>1)continue;
+        const near=[[!f.i,d-f.l],[!m.W,f.last?x-G.out(y):f.r-d],[!(odd?m.V:0),odd?v-f.top:99],[!(odd?1:m.V),odd?99:f.bot-v]];if(!near.some(([o,z])=>o&&z<4))continue;
+        for(let a=-2;a<=2;a++){const h=3+(2-Math.abs(a))*2;for(let e=0;e<h;e++)p.put(X+a*1.3+(e>h*.6?a*.5:0),Y-e,tone(win?HC.berry:GR,.2+e/h*.5,0,0,0))}if(pet&&u>.6){const c=pet[(u*97|0)%pet.length];p.rect(X-1,Y-8,3,1,c);p.rect(X,Y-9,1,3,c)}}
     },{plain:1})}
-  /* the plants, on top of all the soil: rows stand on the furrows and run on from one piece into the next */
-  for(const {q,i,f,mask} of all.filter(a=>a.q.crop).sort((a,b)=>a.f.b-b.f.b)){const [x0,y0,x1,y1]=f.box,cx=Math.round(f.x),cy=Math.round(f.y),k=cropStage(q),is=j=>j===i||(j>=0&&open[j]);
-    sprite(g,'crop'+[i,q.crop,k,mask],cx,cy,[x0-cx,y0-cy-4,x1-cx,y1-cy],p=>{const G=land()[f.side],plants=[];
-      for(let u=f.i*4,n=0;n<14;n++,u++)for(let j=Math.floor((f.t-10)/5.4);j*5.4<f.b+10;j++){const y=j*5.4+(u&1)*2.7,x=G.X((u+.5)/4,y);if(L.find(x,y)!==i||depth(f,x,y,is)<2.6)continue;plants.push([x,y,cl(Math.abs(G.X((u+1)/4,y)-G.X(u/4,y))/7,.8,1.3)])}
-      plants.sort((a,b)=>a[1]-b[1]);for(const [x,y,z] of plants)cropHD(p,q.crop,Math.round((x-cx)*K),Math.round((y-cy)*K)+3,k,(k>1?1.5:1.2)*z)},{plain:1})}
-  for(const [x,y,r,kd,i] of FTREES){const q=F[i];if(q&&(q.s!=='clear'||hh(x,y,57)<q.w/D.farm.clearWork))continue;farmTree(g,x,y,r,season,kd,LF)}}
+  /* the plants, block by block from the back to the front; signs stand on the lane side */
+  const items=[];for(const {q,i,f} of all){if(q.s==='clear')continue;const odd=f.k&1,laneY=x=>(odd?f.bot+2.6:f.top-.8)+G.wave(x);
+    if(q.crop){const k=cropStage(q);items.push([f.b-6,()=>sprite(g,'crop'+[i,q.crop,k],Math.round(f.x),Math.round(f.y),[f.box[0]-Math.round(f.x),f.box[1]-Math.round(f.y)-6,f.box[2]-Math.round(f.x),f.box[3]-Math.round(f.y)],p=>{const S=[],n=rowsOf(q.crop),sx=GAPX[q.crop]||5.8,h=(f.bot-f.top-4)/n;
+        for(let j=0;j<n;j++){const v=f.top+2+(j+.5)*h+1.4;let y=v,a=f.xl(v)+(f.last?4:5.5),b=f.xr(v)-(f.i?5.5:4);const c=Math.max(1,Math.floor((b-a)/sx));for(let e=0;e<=c;e++){const x=a+(b-a)*e/c;y=v+G.wave(x);if(inBlock(f,x,y-1.4,G.D(x,y-1.4),v-1.4)<1.3)continue;S.push([x-Math.round(f.x),y-Math.round(f.y),hh(e,j,i)<.5?0:1])}}
+        for(const pass of [0,1])for(const [x,y,v] of S){const c=plantPic(q.crop,k,v),I=c._d||(c._d=c.getContext('2d').getImageData(0,0,c.width,c.height).data),X=Math.round(x*K)-18,Y=Math.round(y*K)-33;for(let b=0;b<c.height;b++)for(let a=0;a<c.width;a++){const o=(b*c.width+a)*4;if(pass&&I[o+3]===255)p.put(X+a,Y+b,[I[o],I[o+1],I[o+2]]);else if(!pass&&I[o+3]&&I[o+3]<255)p.put(X+a,Y+b,[14,26,20],92)}}},{plain:1})]);
+      const sy=odd?f.b:f.t,sx=f.i?f.xl(sy)+(odd?22:11):f.xr(sy)-8;items.push([laneY(sx),()=>farmSign(g,sx,laneY(sx),q.crop)])}}
+  /* what stands in a work yard, once two fields use it; the crates and the barrow show what is in store */
+  for(let n=0;n<6;n++)if(F.filter((q,i)=>open[i]&&L[i].g===n).length>1){const S=(d,o)=>{const v0=FBOT-n*FGROUP-FROW-FLANE/2+o;let y=v0,x=0;for(let e=0;e<6;e++){x=G.X(d,y);y=v0+G.wave(x)}return[x,y]},put=(d,o,fn)=>{const [x,y]=S(d,o);items.push([y,()=>fn(x,y)])};
+    put(YARD,-1.5,(x,y)=>scarecrow(g,x,y,season));put(YARD-13,-3.5,(x,y)=>waterBarrel(g,x,y,win));put(YARD+14,3,(x,y)=>fieldBarrow(g,x,y,st.farm.veg>=5));put(YARD-12,3.5,(x,y)=>fieldCrate(g,x,y,st.farm.berry>=1?'berry':''));put(YARD-19,4.5,(x,y)=>fieldCrate(g,x,y,st.farm.veg>=1?'veg':''))}
+  for(const [x,y,r,kd,i] of FTREES){const q=F[i];if(q&&(q.s!=='clear'||hh(x,y,57)<q.w/D.farm.clearWork))continue;items.push([y,()=>farmTree(g,x,y,r,season,kd,LF)])}
+  items.sort((a,b)=>a[0]-b[0]);for(const i of items)i[1]()}
+const FDIRT=ramp('#381a0f #4c2614 #63341b #7c4524 #94572f #aa6b3c'),FWAY=ramp('#7a4c28 #966034 #b07642 #c48c54 #d6a46a');
+/* small wooden sign with the picture of the crop */
+function farmSign(g,x,y,id){sprite(g,'fsign'+id,x,y,[-7,-12,7,3],q=>{q.shadow(1,3,6,2);q.rect(-1,-12,3,16,MT.wood[2]);q.rect(-12,-31,25,21,(X,Y)=>Y<-29?MT.pale[4]:tone(MT.pale,.6+(vn(X*.2,Y,7)-.5)*.3,X,Y,.1));
+  const ball=(x,y,rx,ry,rp)=>q.ell(x,y,rx,ry,(X,Y)=>tone(rp,.62-((X-x)/rx+(Y-y)/ry)*.36,X,Y,.1)),tuft=(y,c)=>{for(const u of [-3,0,3])q.line(0,y,u,y-4,1.6,c)};
+  ({carrot(){q.poly([[-4,-25],[5,-25],[0,-13]],GP.orange[2]);tuft(-25,GP.mid[2])},lettuce(){ball(0,-20,7,6.4,GP.lime)},cabbage(){ball(0,-20,7,6.4,GP.blue);q.line(0,-25,0,-16,1,'#e4f6d4')},strawberry(){q.poly([[-6,-24],[6.6,-24],[0,-13]],'#e0282e');q.rect(-4,-26,9,2,GP.mid[2]);q.put(-2,-21,'#ffe0a0');q.put(2,-20,'#ffe0a0')},
+    radish(){ball(0,-18,5.4,5,GP.pink);tuft(-23,GP.mid[2])},turnip(){ball(0,-18,6,5,GP.white);q.ell(0,-21,5,2,GP.violet[2]);tuft(-23,GP.mid[2])},winterradish(){q.ell(0,-18,3.4,6,GP.white[3]);tuft(-24,GP.mid[2])},spinach(){for(const [a,b] of [[-6,-20],[6,-20],[0,-25]])for(let i=0;i<8;i++)q.ell(a*i/8,-13+(b+13)*i/8,1+Math.sin(i*.4)*2,2,GP.dark[2+(a>0)])},
+    raspberry(){for(const [a,b] of [[-3,-22],[3,-22],[0,-22],[-2,-18],[2,-18],[0,-14]])q.ell(a,b,2.2,2.2,(a+b)&1?'#d8286a':'#f0508c');q.rect(-3,-26,7,2,GP.mid[2])},cucumber(){q.line(-5,-15,5,-25,5,GP.zuc[2]);q.line(-5,-17,3,-25,1,GP.zuc[4])},zucchini(){q.line(-5,-15,4,-23,6,GP.zuc[1]);q.line(-5,-17,3,-25,1,GP.zuc[4]);q.rect(5,-27,3,3,'#f7c83a')},
+    broccoli(){q.rect(-1,-18,4,6,'#8ac06a');for(const [a,b] of [[-4,-20],[4,-20],[0,-24]])ball(a,b,4,3.6,GP.flor)},kale(){q.line(0,-12,0,-22,2,'#9cc88a');for(const [a,b] of [[-4,-17],[4,-17],[-3,-22],[3,-22],[0,-25]])q.ell(a,b,3,3,GP.kale[1+((a+b)&1)])}}[id])()})}
+function scarecrow(g,x,y,season){sprite(g,'scarecrow'+(season==='winter'),x,y,[-12,-24,12,4],q=>{const C=(X,Y)=>((X>>2)+(Y>>2))&1?'#b8382c':'#d85c40';q.shadow(3,5,14,4);q.rect(-1,-34,3,40,MT.wood[3]);q.rect(-24,-38,49,3,MT.wood[3]);q.poly([[-11,-42],[12,-42],[14,-14],[-13,-14]],C);q.rect(-24,-42,14,8,C);q.rect(11,-42,14,8,C);for(const X of [-28,-26,26,28])q.line(X>0?24:-24,-38,X,-34,1.5,'#f2cc5a');for(let i=-10;i<=11;i+=3)q.line(i,-14,i+(i&1),-8,1.5,'#f2cc5a');
+  q.ell(0,-51,9,8.6,'#f0d8a0');q.rect(-5,-53,3,3,'#2a1a10');q.rect(3,-53,3,3,'#2a1a10');q.line(-4,-47,4,-46,1,'#8a4a2a');q.ell(0,-58,16,3.6,'#d8a840');q.poly([[-9,-58],[-5,-69],[6,-69],[10,-58]],'#e8bc54');q.rect(-9,-61,19,2,'#a8322a');if(season==='winter'){q.ell(0,-68,6,2.4,HC.snow[2]);q.rect(-14,-60,9,2,HC.snow[2]);q.rect(-23,-43,12,2,HC.snow[2])}})}
+function waterBarrel(g,x,y,win){sprite(g,'fbarrel'+win,x,y,[-6,-10,6,4],q=>{q.shadow(2,4,10,4);q.ell(0,-8,9,12,planksM(MT.wood,4));q.rect(-9,-14,19,2,MT.stone[2]);q.rect(-9,-4,19,2,MT.stone[2]);q.ell(0,-18,8,3.4,MT.wood[4]);q.ell(0,-18,6,2.2,win?'#d6e8f4':'#5aa0dc');q.rect(-3,-19,4,1,win?'#ffffff':'#c8e8ff')})}
+function fieldBarrow(g,x,y,full){sprite(g,'fbarrow'+full,x,y,[-12,-12,12,6],q=>{q.shadow(0,8,20,4);if(full)for(let i=0;i<7;i++){q.ell(-10+i*3.4,-13-(i%3)*2,3,3,i&1?'#ff9a3a':'#e87420');q.line(-10+i*3.4,-15,-12+i*3.6,-21,1.5,GP.yel[2+(i&1)])}q.poly([[-17,-12],[16,-12],[11,2],[-12,2]],planksM(MT.wood,6));q.rect(-18,-13,36,2,MT.wood[5]);if(!full)q.rect(-15,-12,30,2,MT.wood[0]);q.line(14,-8,29,-13,2.4,MT.wood[3]);q.ell(-13,6,6,6,MT.dark[1]);q.ell(-13,6,3.6,3.6,MT.wood[4]);q.line(8,2,9,11,2.4,MT.wood[2])})}
+function fieldCrate(g,x,y,what){sprite(g,'fcrate'+what,x,y,[-8,-9,8,5],q=>{q.shadow(1,8,14,3);if(what)for(let i=0;i<8;i++){const a=-8+(i%4)*5.4,b=-7-((i/4)|0)*4;what==='berry'?q.ell(a,b,2.8,3,i&1?'#e0282e':'#f8504a'):q.ell(a,b,3.6,3.2,(X,Y)=>tone(GP.lime,.62-((X-a)+(Y-b))/9,X,Y,.1))}q.rect(-12,-6,25,13,logsM(MT.pale,5));if(!what)q.rect(-10,-5,21,2,MT.pale[0]);for(const X of [-12,10])q.rect(X,-7,3,15,MT.wood[2])})}
 /* the chosen field gets a dotted line around all of it */
-let ring=[-1,[]];function g2ring(g,n,c){if(ring[0]!==n){const P=[],L=fields(),on=(x,y)=>{const i=L.find(x,y);return i>=0&&i<n};for(let i=0;i<n;i++){const b=L[i].box;for(let y=b[1];y<b[3];y++)for(let x=b[0];x<b[2];x++)if(L.find(x,y)===i&&((x+y*2)%5+5)%5<3&&!(on(x-1.5,y)&&on(x+1.5,y)&&on(x,y-1.5)&&on(x,y+1.5)))P.push([x,y])}ring=[n,P]}for(const [x,y] of ring[1])R(g,x,y,1,1,c)}
+let ring=[-1,[]];function g2ring(g,n,c){if(ring[0]!==n){const P=[],L=fields(),on=(x,y)=>{const i=L.find(x,y);return i>=0&&i<n};for(let i=0;i<n;i++){const b=L[i].box;for(let y=b[1]-6;y<b[3]+6;y++)for(let x=b[0];x<b[2];x++)if(L.find(x,y)===i&&((x+y*2)%5+5)%5<3&&!(on(x-1.5,y)&&on(x+1.5,y)&&on(x,y-1.5)&&on(x,y+1.5)))P.push([x,y])}ring=[n,P]}for(const [x,y] of ring[1])R(g,x,y,1,1,c)}
 function farmTree(g,x,y,r,season,kd,LF){const b=Math.ceil(r*1.6)+2,v=(x*7+y)%6;sprite(g,'ftree'+[r,season,kd,v],x,y,[-b,-b,b,b],q=>{const pal=season==='winter'||!kd?LF:kd===1&&season==='spring'?HC.pink:kd===2?LF.map(c=>[c[0]*.72,c[1]*.82,c[2]*.86]):LF.map(c=>[Math.min(255,c[0]*1.2+8),Math.min(255,c[1]*1.1+6),c[2]]);treeHD((X,Y,c)=>q.put(X,Y,c),()=>{},0,0,r*K,pal,season,v*31+3);q.shadow(r*K*.3,r*K*.45,r*K,r*K*.8)},{plain:1})}
 const folkHD=(g,id,p,pt)=>id==='fox'?foxHD(g,p,pt):id==='nutley'?nutleyHD(g,p,pt):CH[id].family==='rabbit'?rabbitHD(g,p,pt,CH[id]):badgerHD(g,p,pt,CH[id]);
 function lionHD(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3;let x,dir,mv;if(f<.4){x=30+f/.4*110;dir=1;mv=1}else if(f<.62){x=140;dir=f<.58?1:-1;mv=0}else{x=140-(f-.62)/.38*110;dir=-1;mv=1}
@@ -1674,7 +1715,7 @@ const FRONT={
     lantern(q,268,280,1);feet(q,314,372,293,c.win);feet(q,508,556,293,c.win);if(c.win)q.snow(376,502,262,270,3)}],
   farm:(st,c)=>{const G=st.farm.plots.filter(q=>q.crop),L=(G.length?G:[null]).slice(0,3),key=L.map(q=>q&&[q.crop,cropStage(q)]);return[[key],q=>{const n=L.length,w=560/n;
     L.forEach((f,i)=>{const X0=20+i*w,X1=X0+w-16;q.shadow((X0+X1)/2,322,(X1-X0)/2,6);q.poly([[X0+16,226],[X1-16,226],[X1,320],[X0,320]],(X,Y)=>tone(c.win?HC.snowroad:HC.soil,.25+Math.sin(((Y-226)%31)/31*Math.PI)*.4+(vn(X*.15,Y*.15,94)-.5)*.35,X,Y,.4));q.rect(X0,319,X1-X0,6,logsM(MT.wood,6));
-      if(!f)return;const m=n>2?4:n>1?6:11;for(let r=0;r<3;r++)for(let k=0;k<m;k++)cropHD(q,f.crop,X0+30-r*7+k*(X1-X0-58+r*14)/(m-1),250+r*31,f?cropStage(f):0,3);
+      if(!f)return;const m=n>2?4:n>1?6:11;for(let r=0;r<3;r++)for(let k=0;k<m;k++)cropHD(q,f.crop,X0+30-r*7+k*(X1-X0-58+r*14)/(m-1),250+r*31,f?cropStage(f):0,3,(k+r)&1);
       const s=CROP[f.crop].name.toUpperCase(),W=s.length*8+12,x=(X0+X1)/2;beam(q,x-3,196,34,6);signHD(q,Math.round(x-W/2),178,W,22,s,'#2a1a10',2)});
     if(!G.length){beam(q,297,196,34,6);signHD(q,210,170,180,28,'NEW FIELD','#2a1a10',3)}feet(q,20,580,324,c.win)}]},
   rabbitcamp:(st,c)=>{const k=carrotStage(TT);return[[k],q=>{tentBig(q,190,290,RTENT,c.win);
