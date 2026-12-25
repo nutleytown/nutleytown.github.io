@@ -170,6 +170,26 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
   "logistics": { "since": "2026-12-24T18:00:00Z", "handLogs": 2, "handStones": 1, "cart": 5, "note": "Logs and stones go to the depot first. The fox carries them from there to the building site: by hand until the workshop makes a hand cart." },
   "silo": { "cap": 200, "share": 50, "fishPerTrip": 0.4, "mushroomLoad": 5, "note": "One store for all food. The fox brings fish, Mom Badger carts her mushrooms down, Nutley's acorns live here too. Whoever eats in town takes it from here. share = most fish, and most mushrooms, it takes, so the acorn harvest still fits." },
+  "farm": { "since": "2026-12-26T05:00:00Z", "size": 42, "clearWork": 30, "reserveDays": 8, "spare": 1.25, "wildBerriesPerDay": 1, "share": { "veg": 55, "berry": 20 },
+    "note": "All the land between the village and the badgers becomes farmland, one plot at a time: a new plot is only cleared when the residents need more food than the open plots give. The rabbits decide what to sow from the season and from what the town runs short of. plots = order of clearing, [x, y] = top left corner. days, yield, seedOneIn (1 of every n goes back into the soil) come from the crop tables.",
+    "news": "The rabbits asked for some land for carrots. They got everything from the village to the badgers' camp, and started with one corner.",
+    "eats": { "dadrabbit": { "veg": 1.4, "berry": 0.6 }, "momrabbit": { "veg": 1.4, "berry": 0.6 }, "bunny1": { "veg": 0.7, "berry": 0.3 }, "bunny2": { "veg": 0.7, "berry": 0.3 }, "bunny3": { "veg": 0.7, "berry": 0.3 }, "fox": { "berry": 2 } },
+    "plots": [[280, 30], [328, 30], [280, -18], [328, -18], [280, -66], [280, -114], [156, 30], [156, -18], [156, -66], [280, -162], [156, -114], [108, -66], [280, -210], [108, -114], [108, -162], [280, -258], [328, -258], [108, -210], [60, -162], [156, -258], [280, -306], [328, -306], [232, -306], [60, -210], [108, -258], [60, -258], [280, -354], [328, -354], [232, -354], [108, -306], [60, -306], [280, -402], [108, -354], [232, -402], [60, -354], [60, -402]],
+    "crops": [
+      {"id": "lettuce", "name": "lettuce", "kind": "veg", "seasons": ["spring"], "days": 2, "yield": 20, "seedOneIn": 4, "liked": 1},
+      {"id": "carrot", "name": "carrots", "kind": "veg", "seasons": ["spring", "summer"], "days": 4, "yield": 30, "seedOneIn": 3, "liked": 2},
+      {"id": "radish", "name": "radishes", "kind": "veg", "seasons": ["spring"], "days": 2, "yield": 25, "seedOneIn": 4, "liked": 1},
+      {"id": "spinach", "name": "spinach", "kind": "veg", "seasons": ["spring", "autumn"], "days": 3, "yield": 18, "seedOneIn": 4, "liked": 0},
+      {"id": "cucumber", "name": "cucumbers", "kind": "veg", "seasons": ["summer"], "days": 4, "yield": 25, "seedOneIn": 4, "liked": 0},
+      {"id": "zucchini", "name": "zucchini", "kind": "veg", "seasons": ["summer"], "days": 4, "yield": 25, "seedOneIn": 4, "liked": 0},
+      {"id": "cabbage", "name": "cabbages", "kind": "veg", "seasons": ["autumn", "winter"], "days": 6, "yield": 12, "seedOneIn": 4, "liked": 1},
+      {"id": "broccoli", "name": "broccoli", "kind": "veg", "seasons": ["autumn"], "days": 5, "yield": 10, "seedOneIn": 4, "liked": 0},
+      {"id": "turnip", "name": "turnips", "kind": "veg", "seasons": ["autumn", "winter"], "days": 4, "yield": 25, "seedOneIn": 3, "liked": 0},
+      {"id": "kale", "name": "kale", "kind": "veg", "seasons": ["winter"], "days": 4, "yield": 15, "seedOneIn": 4, "liked": 0},
+      {"id": "winterradish", "name": "winter radishes", "kind": "veg", "seasons": ["winter"], "days": 3, "yield": 20, "seedOneIn": 3, "liked": 1},
+      {"id": "strawberry", "name": "strawberries", "kind": "berry", "seasons": ["spring"], "days": 5, "yield": 15, "seedOneIn": 0, "liked": 1},
+      {"id": "raspberry", "name": "raspberries", "kind": "berry", "seasons": ["summer"], "days": 15, "yield": 15, "seedOneIn": 0, "liked": 1}
+    ] },
   "firewood": { "hour": 21, "logs": 2, "winterLogs": 4 },
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
@@ -195,6 +215,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
     { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
     { "id": "rabbitcamp", "name": "Rabbit family's camp", "purpose": "A patched tent and a brand new carrot bed. The rabbits ran into town at night and stayed. Somebody always keeps one ear up.", "runBy": "Mom & Dad Rabbit", "box": [303, 289, 56, 34], "level": 1, "since": "2026-12-24T20:00:00Z" },
+    { "id": "farm", "name": "The Farm", "purpose": "One day everything between the village and the badgers' camp will be fields. The rabbits opened the first corner and decide what to sow: whatever fits the season and the town is short of.", "runBy": "The rabbit family (they opened the first part)", "box": [276, -22, 98, 98], "level": 1, "since": "2026-12-26T05:00:00Z" },
     { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "Nobody yet (the fox borrows it)", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
     { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
@@ -307,7 +328,7 @@ const CLASSIC=/classic/.test(location.search);
    AFTER ANY CHANGE TO buildWorldHD, the palettes or the geography: run ground/build.js and raise GROUND_V. ?paint ignores the pictures.
    If a picture is missing or slow, the ground is painted here instead, in slices between frames. Until it is ready worldFor gives the last
    season's ground (null on the very first visit: the loading sign shows). Two seasons are kept, each is ~23 MB. */
-const GROUND_V=4,PAINT=/paint/.test(location.search),pics={};
+const GROUND_V=5,PAINT=/paint/.test(location.search),pics={};
 let job=null,lastWorld=null,paintPct=0;
 function keepWorld(s,c){for(const k of Object.keys(worlds))if(worlds[k]!==lastWorld)delete worlds[k];worlds[s]=c;job=null;return c}
 function groundPic(s){const q=pics[s]={bad:false,t:performance.now()},im=new Image();im.onerror=()=>{q.bad=true};
@@ -361,6 +382,7 @@ function vnRow(y,s){const yi=Math.floor(y),fy=y-yi,v=fy*fy*(3-2*fy);let at=NaN,a
   return x=>{const xi=Math.floor(x);if(xi!==at){at=xi;a=hh(xi,yi,s);b=hh(xi+1,yi,s);c=hh(xi,yi+1,s);d=hh(xi+1,yi+1,s)}const fx=x-xi,u=fx*fx*(3-2*fx);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}}
 /* a generator: yields its progress (0-1) so the page stays alive while it paints */
 /* `spill`: extra rows under the south edge that keep whatever hangs over it, for ground/build.js to lay over the lake shore */
+const D0=D; // buildWorldHD has its own D
 function* buildWorldHD(season,spill){
   const FW=W*K,FH=(H+NY)*K,BH=FH+(spill?spill.rows*K:0),cv=document.createElement('canvas');cv.width=FW;cv.height=FH;const cx=cv.getContext('2d'),img=cx.createImageData(FW,BH),D=img.data;
   const put=(x,y,c)=>{x|=0;y|=0;if(x<0||y<0||x>=FW||y>=BH)return;const i=(y*FW+x)*4;D[i]=c[0];D[i+1]=c[1];D[i+2]=c[2];D[i+3]=255};
@@ -470,7 +492,9 @@ function* buildWorldHD(season,spill){
   // grove kinds: blossom (spring), dark and light greens, each grove one kind
   const dim=LF.map(c=>[c[0]*.72,c[1]*.82,c[2]*.86]),pale=LF.map(c=>[Math.min(255,c[0]*1.2+8),Math.min(255,c[1]*1.1+6),c[2]]),kindOf=k=>win||k===undefined?LF:k<.3?(season==='spring'?HC.pink:pale):k<.55?dim:k<.75?pale:LF;
   if(spill)spill.trees=trees.filter(q=>!LOG.some(s=>Math.hypot(s[0]-q[0],s[1]-q[1])<10)).concat(LOG.map(q=>[q[0],q[1],6]));
-  let done=0;for(const [x,y,r,fruit,kd] of trees){if(!(++done&15))yield .66+done/trees.length*.28;if(revealed(x,y)>2.4)continue;if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,kindOf(kd),season,x*7+y);if(fruit&&(season==='summer'||season==='autumn'))for(let k=0;k<9;k++){const X=x*K+(hh(k,x,61)-.5)*r*K*1.4,Y=FY(y)+(hh(k,y,62)-.55)*r*K*1.3;put(X,Y,[214,46,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,[160,30,30])}}
+  // trees on future fields are not part of the picture: farmHD draws them until the rabbits clear that plot
+  const onPlot=(x,y,r)=>D0.farm.plots.findIndex(([a,b])=>x>a-r-3&&x<a+D0.farm.size+r+3&&y>b-r-2&&y<b+D0.farm.size+r+3);if(spill)spill.farm=[];
+  let done=0;for(const [x,y,r,fruit,kd] of trees){if(!(++done&15))yield .66+done/trees.length*.28;if(revealed(x,y)>2.4)continue;const fp=onPlot(x,y,r);if(fp>=0){if(spill)spill.farm.push([Math.round(x),Math.round(y),Math.round(r),kd===undefined?0:kd<.3?1:kd<.55?2:kd<.75?3:0,fp]);continue}if(LOG.some(s=>Math.hypot(s[0]-x,s[1]-y)<10))continue;treeHD(put,shade,x*K,FY(y),r*K,kindOf(kd),season,x*7+y);if(fruit&&(season==='summer'||season==='autumn'))for(let k=0;k<9;k++){const X=x*K+(hh(k,x,61)-.5)*r*K*1.4,Y=FY(y)+(hh(k,y,62)-.55)*r*K*1.3;put(X,Y,[214,46,40]);put(X+1,Y,[236,90,70]);put(X,Y+1,[160,30,30])}}
   // 6) berry bushes, acorns under the oak, boulders north-east
   for(const [bx,by] of SP.berries){const X=bx*K,Y=FY(by);for(let y=-12;y<=12;y++)for(let x=-18;x<=18;x++){const q=(x/18)**2+(y/12)**2+(vn(x*.3,y*.3,bx)-.5)*.4;if(q<1)put(X+x,Y+y,tone(HC.berry,.7-(x+y)/40,x,y,.5))}if(!win)for(let i=0;i<14;i++)put(X-12+hh(i,bx,3)*24,Y-7+hh(i,by,3)*14,[58,42,138])}
   for(let i=0;i<5;i++){const X=(SP.oak[0]-6+hash(i,26)*12)*K,Y=FY(SP.oak[1]+10+hash(i,27)*3);put(X,Y,[138,90,42]);put(X+1,Y,[168,116,64]);put(X,Y+1,[106,66,30])}
@@ -548,12 +572,42 @@ function badgerPlan(ch,c,st,t){const h=townHour(t);if(!(h>=ch.awake[0]||h<ch.awa
 /* the rabbits live by day like the founders: Dad tends the carrot bed, Mom picks berries and keeps watch, the kids play */
 function rabbitPlan(ch,c,t){const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch.awake[0]+S.wakeLater||h>=ch.awake[1]-S.sleepEarlier)return'sleep';
   if(c%(ch.drinkEvery-S.drinkFaster)===1)return'drink';if(c%ch.eatEvery===3)return'eat';
-  const r=hash(c,ch.id==='dadrabbit'?95:96);if(ch.id==='dadrabbit'&&r<.5&&seasonOf(t)!=='winter')return'farm';if(ch.id==='momrabbit'&&r<.45)return r<.2?'watch':'berries';
+  const r=hash(c,ch.id==='dadrabbit'?95:96);if(ch.id==='dadrabbit'&&r<.5&&(seasonOf(t)!=='winter'||t>=FARM))return'farm';if(ch.id==='momrabbit'&&r<.45)return r<.2?'watch':'berries';
   return'play'}
+
+/* ---------- the farm (from D.farm.since): the rabbits sow what the season allows and the town needs, and clear a new plot when that is not enough ---------- */
+const FARM=TS(D.farm.since),CROP={};D.farm.crops.forEach(k=>CROP[k.id]=k);
+const netOf=k=>k.yield-(k.seedOneIn?Math.ceil(k.yield/k.seedOneIn):0),seasonLeft=t=>SD-(Math.max(0,dayOf(t)-1)%SD+((t-START)/864e5%1));
+/* what is eaten a day; without a berry crop in this season the rabbits eat vegetables instead, and the fox eats fish */
+function farmNeed(t){const n={veg:0,berry:0},noBerry=!D.farm.crops.some(k=>k.kind==='berry'&&k.seasons.includes(seasonOf(t)));for(const ch of present(t)){const e=D.farm.eats[ch.id];if(!e)continue;n.veg+=e.veg||0;if(!noBerry)n.berry+=e.berry||0;else if(e.veg)n.veg+=e.berry||0}return n}
+/* plots the residents need: a vegetable plot gives about 5 a day, a berry plot about 3 */
+function plotsNeeded(t){let v=0,b=-D.farm.wildBerriesPerDay;for(const ch of present(t)){const e=D.farm.eats[ch.id]||{};v+=e.veg||0;b+=e.berry||0}return Math.min(D.farm.plots.length,Math.ceil(v*D.farm.spare/5)+Math.ceil(Math.max(0,b)*D.farm.spare/3))}
+/* what to sow in plot q now; null = nothing is needed, the soil rests */
+function chooseCrop(st,t,q){const F=st.farm,n=farmNeed(t),s=seasonOf(t),nx=SEASONS[(SEASONS.indexOf(s)+1)%4],left=seasonLeft(t);let best=null,top=0;
+  for(const kind of ['veg','berry']){if(!n[kind])continue;const coming=F.plots.reduce((a,p)=>a+(p.crop&&CROP[p.crop].kind===kind?netOf(CROP[p.crop]):0),0),want=Math.min(n[kind]*D.farm.reserveDays*(left<9?1.4:1),D.farm.share[kind]),short=(want-F[kind]-coming)/n[kind];if(short<=0)continue;
+    for(const k of D.farm.crops){if(k.kind!==kind||!k.seasons.includes(s)||k.days+1>left+(k.seasons.includes(nx)?SD:0))continue;
+      const score=100*short+k.liked-3*F.plots.filter(p=>p.crop===k.id).length-2*(q.last===k.id)-1.5*F.sown.slice(-3).filter(x=>x===k.id).length+(F[kind]<n[kind]*2?6/k.days:0)+500;if(score>top){top=score;best=k.id}}}
+  return best}
+/* the most urgent job in the fields; thirst: once a day, twice in summer */
+function farmJob(st,t){const F=st.farm;if(!F||t<FARM)return null;const dry=seasonOf(t)==='summer'?60:110;let i=F.plots.findIndex(q=>q.s==='ripe'&&F[CROP[q.crop].kind]<D.farm.share[CROP[q.crop].kind]);if(i>=0)return{k:'pick',i,crop:F.plots[i].crop};
+  for(i=0;i<F.plots.length;i++)if(F.plots[i].s==='bare'){const crop=chooseCrop(st,t,F.plots[i]);if(crop)return{k:'sow',i,crop}}
+  i=F.plots.findIndex(q=>q.s==='grow'&&st.c-q.wet>dry);if(i>=0)return{k:'water',i};i=F.plots.findIndex(q=>q.s==='clear');if(i>=0)return{k:'clear',i};
+  i=F.plots.findIndex((q,j)=>q.s==='grow'&&(j+st.c)%2===0);return i>=0?{k:'weed',i}:null}
+const farmStore=(st,kind,n)=>{const k=Math.max(0,Math.min(n,D.farm.share[kind]-st.farm[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));st.farm[kind]+=k;return k};
+function farmWork(st,t,c){const j=farmJob(st,t),F=st.farm;if(!j)return;const q=F.plots[j.i],say=x=>st.news.push({c,txt:`${dateOf(t)}: ${x}`});
+  if(j.k==='clear'){if(++q.w>=D.farm.clearWork){q.s='bare';q.rest=c;if(j.i>3)say(`The farm grew to ${j.i+1} plots. More neighbours, more lunch.`)}}
+  else if(j.k==='sow'){q.s='grow';q.crop=j.crop;q.g=0;q.wet=c;F.sown.push(j.crop);if(F.sown.length===1)say(`First field sown: ${CROP[j.crop].name}. Nutley asked which row was his.`)}
+  else if(j.k==='water')q.wet=c;
+  else if(j.k==='pick'){const k=CROP[q.crop];farmStore(st,k.kind,netOf(k));F.picked[k.id]=(F.picked[k.id]||0)+1;if(++F.harvests===1)say(`First harvest: ${netOf(k)} ${k.name}. Dad Rabbit cried a little.`);q.last=q.crop;q.crop=null;q.s='bare';q.rest=c}}
+function farmStep(st,t,c){if(t<FARM)return;const F=st.farm,h=townHour(t),first=H=>Math.floor(h)===H&&Math.floor(townHour(t-CYC))!==H;
+  for(const q of F.plots)if(q.s==='grow'){q.g+=CYC*(c-q.wet>160?.5:1);if(q.g>=CROP[q.crop].days*864e5)q.s='ripe'}
+  if((!F.plots.length||first(8))&&F.plots.length<plotsNeeded(t)&&!F.plots.some(q=>q.s==='clear'))F.plots.push({s:'clear',w:0,crop:null,g:0,wet:c,last:null});
+  // supper: what is missing of one kind is made up with the other; before the first harvest they live from what they find
+  if(first(20)&&F.harvests){const n=farmNeed(t);let miss=0;for(const k of ['berry','veg']){const e=Math.min(F[k],n[k]);F[k]-=e;miss+=n[k]-e}for(const k of ['veg','berry']){const e=Math.min(F[k],miss);F[k]-=e;miss-=e}F.short=miss;F.shortDays+=miss>1?1:0}}
 
 /* ---------- hauling (from D.logistics.since): everything is stored in the depot first, then the fox takes it to the building site ---------- */
 const LOGI=D.logistics?TS(D.logistics.since):Infinity;
-const foodSum=st=>st.fish+st.siloMush+st.acorns;
+const foodSum=st=>st.fish+st.siloMush+st.acorns+Math.round(st.farm.veg)+Math.round(st.farm.berry);
 const fishHome=(st,c)=>st.lv.silo>=1&&st.fish<D.silo.share&&foodSum(st)<D.silo.cap&&hash(c,98)<D.silo.fishPerTrip;
 /* the next load from the depot: by hand 2 logs or 1 stone a trip, with the workshop's cart 5 of anything; several trips fit in one cycle */
 function haulJob(st,t){if(!st.progs||t<LOGI)return null;const cart=st.lv.workshop>=1,L=D.logistics;
@@ -570,12 +624,13 @@ function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.len
 function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
 function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
 function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);const last={};D.characters.forEach(c=>last[c.id]={drink:0,eat:0});
-  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,last,
+  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,farm:{plots:[],veg:0,berry:0,sown:[],picked:{},harvests:0,short:0,shortDays:0},last,
     c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
 const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(t<LOGI||st.lv.workshop>=1||p.place==='workshop'||st.progs[i]>0)&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
 function pickProject(st,t){const e=eligible(st,t);st.pi=e.length?e[0]:D.projects.length;st.prog=st.progs[st.pi]||0}
 function woodTarget(st,t){return eligible(st,t).find(i=>st.progs[i]<D.projects[i].wood)}
 const EVENTS=[...ARR.map(a=>({t:a.t,txt:a.news})),...(VOTE?[{t:VOTE.t1,txt:VOTE.news}]:[]),...(D.adventure?[{t:TS(D.adventure.since),txt:D.adventure.news}]:[]),
+  {t:FARM,txt:D.farm.news},
   ...D.projects.filter(p=>p.fromT).map(p=>({t:p.fromT,txt:p.place==='townwell'?'Well construction started under the stars. Nutley \'inspects\' in a hard hat.':p.start||`Work started: ${p.place}.`}))];
 function step(st){
   const c=st.c,t=START+c*CYC;pickProject(st,t);
@@ -586,6 +641,7 @@ function step(st){
   if(D.firewood){const fw=D.firewood,hh=townHour(t),prev=townHour(t-CYC);if(Math.floor(hh)===fw.hour&&Math.floor(prev)!==fw.hour){const n=seasonOf(t)==='winter'?fw.winterLogs:fw.logs;st.stock=Math.max(0,st.stock-n);if(st.stock<st.cap*0.75)st.wasFull=false}}
   st.full=st.stock>=st.cap&&(t>=LOGI||woodTarget(st,t)===undefined);
   for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='fox'&&st.fish>0)st.fish--;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){const k=st.lv.silo>=1?Math.max(0,Math.min(2,D.silo.cap-foodSum(st))):2;st.acorns+=k;st.gathered+=k}
+    if(p==='farm'&&t>=FARM)farmWork(st,t,c);if(p==='berries'&&t>=FARM&&st.farm.harvests&&seasonOf(t)!=='winter'&&hash(c,99)<D.farm.wildBerriesPerDay/16)farmStore(st,'berry',1);
     if(p==='quarry'&&hash(c,91)<D.stone.perNight/60)st.cart++;
     if(p==='haulhome'){const j=stoneHome(st,t),k=Math.min(st.cart,D.projects[j.i].stone-st.stoneIn[j.i]);st.stoneIn[j.i]+=k;st.quarried+=k;st.cart-=k;finishProjects(st,t,c)}
     if(p==='foodhaul'){const k=Math.min(st.mush,D.stone.cart*2,D.silo.share-st.siloMush,D.silo.cap-foodSum(st));st.mush-=k;st.siloMush+=k}
@@ -601,7 +657,7 @@ function step(st){
       if(chooseTree(st)<0&&!st.noTrees){st.noTrees=true;if(c-st.lastNoTree>144){st.lastNoTree=c;st.news.push({c,txt:`${dateOf(t)}: The grove is empty! The fox is planting and waiting.`})}}else if(chooseTree(st)>=0)st.noTrees=false;
     }}
   {const si0=D.projects.findIndex((p,i)=>!st.done[i]&&p.stone&&st.stoneIn[i]<p.stone),si=t<LOGI&&eligible(st,t).includes(si0)?si0:undefined;if(si!==undefined&&st.stone>0){const k=Math.min(st.stone,D.projects[si].stone-st.stoneIn[si]);st.stone-=k;st.stoneIn[si]+=k}}
-  finishProjects(st,t,c);
+  finishProjects(st,t,c);farmStep(st,t,c);
   const ns=seasonOf(t+CYC),os=seasonOf(t);if(ns!==os)st.news.push({c,txt:`${dateOf(t+CYC)}: ${ns[0].toUpperCase()+ns.slice(1)} has arrived. ${D.seasons[ns].note}`});
   st.c++;
 }
@@ -615,10 +671,11 @@ function forestInfo(st,t){const n={tree:0,stump:0,sap:0};let next=Infinity;for(c
   const r=rates(st),net=(r.fellH-r.plantH)*24;let outlook;
   if(st.c<6)outlook='Just started – watching the pace…';else if(net<=0.01)outlook='Sustainable: planting keeps up with chopping.';else outlook=`⚠ At this pace the grove runs out in ~${fmtH(n.tree/(net/24))}.`;
   return{n,next,r,outlook}}
+const FARMBOX=D.places.find(p=>p.id==='farm').box; // grows with the open plots
 function stateAt(t){const target=Math.max(0,Math.floor((t-START)/CYC));
   if(sim.c<0||target<sim.c){sim=freshState()}
   while(sim.c<target)step(sim);
-  return sim;
+  tilled(sim);{const P=sim.farm.plots.map((q,i)=>D.farm.plots[i]);if(P.length){const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x=Math.min(...xs),y=Math.min(...ys);FARMBOX.splice(0,4,x-3,y-6,Math.max(...xs)+D.farm.size+3-x+3,Math.max(...ys)+D.farm.size+3-y+6)}}return sim;
 }
 
 /* ---------- free time: nobody stands still, they stroll around at random (same walk for every viewer) ---------- */
@@ -640,7 +697,10 @@ function startSpot(id,c){const ch=CH[id],home=SP.home[id];if(id==='fox'||c<1)ret
    He always ends a cycle where the next one starts, so he is back in the village in time for a vote, newcomers, meals and bed. */
 const WCELL=6,WW=128,WH=248,WALK=/*walk*/'AAAAAAAA+QcAAAAAAAAAAAAAAAAAAP8DAAAAAAAAAAAAAAAAAADwAwAAAAAAAAAAAAAAAAAA8AEAAAAAAAAAAAAAAAAAQPsBAAAAAAAAAAAAAAAAAOD/AQAAAAAAAAAAAAAAAADg/wAAAAAAAAAAAAAAAAAA8P8AAAAAAAAAAAAAAAAAAPj/AAAAAAAAAAAAAAAAAAD8fwAAAAAAAAAAAAAAAAAA/H8AAAAAAAAAAAAAAAAAAP5/AAAAAAAAAAAAAAAAAAD+PwAAAAAAAAAAAAAAAAAA9z8AAAAAAAAAAAAAAAAAgOE/AAAAAAAAAAAAAAAAAIDxPwAAAAAAAAAAAACPIADw+T8AAAAAAAAAAAD/jz8A+fk/AAAAAAAAAAAA//8h8PGZPwAAAAAAAAAAAP//IfD5nz8AAAAAAAAAAAD//yHw//8/AAAAAAAAAAAA///h////cwAAAAAAAAAAAP//P3D/P2MAAAAAAAAAAAD/PzwA/j9HAAAAAAAAAAAA/z/8A+7/ZwAAAAAAAAAAAP8//APG//8AAAAAAAAAAAD/P/wD7v//AAAAAAAAAAAA/////////wEAAAAAAAAAAP/////j//8BAAAAAAAAAAD///9/wv//AQAAAAAAAAAA////f+L//wMAAAAAAAAAAP/////jf/gDAAAAAAAAAAD//////z/4BwAAAAAAAAAA/////38++A8AAAAAAAAAAP+///8//P8PAAAAAAAAAAD/H///f/7/HwAAAAAAAAAA/5///////x8AAAAAAAAAAP+f/5////8HAAAAAAAAAAD/n/+H////BwAAAAAAAAAA////4////wcAAAAAAAAAAP///+f///8HAAAAAAAAAAD//////3/8BwAAAAAAAAAA//////9//A8AAAAAAAAAAP//////f/wHAAAAAAAAAAD/8P//////BwAAAAAAAAAA+PD//////wcAAAAAAAAAAPiR//+j/78HAAAAAAAAAAD5j//4g+QfZwIAAAAAAAAA/8//+I/AH/8DAAAAAAAAAP////8PwJ//AwAAAAAAAAD/////A8r//wMAAAAAAAAA/////4P/w/8DAAAAAAAAAP/////P/4F/AwAAAAAAAAD////////BPwIAAAAAAAAA////////Yz4CAAAAAAAAAP///////z/8AwAAAAAAAAD///////9//gMAAAAAAAAA//////////8BAAAAAAAAAP////v/////AQAAAAAAAAD////x////zwEAAAAAAAAA////8P///8cBAAAAAAAAAP////n////PAAAAAAAAAAD//////////wAAAAAAAAAA//////////8AAAAAAAAAAP////////9/AAAAAAAAAAD/////////fwAAAAAAAAAA//7/////+T8AAAAAAAAAAH/+//////E/AAAAAAAAAAB/+P//////PwAAAAAAAAAA//D//////x8AAAAAAAAAAP/z7//P//8fAAAAAAAAAAD//4H/z3/+DwAAAAAAAAAA//+Zj59PfA8AAAAAAAAAAP///4+fTzwOAAAAAAAAAAD+//8H/8M/BAAAAAAAAAAA8P//L//xfwQAAAAAAAAAAPD/////8/8EAAAAAAAAAADg///3///9AwAAAAAAAAAAwP//4/9/+AMAAAAAAAAAAID//6P/H/wDAAAAAAAAAACA//8H/w/8AwAAAAAAAAAAgM//x/8f/gMAAAAAAAAAAICP/4//P/wDAAAAAAAAAAAAwf8P/n+YAgAAAAAAAAAAAPB/Xv7/EQAAAAAAAAAAAADgf07+/xMAAAAAAAAAAAAA4MPJ////AwAAAAAAAAAAAOAA8f///wcAAAAAAAAAAADwAPn///8HAAAAAAAAAAAAcAD/////BwAAAAAAAAAAAHAA/v///wcAAAAAAAAAAABwMMb///8PAAAAAAAAAAAA+nnH////DwAAAAAAAAAAAP7/D////x8AAAAAAAAAAACM/z////8fAAAAAAAAAAAAhP/////xPwAAAAAAAAAAAID///9/8D8AAAAAAAAAAACA////P/B8AAAAAAAAAAAAAPz/////eAAAAAAAAAAAAAD8//P/B/gAAAAAAAAAAAAA/P/z/wf8AAAAAAAAAAAAAPD/+/8P/AEAAAAAAAAAAADg//////0BAAAAAAAAAAAA4P//////AwAAAAAAAAAAAPDP/////wMAAAAAAAAAAADwz///f/4DAAAAAAAAAAAA+E/+5z/wAAAAAAAAAAAAAPB//gN/MAAAAAAAAAAAAAD4//8APgAAAAAAAAAAAAAA8P9/AH4AAAAAAAAAAAAAAAD/fwD/AAAAAAAAAAAAAAAA8P8C/hwAAAAAAAAAAAAAAPD/A/D/AAAAAAAAAAAAAAD+/x/w/wMAAAAAAAAAAACA//8f+P8fAAAAAAAAAAAA4P//P/j/PwAAAAAAAAAAAPgD/j/4/z8AAAAAAAAAAAD8A/5///8/AAAAAAAAAAAA/AP+////PwAAAAAAAAAAAPwDPp///z8AAAAAAAAAAAD+Ax4e/v8nAAAAAAAAAAAA+AMeP4CPJwAAAAAAAAAAAPj//z+Ajz8AAAAAAAAAAAD4//8/gN8fAAAAAAAAAAAAIP7/P4D/HwAAAAAAAAAAAAD+DzCA/x8AAAAAAAAAAAAA/g8wgP8PAAAAAAAAAAAAAP4PMAD4DwAAAAAAAAAAAID/DzAA+A8AAAAAAAAAAACAfw4wAPgHAAAAAAAAAAAAgH8OMAB4BgAAAAAAAAAAAID/D/B/GAIAAAAAAAAAAADA/w/w/x8DAAAAAAAAAAAAwP////+fAwAAAAAAAAAAAMA///8A8AEAAAAAAAAAAADADx/4APABAAAAAAAAAAAAYAEf+D/wAAAAAAAAAAAAACDwH/g/8AAAAAAAAAAAAABg8BjwP/AAAAAAAAAAAAAAQPr48z9wAAAAAAAAAAAAAMQHwP//fwAAAAAAAAAAAADkB8D//38AAAAAAAAAAAAA/AfA/wB/AAAAAAAAAAAAAPgHwP8AJwAAAAAAAAAAAAD8B8D/ADcAAAAAAAAAAAAAwAfA/wA/AAAAAAAAAAAAAMAHwP8APwAAAAAAAAAAAADwB8D//z8AAAAAAAAAAAAA8P////8/AAAAAAAAAAAAAOD///8/OAAAAAAAAAAAAADw////PyAAAAAAAAAAAAAA3P///wcgAAAAAAAAAAAAAIz/////BwAAAAAAAAAAAACM//8/+B8AAAAAAAAAAAAA/v//P/h/AAAAAAAAAAAAAM7//z/4fAAAAAAAAAAAAADO//8/+PwAAAAAAAAAAAAA/P//P/j/AAAAAAAAAAAAAP7//z/4/wAAAAAAAAAAAAD8//////8BAAAAAAAAAAAA/v/z////AQAAAAAAAAAAAP7/8////wMAAAAAAAAAAAB8/vH///EDAAAAAAAAAAAAeOD4///hBwAAAAAAAAAAAPjh4f//AQYAAAAAAAAAAAD45+P//wEOAAAAAAAAAAAA8Mf///d/DgAAAAAAAAAAAPDD///jfx8AAAAAAAAAAADg9///4z88AAAAAAAAAAAA4P////N/KAAAAAAAAAAAAOD/////bwAAAAAAAAAAAADg3f///88AAAAAAAAAAAAAwIj/5//jAQAAAAAAAAAAAMDM48f/8QEAAAAAAAAAAAAAz+Pj5/8BAAAAAAAAAAAAAJ/j9+f/AwAAAAAAAAAAAACf3////wMAAAAAAAAAAAAA/5////wBAAAAAAAAAAAAgP+f/38YAAAAAAAAAAAAAMD///9/AAAAAAAAAAAAAAAA/v//fwAAAAAAAAAAAAAAAP7///8DAAAAAAAAAAAAAAD8x///AQAAAAAAAAAAAAAA+If/fwAAAAAAAAAAAAAAAPzHfwQAAAAAAAAAAAAAAAD+738AAAAAAAAAAAAAAAD4/3N8DAAAAAAAAAAAAAAAiP9x/A4AAAAAAAAAAAAAAAD48/8PAAAAAAAAAAAAAAAA8P//DwAAAAAAAAAAAAAAAPCP/wcAAAAAAAAAAAAAAAD4B/4BAAAAAAAAAAAAAAAA+A/8AAAAAAAAAAAAAAAAAPg//gAAAAAAAAAAAAAAAAD4j58AAAAAAAAAAAAAAAAA+AefAAAAAAAAAAAAAAAAAPAHfwAAAAAAAAAAAAAAAABwB38AAAAAAAAAAAAAAAAAMIF/AAAAAAAAAAAAAAAAAHDxJwAAAAAAAAAAAAAAAADwAQAAAAAAAAAAAAAAAAAA4AMAAAAAAAAAAAAAAAAAAMADAAAAAAAAAAAAAAAAAADAGwYAAAAAAAAAAAAAAAAAAD8CAAAAAAAAAAAAAAAAAAD+AwAAAAAAAAAAAAAAAAAA/AMAAAAAAAAAAAAAAAAAAPwDAAAAAAAAAAAAAAAAAAD8AwAAAAAAAAAAAAAAAAAAmAMAAAAAAAAAAAAAAAAAAJADAAAAAAAAAAAAAAAAAACAAQAAAAAAAAAAAAAAAAAA4AEAAAAAAAAAAAAAAAAAAOABAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='/*end*/;
 let walkBits=null,walkList=null,southAt=0; // walkList is sorted from north to south; southAt = where the lake shore begins
-function walkMap(){if(!walkBits){const s=atob(WALK);walkBits=new Uint8Array(WW*WH);walkList=[];for(let i=0;i<WW*WH;i++)if(s.charCodeAt(i>>3)>>(i&7)&1){walkBits[i]=1;walkList.push(i)}southAt=walkList.findIndex(i=>i>=(H-20+NY)/WCELL*WW)}return walkBits}
+/* nobody walks over a tilled plot: they are taken out of the walk map as they open, the lanes between them stay free */
+let FIELDS='';function tilled(st){const k=st.farm.plots.map((q,i)=>q.s==='clear'?'':i).join();if(k!==FIELDS){FIELDS=k;walkBits=null;treks.clear();roams.clear()}}
+const inField=(x,y)=>FIELDS!==''&&FIELDS.split(',').some(i=>{if(i==='')return false;const [a,b]=D.farm.plots[i],s=D.farm.size;return x>=a&&x<a+s&&y>=b&&y<b+s});
+function walkMap(){if(!walkBits){const s=atob(WALK);walkBits=new Uint8Array(WW*WH);walkList=[];for(let i=0;i<WW*WH;i++)if(s.charCodeAt(i>>3)>>(i&7)&1&&!inField(...cellXY(i))){walkBits[i]=1;walkList.push(i)}southAt=walkList.findIndex(i=>i>=(H-20+NY)/WCELL*WW)}return walkBits}
 /* anywhere, but every third time the lake shore: he found it, after all */
 const anyCell=(a,b)=>{const o=a<.34?southAt:0;return walkList[o+Math.floor(b*(walkList.length-o))]};
 const cellXY=i=>[(i%WW)*WCELL+3,Math.floor(i/WW)*WCELL-NY+3];
@@ -736,7 +796,12 @@ function trek(a,b){const key=a.join()+'>'+b.join();let P=treks.get(key);if(!P){c
 function routeR(id,c,act,st,wp,go,stay,getPos,roam){const n=RABBITS.indexOf(id),to=p=>{for(const q of trek(getPos(),p))go(q)};
   if(act==='sleep'){stay(600,'sleep');return wp}
   if(act==='drink'){to(st.lv.townwell>=1?[NB.well[0]-9+n,NB.well[1]+13]:[SP.water[0],SP.water[1]-4+n*3]);stay(30,'drink')}
+  else if(act==='eat'&&st.lv.silo>=1&&st.farm.veg+st.farm.berry>1){to([SP.silo[0]-14+n*6,SP.silo[1]+13]);stay(45,'eat')}
   else if(act==='eat'){to(RC.tend[n%2]);stay(45,'eat')}
+  else if(act==='farm'&&farmJob(st,START+c*CYC)){const j=farmJob(st,START+c*CYC),[x,y]=D.farm.plots[j.i],S=D.farm.size;
+    // along the lane under the plot, three stops
+    for(let k=0;k<3;k++){to([x+7+k*14,y+S+2]);stay(j.k==='pick'?45:75,j.k)}
+    if(j.k==='pick'){const cg=[CROP[j.crop].kind,1];for(const p of trek(getPos(),st.lv.silo>=1?[SP.silo[0]-6,SP.silo[1]+12]:SP.home.dadrabbit))go(p,'carry',cg);stay(8,'drop',cg)}}
   else if(act==='farm'){to(RC.tend[c%3]);stay(260,'farm')}
   else if(act==='berries'){to([SP.berries[c%2][0]+9,SP.berries[c%2][1]+4]);stay(120,'berries')}
   else if(act==='watch'){to(SP.home.momrabbit);stay(120,'watch')}
@@ -754,7 +819,7 @@ function needs(id,t,st,w){
   mood=Math.max(5,Math.min(100,Math.round(mood-(thirst<30?15:0)-(hunger<30?15:0))));
   return{thirst,hunger,mood};
 }
-const LABEL={flee:'Running from a scary light',farm:'Growing carrots',berries:'Picking berries',watch:'Keeping watch, one ear up',build:'Building',announce:'Announcing an adventure',wow:'Discovering the lake',look:'Looking around',away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
+const LABEL={clear:'Clearing land for a new field',sow:'Sowing',water:'Watering the field',weed:'Pulling weeds',pick:'Harvesting!',flee:'Running from a scary light',farm:'Growing carrots',berries:'Picking berries',watch:'Keeping watch, one ear up',build:'Building',announce:'Announcing an adventure',wow:'Discovering the lake',look:'Looking around',away:'Not in town yet',arrive:'Arriving in town',meet:'Meeting Nutley in the square',greet:'Welcoming the newcomers (showing off a tiny plot)',vote:'At the town meeting: voting!',cart:'Pulling the stone cart',quarry:'Breaking stones at the quarry',load:'Loading the cart',unload:'Unloading stones at the depot',worms:'Tending the worm beds',mushroom:'Picking mushrooms',stash:'Putting mushrooms in the chest',play:'Playing',ice:'Breaking the ice to drink',gather:'Gathering acorns (harvest!)',walk:'Walking',chop:'Chopping wood',carry:'Carrying a log',drop:'Stacking logs',rest:'Resting by the fire',drink:'Drinking at the river',eat:'Eating',fish:'Fishing',plant:'Planting a sapling',sleep:'Sleeping',nap:'Napping in the hammock',inspect:'"Inspecting" the depot',pose:'Posing at the courthouse'};
 
 /* ---------- sprites ---------- */
 function fox(g,f,t){
@@ -952,6 +1017,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
     if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
     if(d.id==='rabbitcamp')status='Tent · the family sleeps here at night';
+    if(d.id==='farm'){const F=st.farm.plots,op=F.filter(q=>q.s!=='clear').length;status=`${op} plot${op===1?'':'s'} open${F.length>op?' · clearing one more':''} · room for ${D.farm.plots.length}`}
     if(d.id==='badgerstore')status=`${st.mush} mushrooms · ${D.wormBeds.beds*D.wormBeds.perBed} worms`;
     if(d.id==='workshop'||d.id==='silo'){const q=projOf(st,d.id);status=q?(d.id==='silo'&&st.lv.workshop<1?'Planned: comes after the workshop':`Under construction: ${projTxt(q)}`):d.id==='silo'?`${foodSum(st)}/${D.silo.cap} food in store`:'Finished · the hand cart is in use'}
     if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
@@ -960,11 +1026,13 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
     if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr&&TT<LOGI?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
     if(d.id==='depot'&&TT>=LOGI){const j=haulJob(st,TT);rows.push(['Next load',j?`${j.n} ${j.what}${j.n>1?'s':''} to the ${NICE[j.place]||j.place}`:'nothing to deliver right now']);rows.push(['Carried by',`the fox, ${st.lv.workshop>=1?`hand cart (${D.logistics.cart} at a time)`:'on his shoulder until the workshop makes a cart'}`])}
-    if(d.id==='silo')rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns]);if(d.id==='workshop')rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
+    if(d.id==='silo')rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns],['Vegetables',Math.round(st.farm.veg)],['Berries',Math.round(st.farm.berry)]);if(d.id==='workshop')rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
     if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
     if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
     if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
     if(d.id==='rabbitcamp'){rows.push(['Family',present(t).filter(c=>c.family==='rabbit').map(c=>c.name).join(', ')]);rows.push(['Carrots',seasonOf(t)==='winter'?'resting under the snow':['just planted','first green tips','growing well','ready to pull'][carrotStage(t)]])}
+    if(d.id==='farm'){const F=st.farm,n=farmNeed(t),f1=v=>Math.round(v*10)/10;F.plots.forEach((q,i)=>{const nm=q.crop&&cap1(CROP[q.crop].name),d1=q.crop&&CROP[q.crop].days-q.g/864e5;rows.push([`Plot ${i+1}`,q.s==='clear'?`being cleared: ${Math.round(q.w/D.farm.clearWork*100)}%`:q.s==='ripe'?`${nm}: ready to pick!`:q.crop?`${nm}: ready in ${fmtH(d1*24)}`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
+      rows.push(['In store',`${Math.round(F.veg)} vegetables · ${Math.round(F.berry)} ${Math.round(F.berry)===1?'berry':'berries'}`],['Town eats',`${f1(n.veg)} vegetables${n.berry?` and ${f1(n.berry)} berries`:''} a day`],['Fields needed',`${plotsNeeded(t)} for ${present(t).length} residents. New neighbours mean new fields`])}
     if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${st.mush}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
   else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
@@ -1351,8 +1419,8 @@ function badgerHD(g,b,pt,ch){if(b.act==='sleep'||b.act==='away')return;const a=b
   if(a==='drink')ripple(g,b.x+(b.flip?-9:9),b.y+2,pt)}
 /* the rabbit family (Ep. 3): the film's own colours; ears tell the mood (up = listening, back = running) */
 const RBC={dadrabbit:{f:['#785638','#a8825c','#c9a67c'],w:'#f1e3cc'},momrabbit:{f:['#9a866d','#c9b59a','#e5d6bf'],w:'#f6efe2'},bunny1:{f:['#95603c','#c98a5e','#e2ae84'],w:'#f8e8d4'},bunny2:{f:['#747886','#a3a6b2','#c6c9d2'],w:'#eceef2'},bunny3:{f:['#9a866d','#c9b59a','#e5d6bf'],w:'#f6efe2'}};
-function rabbitHD(g,b,pt,ch){if(b.act==='sleep'||b.act==='away')return;const a=b.act,kid=ch.look==='kid',C=RBC[ch.id],n=RABBITS.indexOf(ch.id),z=kid?[.66,.6,.52][n-2]:1,run=a==='flee'||a==='play',mv=run||a==='walk',s=stepOf(mv,pt+n*90,run?95:140),i=idle(pt,n*5+11),up=Math.floor(pt/380+n*.5)%2,fr=['farm','eat','berries'].includes(a)?up:0,back=a==='flee',L=LEG[s];
-  sprite(g,'rab'+[ch.id,a,s,i.blink,i.br,i.ear,fr,!!b.flip],b.x,b.y,[-12,-18,13,5],q=>{const y0=9-9*z,v=(x,y)=>[x*z,y*z+y0],E2=(x,y,rx,ry,c)=>q.ell(...v(x,y),Math.max(.8,rx*z),Math.max(.8,ry*z),c),Li=(x0,y1,x2,y3,t,c)=>q.line(...v(x0,y1),...v(x2,y3),Math.max(2.2,t*z),c),hop=mv&&(s===2||s===4)?(run?-5:-3):0,bo=hop||(mv?0:i.br*.6),lean=run?3:0,lo=a==='drink'||a==='farm'?4:0;q.shadow(0,9,13*z,4*z);
+function rabbitHD(g,b,pt,ch){if(b.act==='sleep'||b.act==='away')return;const a0=b.act,a={clear:'farm',weed:'farm',sow:'berries',pick:'berries'}[a0]||a0,kid=ch.look==='kid',C=RBC[ch.id],n=RABBITS.indexOf(ch.id),z=kid?[.66,.6,.52][n-2]:1,run=a==='flee'||a==='play',mv=run||a==='walk'||a==='carry',s=stepOf(mv,pt+n*90,run?95:140),i=idle(pt,n*5+11),up=Math.floor(pt/380+n*.5)%2,fr=['farm','eat','berries'].includes(a)?up:0,back=a==='flee',L=LEG[s];
+  sprite(g,'rab'+[ch.id,a,b.cargo&&b.cargo[0],s,i.blink,i.br,i.ear,fr,!!b.flip],b.x,b.y,[-12,-18,13,5],q=>{const y0=9-9*z,v=(x,y)=>[x*z,y*z+y0],E2=(x,y,rx,ry,c)=>q.ell(...v(x,y),Math.max(.8,rx*z),Math.max(.8,ry*z),c),Li=(x0,y1,x2,y3,t,c)=>q.line(...v(x0,y1),...v(x2,y3),Math.max(2.2,t*z),c),hop=mv&&(s===2||s===4)?(run?-5:-3):0,bo=hop||(mv?0:i.br*.6),lean=run?3:0,lo=a==='drink'||a==='farm'?4:0;q.shadow(0,9,13*z,4*z);
     E2(-9,2+bo,3.6,3.6,C.w); // the tail
     E2(-3+L[2],8+hop*.5+L[3],6,2.4,C.f[0]);E2(3+L[0],8+hop*.5+L[1],6,2.4,C.f[0]);
     E2(-1,0+bo,8,8,furM(-1*z,bo*z+y0,8*z,8*z,C.f));E2(1+lean*.5,-7+bo+lo*.4,6,7.6,furM((1+lean*.5)*z,(-7+bo)*z+y0,6*z,7.6*z,C.f));E2(4+lean*.5,-4+bo+lo*.4,3.2,6.6,C.w);
@@ -1371,6 +1439,8 @@ function rabbitHD(g,b,pt,ch){if(b.act==='sleep'||b.act==='away')return;const a=b
     else if(a==='eat'){Li(1,-9+bo,9,-11+bo-fr,3,C.f[1]);const [cx,cy]=v(12,-12+bo-fr);q.poly([[cx-4,cy+3],[cx+3,cy-3],[cx+4,cy]],'#ee7c22');q.rect(cx-5,cy+3,2,2,'#5aa35c')}
     else if(a==='berries'){Li(1,-9,11,-8-fr*5,3,C.f[1]);E2(12,-9-fr*5,1.8,1.8,'#4a3a9a')}
     else if(a==='watch'){Li(1,-10+bo,10,-19+bo,3,C.f[1])}
+    else if(a==='water'){Li(1,-9,10,-9,3,C.f[1]);const [cx,cy]=v(14,-9).map(Math.round);q.rect(cx-4,cy-3,8,8,MT.stone[3]);q.rect(cx-4,cy-3,8,1,MT.stone[5]);q.line(cx+3,cy+3,cx+8,cy-1+fr,2,MT.stone[2]);for(let i=0;i<4;i++)q.put(cx+9+i%2*2,cy+3+i*3+fr,'#9fcdf0')}
+    else if(a==='carry'||a==='drop'){Li(1,-9+bo,9,-7+bo,3,C.f[1]);const [cx,cy]=v(10,-7+bo).map(Math.round),bc=b.cargo&&b.cargo[0]==='berry';for(let i=0;i<4;i++){q.ell(cx-5+i*4,cy-4-(i&1)*2,2.6,2.6,bc?'#d8323a':i&1?'#5fa64a':'#ee7c22')}q.rect(cx-8,cy-2,17,8,planksM(MT.pale,3));q.rect(cx-8,cy-2,17,1,MT.wood[1])}
     else{Li(-1,-9+bo+lo*.4,1+L[2]*.5,-3+bo+lo*.4,3,C.f[0]);Li(3+lean*.5,-9+bo+lo*.4,7+L[0]*.6,-4+bo+lo*.4,3,C.f[1])}},{flip:b.flip});
   if(a==='flee'&&(ch.id==='dadrabbit'||ch.id==='bunny1'))speech(g,b.x+4,b.y-20*z,ch.id==='dadrabbit'?['HELP!']:['AAAA!']);if(a==='drink')ripple(g,b.x+(b.flip?-7:7),b.y+2,pt)}
 const carrotStage=t=>cl(Math.floor((t-ARR[1].t)/(2*864e5)),0,3);
@@ -1382,6 +1452,38 @@ function rabbitCampHD(g,st,t,pt,season){const A=ARR[1];if(!A||t<A.t)return;const
   tentHD(g,...RC.tent,RTENT,'R'+(win?'winter':''));
   sprite(g,'rbundle',RC.tent[0]+17,RC.tent[1]+7,[-6,-8,6,4],q=>{q.shadow(0,7,11,3);q.ell(0,1,9,7,(X,Y)=>((X>>2)+(Y>>2))&1?'#d8483a':'#f7e6bb');q.poly([[-3,-5],[-7,-12],[1,-7],[7,-12],[4,-5]],'#c83a2a')});
   if(present(t).filter(c=>c.family==='rabbit').every(c=>pos[c.id]&&pos[c.id].act==='sleep'))sleepZ(g,RC.tent[0]+8,RC.tent[1]-16,pt)}
+/* ---------- the fields ----------
+   cropHD draws one plant with its foot at (x,y): k = 0 seed, 1 sprout, 2 young, 3 big, 4 ripe; s = size (1 on the map, 3 on the card) */
+function cropHD(q,id,x,y,k,s){const G2=MT.green2,B=(dx,dy,w,h,c)=>q.rect(Math.round(x+dx*s),Math.round(y+dy*s),Math.max(1,Math.round(w*s)),Math.max(1,Math.round(h*s)),c),O=(dx,dy,rx,ry,c)=>q.ell(x+dx*s,y+dy*s,rx*s,ry*s,c),L=(a,b,c,d,col)=>q.line(x+a*s,y+b*s,x+c*s,y+d*s,s,col);
+  const ball=(dx,dy,r,rp)=>q.ell(x+dx*s,y+dy*s,r*s,r*s*.9,(X,Y)=>tone(rp,.6-((X-x-dx*s)+(Y-y-dy*s))/(r*s*3),X,Y,.2));
+  if(!k){B(0,-1,1,1,'#ead9a8');return}if(k===1){B(0,-3,1,3,G2[3]);B(-2,-4,2,1,G2[4]);B(1,-4,2,1,G2[4]);return}
+  const m=k-1; // 1..3
+  if(id==='carrot'){for(const u of [-2,-1,0,1,2]){L(0,0,u*(1+m*.5),-3-m*2.2+Math.abs(u),u&1?G2[2]:G2[4])}if(k>3){B(-1.5,-1,4,4,'#ee7c22');B(-1.5,-1,1,4,'#f8a850');B(-.5,3,2,1,'#c85a14')}}
+  else if(id==='lettuce'){ball(0,-1-m,1.6+m*1.3,ramp('#4f8a34 #6fae3e #97cc50 #c2e67a'));if(k>2){B(-1,-2-m,1,2,'#e2f4a8');B(1,-3-m,1,2,'#e2f4a8')}}
+  else if(id==='radish'){for(const u of [-1,0,1]){L(0,0,u*3,-3-m*1.4,G2[3]);O(u*3,-4-m*1.4,1.5,1.7,u?G2[2]:G2[4])}if(k>3){O(0,.6,3,2.6,'#d8285a');B(-1.5,-.8,1,1,'#ff9ab8');B(0,3,1,2,'#f7e6ee')}}
+  else if(id==='spinach'){for(const [u,h] of [[-3,-3],[3,-3],[-1.4,-5],[1.6,-5]])O(u*(.6+m*.2),h*(.5+m*.2),1+m*.5,1.2+m*.7,u<0?MT.green2[2]:MT.green2[1]);B(0,-4,1,4,'#8ac06a')}
+  else if(id==='cabbage'){for(const u of [-1,1])O(u*(1.6+m),-1,1.2+m*.7,1.6+m*.4,'#3f7f62');ball(0,-1.6-m*.6,1.5+m*1.2,ramp('#3f7f62 #62a47c #93c89c #c6e6bc'));if(k>3)L(-2,-5,2,-2,'#e4f4d4')}
+  else if(id==='broccoli'){B(-.5,-3-m,2,3+m,'#8ac06a');for(const u of [-1,1])O(u*(2+m*.6),-1.5,1.5+m*.4,1.3,'#3f7f52');if(k>2)for(const [u,h] of [[-2,-5],[2,-5],[0,-7],[0,-5]])O(u,h-m*.4,1+m*.5,1+m*.5,h<-6?'#4f9a48':'#2f7238')}
+  else if(id==='turnip'||id==='winterradish'){for(const u of [-1,0,1]){L(0,0,u*3,-4-m*1.6,G2[3]);O(u*3,-5-m*1.4,1.3,2.2,u?G2[2]:G2[4])}if(k>3){if(id==='turnip'){O(0,.8,3.6,3,'#f7f0e4');B(-3,-1.6,7,2,'#a44a9c');B(-2,-2.4,5,1,'#c878c0')}else{B(-1.5,-1.5,4,6,'#fbf6ea');B(-1.5,-1.5,4,1,'#a8d878');B(1.5,0,1,4,'#d6cdb8')}}}
+  else if(id==='kale'){B(0,-4-m,1,4+m,'#8ac06a');for(const [u,h] of [[-3,-3],[3,-3],[-2,-6],[2,-6],[0,-8]]){O(u*(.6+m*.15),h*(.5+m*.17),1+m*.5,1+m*.6,'#2c6656');B(u*(.6+m*.15)-1,h*(.5+m*.17)-1,1,1,'#6fb09a')}}
+  else if(id==='cucumber'||id==='raspberry'){const c=id==='cucumber';for(const u of [-3,3])B(u,-11,1,11,MT.wood[3]);B(-3,-11,7,1,MT.wood[4]);for(let i=0;i<m*3;i++)O(-3+(i*5)%7,-1-i*1.15,1.7,1.4,i&1?G2[2]:G2[3]);if(k===3)for(const [u,h] of [[-2,-4],[2,-7]])B(u,h,1.4,1.4,c?'#f7d84a':'#ffffff');if(k>3)for(const [u,h] of c?[[-3,-7],[0,-5],[3,-8]]:[[-3,-8],[0,-9],[2,-6],[-1,-4],[3,-3]]){if(c){B(u-.5,h,2,5,'#2f8a3c');B(u-.5,h,1,4,'#8ad86a')}else{O(u,h,1.4,1.5,'#d8286a');B(u-.6,h-1,1,1,'#ff9ac0')}}}
+  else if(id==='zucchini'){for(const [u,h] of [[-3,-3],[3,-3],[0,-5]])O(u*(.6+m*.2),h*(.5+m*.2),1.4+m*.7,1.2+m*.5,u?G2[2]:G2[3]);if(k===3)O(0,-3,1.6,1.4,'#f7c83a');if(k>3){B(-5,0,7,2.4,'#2c6e30');B(-5,0,7,1,'#7cc05a');B(2,0,1.6,2,'#f7c83a')}}
+  else if(id==='strawberry'){for(const [u,h] of [[-3,-1],[3,-1],[-1.6,-3],[1.8,-3]])O(u*(.5+m*.17),h*(.6+m*.15),1+m*.5,1+m*.35,u<0?G2[2]:G2[3]);if(k===3)for(const [u,h] of [[-2,-3],[2,-1]]){B(u,h,2,2,'#ffffff');B(u+.5,h+.5,1,1,'#f7c83a')}if(k>3)for(const [u,h] of [[-3.4,0],[0,1],[3.2,0]]){O(u,h,1.8,2,'#e0282e');B(u-.5,h-2,2,1,G2[4]);B(u-.6,h,1,1,'#ffd8a0')}}}
+const FTREES=/*farmtrees*/[[296,-407,5,0,31],[299,-405,6,0,31],[286,-403,7,0,31],[292,-402,5,0,31],[240,-393,7,0,33],[87,-389,5,1,35],[84,-382,5,1,35],[83,-373,5,1,35],[361,-353,6,0,27],[291,-345,8,0,26],[362,-338,7,2,27],[373,-336,5,2,27],[361,-332,7,2,27],[56,-331,6,2,34],[360,-328,4,2,27],[370,-327,7,2,27],[55,-327,4,2,34],[363,-327,6,2,27],[65,-327,6,2,34],[362,-321,7,2,27],[86,-319,5,1,34],[229,-316,4,0,28],[264,-313,6,0,22],[153,-312,6,2,29],[326,-311,8,0,20],[80,-311,5,1,30],[226,-311,5,0,22],[247,-310,7,0,22],[270,-303,6,0,22],[256,-301,5,0,22],[271,-300,5,0,22],[240,-299,4,0,22],[225,-298,5,0,22],[227,-295,5,0,22],[307,-288,5,1,20],[310,-286,6,1,20],[321,-284,5,1,20],[302,-279,6,1,20],[310,-274,5,1,20],[337,-268,7,0,21],[335,-266,7,0,16],[159,-241,6,0,19],[365,-238,7,0,16],[156,-238,8,0,19],[302,-197,6,0,12],[64,-183,6,2,23],[122,-172,5,1,17],[108,-168,6,1,14],[130,-167,5,1,14],[289,-165,7,0,9],[290,-164,7,0,9],[271,-160,6,0,9],[298,-130,5,3,9],[287,-127,5,3,9],[296,-120,5,3,5],[282,-119,6,3,5],[185,-118,4,3,10],[272,-118,5,3,5],[170,-114,7,0,10],[285,-107,7,2,5],[178,-100,6,2,10],[297,-100,6,2,5],[324,-93,7,1,5],[192,-91,6,2,10],[305,-90,6,2,5],[143,-90,5,3,13],[327,-89,6,1,5],[330,-88,5,1,5],[174,-84,4,2,10],[124,-80,5,0,13],[157,-76,7,0,10],[114,-76,4,0,13],[130,-74,5,0,13],[138,-73,5,3,11],[133,-72,5,0,11],[114,-70,6,1,11],[105,-70,6,1,11],[107,-69,4,1,11],[110,-69,5,1,11],[134,-68,6,3,11],[134,-67,7,0,11],[114,-64,5,0,11],[110,-63,6,0,11],[135,-61,5,3,11],[123,-61,5,0,11],[118,-57,5,0,11],[142,-52,6,3,11],[108,-49,7,0,11],[173,-47,8,0,8],[183,-37,5,0,8],[308,-23,5,2,2],[297,-19,7,2,2],[285,-17,5,2,2],[306,-16,5,2,2],[344,-8,7,3,3],[314,1,6,2,2],[333,2,5,2,3],[330,2,4,3,3],[331,4,6,3,3],[317,6,5,2,2],[344,9,5,3,3],[175,33,6,3,6],[336,38,7,1,1],[175,38,4,3,6],[193,40,4,3,6],[354,44,7,0,1],[343,45,5,0,1],[279,48,6,1,0],[352,51,6,1,1],[332,51,6,1,1],[353,51,6,3,1],[286,53,5,1,0],[333,53,4,0,1],[270,55,7,1,0],[353,55,6,3,1],[340,59,5,3,1],[343,64,6,3,1],[281,66,6,2,0],[280,68,6,2,0],[276,71,5,2,0],[273,73,6,2,0],[273,74,6,2,0],[287,74,5,2,0],[302,80,7,1,0]]/*end*/; // [x, y, radius, kind, plot]: written by ground/build.js
+const cropStage=q=>q.s==='ripe'?4:Math.min(3,Math.floor(q.g/(CROP[q.crop].days*864e5)*3.4));
+function farmHD(g,st,t,season){const win=season==='winter',F=st.farm.plots,S=D.farm.size,Z=S*K,LF=HC.leaf[season],soil=win?HC.snowroad:HC.soil;
+  F.forEach((q,i)=>{const [x,y]=D.farm.plots[i],cx=x+S/2,cy=y+S/2,w=q.s==='clear'?Math.floor(q.w/D.farm.clearWork*6):9,k=q.crop?cropStage(q):-1,wet=q.crop&&st.c-q.wet<50,cl4=q.s==='bare'&&!win?cl(Math.floor((st.c-q.rest)/110),0,3):0;
+    sprite(g,'plot'+[w,q.crop,k,wet?1:0,win,cl4],cx,cy,[-S/2-3,-S/2-7,S/2+3,S/2+3],p=>{const a=-Z/2,b=Z/2;
+      // turned soil in furrows; a plot being cleared fills up from the top
+      const H=w<9?a+(w+.4)/6*Z:b,row=21;for(let Y=a;Y<H;Y++)for(let X=a;X<b;X++){if(w<9&&Y>H-10+vn(X*.12,i,98)*14)continue;const f=((Y-a)%row)/row,ridge=Math.sin(f*Math.PI);p.put(X,Y,tone(soil,(wet?.02:.2)+ridge*.4+(vn(X*.3,Y*.3,94)-.5)*.35,X,Y,.5))}
+      if(w<9){stakes(p,a+1,a+4,b-2,b-1);for(let n=0;n<4;n++)if(H<b-14)boulder(p,a+20+n*27,H+8+(n&1)*5,5,4);return}
+      if(k>=0)for(let r=0;r<6;r++)for(let c=0;c<8;c++)cropHD(p,q.crop,a+10+c*15+(r&1)*2,a+14+r*20,k,k>1?1.6:1.2);
+      else if(cl4)for(let n=0;n<cl4*330;n++){const X=a+6+hh(n,1,97)*(Z-12)|0,Y=a+6+hh(n,2,97)*(Z-12)|0,G3=MT.green2[1+(hh(n,3,97)*3|0)];p.rect(X-1,Y,3,1,G3);p.rect(X,Y-1,1,3,G3);if(cl4>1&&n%14===0){p.rect(X,Y-3,2,2,n%28?'#f7f2e8':'#e8a0c8')}}
+      else if(q.last&&!win)for(let n=0;n<26;n++)p.rect(a+6+hh(n,i,99)*(Z-12)|0,a+6+hh(i,n,99)*(Z-12)|0,2,1,MT.pale[2+(n&1)]);
+      // low log edge, posts in the corners
+      for(const Y of [a-1,b-3])p.rect(a,Y,Z,4,(X,V)=>tone(MT.wood,.75-(V-Y)*.2+(vn(X*.1,Y,72)-.5)*.3,X,V,.2));for(const X of [a-1,b-3])p.rect(X,a,4,Z,(U,V)=>tone(MT.wood,.7-(U-X)*.18+(vn(V*.1,X,72)-.5)*.3,U,V,.2));for(const X of [a-3,b-4])for(const Y of [a-6,b-8])POST(p,X,Y,12,7);if(win)p.snow(a,b,a-6,a+4,2)})});
+  for(const [x,y,r,kd,i] of FTREES){const q=F[i];if(q&&(q.s!=='clear'||hh(x,y,57)<q.w/D.farm.clearWork))continue;farmTree(g,x,y,r,season,kd,LF)}}
+function farmTree(g,x,y,r,season,kd,LF){const b=Math.ceil(r*1.6)+2,v=(x*7+y)%6;sprite(g,'ftree'+[r,season,kd,v],x,y,[-b,-b,b,b],q=>{const pal=season==='winter'||!kd?LF:kd===1&&season==='spring'?HC.pink:kd===2?LF.map(c=>[c[0]*.72,c[1]*.82,c[2]*.86]):LF.map(c=>[Math.min(255,c[0]*1.2+8),Math.min(255,c[1]*1.1+6),c[2]]);treeHD((X,Y,c)=>q.put(X,Y,c),()=>{},0,0,r*K,pal,season,v*31+3);q.shadow(r*K*.3,r*K*.45,r*K,r*K*.8)},{plain:1})}
 const folkHD=(g,id,p,pt)=>id==='fox'?foxHD(g,p,pt):id==='nutley'?nutleyHD(g,p,pt):CH[id].family==='rabbit'?rabbitHD(g,p,pt,CH[id]):badgerHD(g,p,pt,CH[id]);
 function lionHD(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3;let x,dir,mv;if(f<.4){x=30+f/.4*110;dir=1;mv=1}else if(f<.62){x=140;dir=f<.58?1:-1;mv=0}else{x=140-(f-.62)/.38*110;dir=-1;mv=1}
   const s=stepOf(mv,t,170),L=LEG[s],i=idle(t,9);sprite(g,'lion'+[s,i.blink,i.sway,dir],x,46,[-17,-13,17,7],q=>{q.shadow(0,12,24,5);q.line(-20,-2,-31,-6+i.sway,3,'#c89a5a');q.ell(-32,-8+i.sway,3.4,3.8,'#7a3f1c');
@@ -1530,6 +1632,11 @@ const FRONT={
     shirt(334,34,48,'#e8b03a','#c08422');shirt(398,30,56,'#f08ab8','#c8648f');shirt(456,20,30,'#6aa9dd','#4680b4');shirt(504,16,25,'#7fc05e','#569640');
     q.shadow(440,293,66,6);for(const x of [392,486]){q.rect(x-15,270,31,22,planksM(MT.wood,6));q.ell(x,270,15,5,MT.pale[3]);q.ell(x,270,9,3,MT.pale[1]);q.ell(x,270,6,2,MT.pale[3])}
     lantern(q,268,280,1);feet(q,314,372,293,c.win);feet(q,508,556,293,c.win);if(c.win)q.snow(376,502,262,270,3)}],
+  farm:(st,c)=>{const G=st.farm.plots.filter(q=>q.crop),L=(G.length?G:[null]).slice(0,3),key=L.map(q=>q&&[q.crop,cropStage(q)]);return[[key],q=>{const n=L.length,w=560/n;
+    L.forEach((f,i)=>{const X0=20+i*w,X1=X0+w-16;q.shadow((X0+X1)/2,322,(X1-X0)/2,6);q.poly([[X0+16,226],[X1-16,226],[X1,320],[X0,320]],(X,Y)=>tone(c.win?HC.snowroad:HC.soil,.25+Math.sin(((Y-226)%31)/31*Math.PI)*.4+(vn(X*.15,Y*.15,94)-.5)*.35,X,Y,.4));q.rect(X0,319,X1-X0,6,logsM(MT.wood,6));
+      if(!f)return;const m=n>2?4:n>1?6:11;for(let r=0;r<3;r++)for(let k=0;k<m;k++)cropHD(q,f.crop,X0+30-r*7+k*(X1-X0-58+r*14)/(m-1),250+r*31,f?cropStage(f):0,3);
+      const s=CROP[f.crop].name.toUpperCase(),W=s.length*8+12,x=(X0+X1)/2;beam(q,x-3,196,34,6);signHD(q,Math.round(x-W/2),178,W,22,s,'#2a1a10',2)});
+    if(!G.length){beam(q,297,196,34,6);signHD(q,210,170,180,28,'NEW FIELD','#2a1a10',3)}feet(q,20,580,324,c.win)}]},
   rabbitcamp:(st,c)=>{const k=carrotStage(TT);return[[k],q=>{tentBig(q,190,290,RTENT,c.win);
     // the bundle they ran with, and the new carrot bed
     q.shadow(318,293,24,5);q.ell(318,276,22,17,(X,Y)=>((X>>3)+(Y>>3))&1?'#d8483a':'#f7e6bb');q.poly([[311,262],[300,246],[319,257],[337,245],[326,262]],'#c83a2a');
@@ -1701,10 +1808,10 @@ function frame(){
   const inCab=st.lv.camp>=2&&n.act==='sleep',cpr=activeProject(st,t),nap=n.act==='nap'||(n.act==='sleep'&&!inCab),cabP=cpr&&cpr.place==='camp'?st.prog/cpr.wood:0,voting=VOTE&&t>=VOTE.t&&t<VOTE.t1;
   HARDHAT=!!(n&&n.act==='inspect'&&hardHatSite(st));
   const folk=Object.entries(pos).filter(([,p])=>p.x>0).sort((a,b)=>a[1].y-b[1].y);
-  if(CLASSIC){slotTrees(ctx,st,t,P);oakview(ctx);depot(ctx,st);court(ctx,st,pt);northCamp(ctx,st,t,pt);rabbitCampHD(ctx,st,t,pt,season);townWell(ctx,st,t,pt);if(voting)ballot(ctx,pt);
+  if(CLASSIC){slotTrees(ctx,st,t,P);oakview(ctx);depot(ctx,st);court(ctx,st,pt);northCamp(ctx,st,t,pt);farmHD(ctx,st,t,season);rabbitCampHD(ctx,st,t,pt,season);townWell(ctx,st,t,pt);if(voting)ballot(ctx,pt);
     camp(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cabP);campfire(ctx,pt,isNight(t));hammock(ctx,pt,nap,P);
     for(const [id,p] of folk)id==='fox'?fox(ctx,p,pt):id==='nutley'?nutley(ctx,p,pt):CH[id].family==='rabbit'?rabbitHD(ctx,p,pt,CH[id]):badger(ctx,p,pt,CH[id]);lionCameo(ctx,t);sign(ctx)}
-  else{ctx.imageSmoothingEnabled=z<K;slotTreesHD(ctx,st,t,season);oakviewHD(ctx);depotHD(ctx,st,season);courtHD(ctx,st,t,pt,season);northCampHD(ctx,st,t,pt,season);wellHD(ctx,st,t,season);workshopHD(ctx,st,t,season);siloHD(ctx,st,t,season);rabbitCampHD(ctx,st,t,pt,season);
+  else{ctx.imageSmoothingEnabled=z<K;farmHD(ctx,st,t,season);slotTreesHD(ctx,st,t,season);oakviewHD(ctx);depotHD(ctx,st,season);courtHD(ctx,st,t,pt,season);northCampHD(ctx,st,t,pt,season);wellHD(ctx,st,t,season);workshopHD(ctx,st,t,season);siloHD(ctx,st,t,season);rabbitCampHD(ctx,st,t,pt,season);
     campHD(ctx,st.lv.camp,f.act==='sleep',inCab,isNight(t),cabP,season,pt);fireHD(ctx,pt,isNight(t));hammockHD(ctx,pt,nap,season);if(voting)ballotHD(ctx);
     for(const [id,p] of folk)folkHD(ctx,id,p,pt);lionHD(ctx,t);bigSignHD(ctx);ctx.imageSmoothingEnabled=false}
   life(ctx,t,pt);
@@ -1729,7 +1836,7 @@ function frame(){
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
 if(location.hash==='#dev'){document.getElementById('tt').style.display=''}
-window.__debug={startFollow:id=>startFollow(id),onTrip,CYC,START,kit:{solid,home:SP.home.nutley,WCELL,WW,WH,W,H,NY,K,HC,SOUTH,LILIES,HERONS,DUCKS,ICE,hh,vn,fbm,tone,ramp,riverX,forestEdge,creekY,lakeIn,revealed,treeHD,hash,cl},paintSpill:(s,rows)=>{let n;const spill={rows},it=buildWorldHD(s,spill);while(!(n=it.next()).done);return{ground:n.value,spill:spill.img,trees:spill.trees}},tiles,paintGround:s=>{let n;const it=buildWorldHD(s);while(!(n=it.next()).done);return n.value},cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
+window.__debug={startFollow:id=>startFollow(id),onTrip,CYC,START,kit:{solid,home:SP.home.nutley,WCELL,WW,WH,W,H,NY,K,HC,SOUTH,LILIES,HERONS,DUCKS,ICE,hh,vn,fbm,tone,ramp,riverX,forestEdge,creekY,lakeIn,revealed,treeHD,hash,cl},paintSpill:(s,rows)=>{let n;const spill={rows},it=buildWorldHD(s,spill);while(!(n=it.next()).done);return{ground:n.value,spill:spill.img,trees:spill.trees,farm:spill.farm}},tiles,paintGround:s=>{let n;const it=buildWorldHD(s);while(!(n=it.next()).done);return n.value},cam,setCam:(x,y,z)=>{cam.x=x;cam.y=y;cam.z=z},setOffset:d=>{offsetDays=d},tap,stateAt,where,nowT,pos:()=>pos};
 }
 </script>
 <script>
