@@ -169,11 +169,10 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
   "startProgress": 12,
   "foxWork": { "shifts": [[8, 12], [14, 18]], "chopEvery": 2, "note": "Energy: the fox only chops in two shifts a day and rests between swings." },
   "logistics": { "since": "2026-12-24T18:00:00Z", "handLogs": 2, "handStones": 1, "cart": 5, "note": "Logs and stones go to the depot first. The fox carries them from there to the building site: by hand until the workshop makes a hand cart." },
-  "silo": { "cap": 200, "share": 50, "fishPerTrip": 0.4, "mushroomLoad": 5, "note": "One store for all food. The fox brings fish, Mom Badger carts her mushrooms down, Nutley's acorns live here too. Whoever eats in town takes it from here. share = most fish, and most mushrooms, it takes, so the acorn harvest still fits." },
+  "silo": { "cap": 200, "share": { "fish": 30, "mushroom": 30, "acorn": 65 }, "fishPerTrip": 0.4, "mushroomLoad": 5, "note": "One store for all food. The fox brings fish, Mom Badger carts her mushrooms down, Nutley's acorns live here too. Whoever eats in town takes it from here. share = the most it takes of each, so nothing crowds out the rest; vegetables and berries have their share under farm." },
   "farm": { "since": "2026-12-26T05:00:00Z", "startTiles": 50, "patchStart": 10, "digWork": 2, "perSpell": 3, "dryGrowth": 0.5, "weedDays": 2, "weedGrowth": 0.85, "reserveDays": 8, "spare": 1.25, "wildBerriesPerDay": 1, "share": { "veg": 55, "berry": 20 },
     "note": "The farm is made of small square tiles of soil, one plant on each. One tile gives `yield` portions at every harvest, after the seed for the next sowing is taken off; slow crops give more. A new tile is dug (digWork spells of work) only when the residents need more than the open tiles give, spare = the reserve on top; the farm starts with startTiles, patchStart in each patch. Sowing and picking go tile by tile (perSpell tiles in one spell of work), watering and weeding patch by patch. Dry soil slows growth to dryGrowth, a patch that nobody weeded for weedDays to weedGrowth. The rabbits decide what to sow from the season and from what the town runs short of. Where the tiles lie: see farmMap() in the code.",
     "news": "The rabbits asked for some land for carrots. They got everything from the village to the badgers' camp, and started with one corner.",
-    "eats": { "dadrabbit": { "veg": 1.4, "berry": 0.6 }, "momrabbit": { "veg": 1.4, "berry": 0.6 }, "bunny1": { "veg": 0.7, "berry": 0.3 }, "bunny2": { "veg": 0.7, "berry": 0.3 }, "bunny3": { "veg": 0.7, "berry": 0.3 }, "fox": { "berry": 2 } },
     "crops": [
       {"id": "lettuce", "name": "lettuce", "kind": "veg", "seasons": ["spring"], "days": 2, "yield": 1, "liked": 1},
       {"id": "carrot", "name": "carrots", "kind": "veg", "seasons": ["spring", "summer"], "days": 4, "yield": 1, "liked": 2},
@@ -189,6 +188,11 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
       {"id": "strawberry", "name": "strawberries", "kind": "berry", "seasons": ["spring"], "days": 5, "yield": 1, "liked": 1},
       {"id": "raspberry", "name": "raspberries", "kind": "berry", "seasons": ["summer"], "days": 15, "yield": 3, "liked": 1}
     ] },
+  "food": { "note": "Since farm.since every meal is taken from a real stock. eats = portions a day for each resident; whoever eats more often takes smaller bites. instead = what is eaten when that food is gone, in this order; fox = his own list. Before the first harvest nobody counts as hungry: they still find something outside.",
+    "eats": { "nutley": { "acorn": 2 }, "fox": { "berry": 2, "fish": 1 }, "dadrabbit": { "veg": 1.4, "berry": 0.6 }, "momrabbit": { "veg": 1.4, "berry": 0.6 }, "bunny1": { "veg": 0.7, "berry": 0.3 }, "bunny2": { "veg": 0.7, "berry": 0.3 }, "bunny3": { "veg": 0.7, "berry": 0.3 }, "dadbadger": { "worm": 6, "mushroom": 1 }, "mombadger": { "worm": 6, "mushroom": 1 }, "kid1": { "worm": 3, "mushroom": 0.5 }, "kid2": { "worm": 3, "mushroom": 0.5 } },
+    "instead": { "acorn": ["carrot", "veg", "berry"], "veg": ["berry"], "berry": ["veg"], "fish": ["berry", "veg"], "mushroom": ["worm"], "worm": ["mushroom"], "fox": { "berry": ["fish", "veg"], "fish": ["berry", "veg"] } },
+    "diet": { "nutley": "Acorns. Carrots when the acorns are gone, and he complains" },
+    "first": "No acorns before autumn, so Nutley ate a carrot. He calls it a long orange acorn." },
   "firewood": { "hour": 21, "logs": 2, "winterLogs": 4 },
   "projects": [
     { "place": "court", "level": 1, "wood": 30, "news": "Courthouse built! Decision #1: NOBODY EATS ANYBODY." },
@@ -216,7 +220,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "id": "rabbitcamp", "name": "Rabbit family's camp", "purpose": "A patched tent and a brand new carrot bed. The rabbits ran into town at night and stayed. Somebody always keeps one ear up.", "runBy": "Mom & Dad Rabbit", "box": [303, 289, 56, 34], "level": 1, "since": "2026-12-24T20:00:00Z" },
     { "id": "farm", "name": "The Farm", "purpose": "One day everything between the village and the badgers' camp will be fields. The rabbits opened the first corner and decide what to sow: whatever fits the season and the town is short of.", "runBy": "The rabbit family (they opened the first part)", "box": [276, -22, 98, 98], "level": 1, "since": "2026-12-26T05:00:00Z" },
     { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "Nobody yet (the fox borrows it)", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
-    { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
+    { "id": "silo", "name": "Food Silo", "purpose": "All the food of the town in one place: the farm's harvest, fish, mushrooms and acorns. It stands on stone feet, so it stays dry.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
     { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
@@ -588,7 +592,7 @@ function plan(id,c,st){
 function badgerPlan(ch,c,st,t){const h=townHour(t);if(!(h>=ch.awake[0]||h<ch.awake[1]))return'sleep';
   if(c%ch.drinkEvery===1)return'drink';if(c%ch.eatEvery===3)return'eat';
   if(ch.id==='dadbadger')return st.cart>=D.stone.cart?(stoneHome(st,t)?'haulhome':'haul'):'quarry';
-  if(ch.id==='mombadger'&&st.progs&&st.lv.silo>=1&&st.mush>=D.silo.mushroomLoad&&st.siloMush+D.silo.mushroomLoad<=D.silo.share&&foodSum(st)+D.silo.mushroomLoad<=D.silo.cap)return'foodhaul';
+  if(ch.id==='mombadger'&&st.progs&&st.lv.silo>=1&&st.mush>=D.silo.mushroomLoad&&st.siloMush+D.silo.mushroomLoad<=D.silo.share.mushroom&&foodSum(st)+D.silo.mushroomLoad<=D.silo.cap)return'foodhaul';
   if(ch.id==='mombadger')return hash(c,93)<.3?'mushroom':'worms';
   return'play'}
 
@@ -602,17 +606,17 @@ function rabbitPlan(ch,c,t){const S=D.seasons[seasonOf(t)],h=townHour(t);if(h<ch
 const FARM=TS(D.farm.since),CROP={};D.farm.crops.forEach(k=>CROP[k.id]=k);
 const seasonLeft=t=>SD-(Math.max(0,dayOf(t)-1)%SD+((t-START)/864e5%1));
 /* what is eaten a day; without a berry crop in this season the rabbits eat vegetables instead, and the fox eats fish */
-function farmNeed(t){const n={veg:0,berry:0},noBerry=!D.farm.crops.some(k=>k.kind==='berry'&&k.seasons.includes(seasonOf(t)));for(const ch of present(t)){const e=D.farm.eats[ch.id];if(!e)continue;n.veg+=e.veg||0;if(!noBerry)n.berry+=e.berry||0;else if(e.veg)n.veg+=e.berry||0}return n}
+function farmNeed(t,st){const n={veg:0,berry:0},noBerry=!D.farm.crops.some(k=>k.kind==='berry'&&k.seasons.includes(seasonOf(t)));for(const ch of present(t)){const e=D.food.eats[ch.id];if(!e)continue;n.veg+=(e.veg||0)+(e.acorn&&st.acorns<e.acorn*5?e.acorn:0);if(!noBerry)n.berry+=e.berry||0;else if(e.veg)n.veg+=e.berry||0}return n}
 /* tiles the residents need: a vegetable takes about 4 days, a berry about 5 per portion */
-function tilesNeeded(t){let v=0,b=-D.farm.wildBerriesPerDay;for(const ch of present(t)){const e=D.farm.eats[ch.id]||{};v+=e.veg||0;b+=e.berry||0}return Math.min(farmMap().seq.length,Math.max(D.farm.startTiles,Math.ceil(v*D.farm.spare*4)+Math.ceil(Math.max(0,b)*D.farm.spare*5)))}
+function tilesNeeded(t){let v=0,b=-D.farm.wildBerriesPerDay;for(const ch of present(t)){const e=D.food.eats[ch.id]||{};v+=(e.veg||0)+(e.acorn||0);b+=e.berry||0}return Math.min(farmMap().seq.length,Math.max(D.farm.startTiles,Math.ceil(v*D.farm.spare*4)+Math.ceil(Math.max(0,b)*D.farm.spare*5)))}
 const GROUPS={carrot:'root',radish:'root',turnip:'root',winterradish:'root',lettuce:'leaf',spinach:'leaf',cabbage:'leaf',broccoli:'leaf',kale:'leaf',cucumber:'fruit',zucchini:'fruit',strawberry:'berry',raspberry:'berry'};
 /* patches side by side: there the same kind of product is sown, so the farm reads in groups */
 const nextTo=(a,b)=>{const P=farmMap().patches[a].box,Q=farmMap().patches[b].box;return a!==b&&P[0]<Q[2]+12&&Q[0]<P[2]+12&&P[1]<Q[3]+12&&Q[1]<P[3]+12};
 /* what to sow in patch q now; null = nothing is needed, the soil rests */
-function chooseCrop(st,t,q){const F=st.farm,n=farmNeed(t),s=seasonOf(t),nx=SEASONS[(SEASONS.indexOf(s)+1)%4],left=seasonLeft(t);let best=null,top=0;
+function chooseCrop(st,t,q){const F=st.farm,n=farmNeed(t,st),s=seasonOf(t),nx=SEASONS[(SEASONS.indexOf(s)+1)%4],left=seasonLeft(t);let best=null,top=0;
   for(const kind of ['veg','berry']){if(!n[kind])continue;const coming=F.plots.reduce((a,p)=>a+(p.crop&&CROP[p.crop].kind===kind?(p.sow?p.n:p.g.filter(g=>g>=0).length)*CROP[p.crop].yield:0),0),want=Math.min(n[kind]*D.farm.reserveDays*(left<9?1.4:1),D.farm.share[kind]),short=(want-F[kind]-coming)/n[kind];if(short<=0)continue;
     for(const k of D.farm.crops){if(k.kind!==kind||!k.seasons.includes(s)||k.days+1>left+(k.seasons.includes(nx)?SD:0))continue;
-      const score=100*short+k.liked-3*F.plots.filter(p=>p.crop===k.id).length-2*(q.last===k.id)-1.5*F.sown.slice(-3).filter(x=>x===k.id).length+(F[kind]<n[kind]*2?6/k.days:0)+(F.plots.some((p,j)=>p.crop&&GROUPS[p.crop]===GROUPS[k.id]&&nextTo(j,F.plots.indexOf(q)))?4:0)+500;if(score>top){top=score;best=k.id}}}
+      const score=100*short+k.liked-3*F.plots.filter(p=>p.crop===k.id).length-2*(q.last===k.id)-1.5*F.sown.slice(-3).filter(x=>x===k.id).length+(F[kind]<n[kind]*2?6/k.days:0)+(F.plots.some((p,j)=>p.crop&&GROUPS[p.crop]===GROUPS[k.id]&&nextTo(j,F.plots.indexOf(q)))?4:0)+(k.id==='carrot'&&st.acorns<10&&(F.items.carrot||0)<10?4:0)+500;if(score>top){top=score;best=k.id}}}
   return best}
 /* A patch q: n = open tiles, g = for each of them how long its plant has grown (-1 = bare), crop = what grows there, sow = still being sown.
    The most urgent job: a = the tiles it is about. Picking and sowing go tile by tile, water and weeds patch by patch. `mom`: Mom Rabbit helps with the harvest only, from the other end */
@@ -623,22 +627,40 @@ function farmJob(st,t,mom){const F=st.farm;if(!F||t<FARM)return null;const C=D.f
   if(i>=0){const q=F.plots[i];return{k:'sow',i,crop:q.crop,a:q.g.map((g,j)=>j).filter(j=>q.g[j]<0).slice(0,C.perSpell)}}
   i=F.plots.findIndex(q=>q.crop&&st.c-q.wet>dry);if(i>=0)return{k:'water',i};if(dig)return{k:'clear',i:farmMap().seq[F.open].k};
   let best=-1;F.plots.forEach((q,k)=>{if(q.crop&&!q.g.every(g=>g<0||isRipe(q,g))&&(best<0||q.weed<F.plots[best].weed))best=k});return best>=0?{k:'weed',i:best}:null}
-const farmStore=(st,kind,n)=>{const k=Math.max(0,Math.min(n,D.farm.share[kind]-st.farm[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));st.farm[kind]+=k;return k};
+const farmStore=(st,kind,n,id)=>{const F=st.farm,k=Math.max(0,Math.min(n,D.farm.share[kind]-F[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));F[kind]+=k;F.items[id]=(F.items[id]||0)+k;tally(st,'in',kind,k);return k};
+/* ---------- the pantry (from D.farm.since): what comes in and who eats what ---------- */
+const FOODS=['veg','berry','acorn','fish','mushroom','worm'],FOODNAME={veg:'Vegetables',berry:'Berries',acorn:'Acorns',fish:'Fish',mushroom:'Mushrooms',worm:'Worms'};
+const foodName=id=>CROP[id]?CROP[id].name:id==='wild'?'wild berries':FOODNAME[id]?FOODNAME[id].toLowerCase():id;
+const tally=(st,dir,kind,n)=>{const o=st.food[dir];o[kind]=(o[kind]||0)+n},itemKind=id=>CROP[id]?CROP[id].kind:id==='wild'?'berry':id;
+const stockOf=(st,k)=>k==='acorn'?st.acorns:k==='fish'?st.fish:k==='mushroom'?st.mush+st.siloMush:k==='worm'?st.worms:k==='veg'||k==='berry'?st.farm[k]:st.farm.items[k]||0;
+/* take up to n portions of k (a kind of food, or one crop); returns how much there was. Of a kind, the crop with the biggest pile goes first */
+function takeFood(st,k,n,who){const F=st.farm,kind=itemKind(k),got=Math.min(n,stockOf(st,k));if(got<=1e-6)return 0;let ate=k;
+  if(k==='acorn')st.acorns-=got;else if(k==='fish')st.fish-=got;else if(k==='worm')st.worms-=got;else if(k==='mushroom'){const a=Math.min(got,st.mush);st.mush-=a;st.siloMush-=got-a}
+  else{let left=got;const ids=k===kind?Object.keys(F.items).filter(i=>itemKind(i)===kind).sort((a,b)=>F.items[b]-F.items[a]):[k];ate=ids[0];for(const i of ids){const e=Math.min(left,F.items[i]);F.items[i]-=e;left-=e;if(F.items[i]<1e-6)delete F.items[i]}F[kind]=Math.max(0,F[kind]-got)}
+  tally(st,'out',kind,got);who.ate=ate;return got}
+const insteadOf=(id,k)=>(id==='fox'&&D.food.instead.fox[k])||D.food.instead[k]||[];
+/* what somebody would eat now: the first food on the list that is there */
+function nextFood(st,id){for(const k of Object.keys(D.food.eats[id]||{}))for(const f of [k,...insteadOf(id,k)])if(stockOf(st,f)>.05)return CROP[f]||itemKind(f)!==f||(f!=='veg'&&f!=='berry')?f:Object.keys(st.farm.items).filter(i=>itemKind(i)===f).sort((a,b)=>st.farm.items[b]-st.farm.items[a])[0];return null}
+/* one meal: the share of the day since the last one */
+function meal(st,ch,t,c){const e=D.food.eats[ch.id],L=st.last[ch.id];if(!e)return;const part=Math.min(144,c-Math.max(L.eat,Math.ceil((FARM-START)/CYC)))/144,had=st.acorns;
+  for(const k in e){let n=e[k]*part;for(const f of [k,...insteadOf(ch.id,k)]){n-=takeFood(st,f,n,L);if(n<1e-6)break;if(f==='acorn'&&had>0){st.acorns=0;st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(st.farm.harvests)st.food.miss+=Math.max(0,n)}
+  if(ch.id==='nutley'&&L.ate==='carrot'&&!st.food.carrot){st.food.carrot=true;st.news.push({c,txt:`${dateOf(t)}: ${D.food.first}`})}}
+function pantryDay(st,t,c){const P=st.food;st.worms=Math.min(D.wormBeds.beds*D.wormBeds.perBed,st.worms+D.wormBeds.beds*D.wormBeds.perBed*D.wormBeds.dailyPct/100/144);
+  if(dayOf(t+CYC)===dayOf(t))return;st.farm.short=P.miss;if(P.miss>1){st.farm.shortDays++;if(c-P.told>1000){P.told=c;st.news.push({c,txt:`${dateOf(t)}: The pantry came up ${Math.round(P.miss)} portion${Math.round(P.miss)===1?'':'s'} short. Everybody looked at Nutley.`})}}P.yIn=P.in;P.yOut=P.out;P.in={};P.out={};P.miss=0}
 function farmWork(st,t,c,mom){const j=farmJob(st,t,mom),F=st.farm;if(!j)return;const q=F.plots[j.i],say=x=>st.news.push({c,txt:`${dateOf(t)}: ${x}`});
   if(j.k==='clear'){if(++F.w>=D.farm.digWork){F.w=0;F.open++;if(!q)F.plots.push({n:1,g:[-1],crop:null,sow:false,wet:c,weed:c,rest:c,last:null});else{q.n++;q.g.push(-1)}const s=D.farm.startTiles;if(F.open===s)say(`The farm is laid out: ${s} squares, dug by one rabbit.`);else if(F.open>s&&F.open%10===0)say(`The farm grew again: ${F.open} squares now. More neighbours, more lunch.`)}}
   else if(j.k==='sow'){if(!q.crop){q.crop=j.crop;q.sow=true;q.wet=q.weed=c;F.sown.push(j.crop);if(F.sown.length===1)say(`First squares sown: ${CROP[j.crop].name}. Nutley asked which one was his.`)}for(const k of j.a)q.g[k]=0;if(q.g.every(g=>g>=0))q.sow=false}
   else if(j.k==='water')q.wet=c;
   else if(j.k==='weed')q.weed=c;
-  else if(j.k==='pick'){const k=CROP[q.crop],got=j.a.length*k.yield;farmStore(st,k.kind,got);F.picked[k.id]=(F.picked[k.id]||0)+j.a.length;if(++F.harvests===1)say(`First harvest: ${got} ${k.name}. Dad Rabbit cried a little.`);for(const i of j.a)q.g[i]=-1;q.sow=false;if(q.g.every(g=>g<0)){q.last=q.crop;q.crop=null;q.rest=c}}}
-function farmStep(st,t,c){if(t<FARM)return;const F=st.farm,h=townHour(t),first=H=>Math.floor(h)===H&&Math.floor(townHour(t-CYC))!==H;
+  else if(j.k==='pick'){const k=CROP[q.crop],got=j.a.length*k.yield;farmStore(st,k.kind,got,k.id);F.picked[k.id]=(F.picked[k.id]||0)+j.a.length;if(++F.harvests===1)say(`First harvest: ${got} ${k.name}. Dad Rabbit cried a little.`);for(const i of j.a)q.g[i]=-1;q.sow=false;if(q.g.every(g=>g<0)){q.last=q.crop;q.crop=null;q.rest=c}}}
+function farmStep(st,t,c){if(t<FARM)return;const F=st.farm;
   for(const q of F.plots)if(q.crop){const d=CYC*(c-q.wet>160?D.farm.dryGrowth:1)*(c-q.weed>D.farm.weedDays*144?D.farm.weedGrowth:1);q.g=q.g.map(g=>g<0?g:g+d)}
-  // supper: what is missing of one kind is made up with the other; before the first harvest they live from what they find
-  if(first(20)&&F.harvests){const n=farmNeed(t);let miss=0;for(const k of ['berry','veg']){const e=Math.min(F[k],n[k]);F[k]-=e;miss+=n[k]-e}for(const k of ['veg','berry']){const e=Math.min(F[k],miss);F[k]-=e;miss-=e}F.short=miss;F.shortDays+=miss>1?1:0}}
+  pantryDay(st,t,c)}
 
 /* ---------- hauling (from D.logistics.since): everything is stored in the depot first, then the fox takes it to the building site ---------- */
 const LOGI=D.logistics?TS(D.logistics.since):Infinity;
-const foodSum=st=>st.fish+st.siloMush+st.acorns+Math.round(st.farm.veg)+Math.round(st.farm.berry);
-const fishHome=(st,c)=>st.lv.silo>=1&&st.fish<D.silo.share&&foodSum(st)<D.silo.cap&&hash(c,98)<D.silo.fishPerTrip;
+const foodSum=st=>Math.round(st.fish)+Math.round(st.siloMush)+Math.round(st.acorns)+Math.round(st.farm.veg)+Math.round(st.farm.berry);
+const fishHome=(st,c)=>st.lv.silo>=1&&st.fish<D.silo.share.fish-.5&&foodSum(st)<D.silo.cap&&hash(c,98)<D.silo.fishPerTrip;
 /* the next load from the depot: by hand 2 logs or 1 stone a trip, with the workshop's cart 5 of anything; several trips fit in one cycle */
 function haulJob(st,t){if(!st.progs||t<LOGI)return null;const cart=st.lv.workshop>=1,L=D.logistics;
   for(const i of eligible(st,t)){const p=D.projects[i],far=p.place==='badgerhouse';
@@ -654,7 +676,7 @@ function chooseTree(st){for(let k=0;k<LOG.length;k++){const i=(st.ptr+k)%LOG.len
 function firstStump(st){return st.trees.findIndex(x=>x.s==='stump')}
 function plantOne(st,t,c){const i=firstStump(st);if(i<0)return;st.trees[i]={s:'sap',pt:t,g:0};st.planted++;st.plants.push(c)}
 function freshState(){const lv={};D.places.forEach(p=>lv[p.id]=p.level);const last={};D.characters.forEach(c=>last[c.id]={drink:0,eat:0});
-  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,farm:{open:0,w:0,plots:[],veg:0,berry:0,sown:[],picked:{},harvests:0,short:0,shortDays:0},last,
+  return{progs:D.projects.map((_,i)=>i?0:(D.startProgress||0)),stoneIn:D.projects.map(()=>0),done:D.projects.map(()=>false),stone:0,cart:0,quarried:0,mush:0,fish:0,siloMush:0,worms:D.wormBeds.beds*D.wormBeds.perBed,food:{in:{},out:{},yIn:{},yOut:{},miss:0,told:-9999,carrot:false},farm:{open:0,w:0,plots:[],items:{},veg:0,berry:0,sown:[],picked:{},harvests:0,short:0,shortDays:0},last,
     c:0,stock:0,cap:D.depotCap[0],pi:0,prog:D.startProgress||0,lv,full:false,logs:0,planted:0,acorns:0,gathered:0,trees:LOG.map(()=>({s:'tree',hp:D.forest.logsPerTree})),ptr:0,chops:[],fells:[],plants:[],noTrees:false,lastNoTree:-999,felled:0,news:[{c:0,txt:'Spring 1 · Year 1: Nutley put up a sign. The fox clapped.'}],wasFull:false}}
 const eligible=(st,t)=>D.projects.map((p,i)=>i).filter(i=>{const p=D.projects[i];return!st.done[i]&&(t<LOGI||st.lv.workshop>=1||p.place==='workshop'||st.progs[i]>0)&&(!p.fromT||t>=p.fromT)&&(!p.after||D.projects.every((q,k)=>q.place!==p.after||st.done[k]))});
 function pickProject(st,t){const e=eligible(st,t);st.pi=e.length?e[0]:D.projects.length;st.prog=st.progs[st.pi]||0}
@@ -670,16 +692,16 @@ function step(st){
   while(st.chops.length&&st.chops[0]<c-144)st.chops.shift();while(st.plants.length&&st.plants[0]<c-144)st.plants.shift();
   if(D.firewood){const fw=D.firewood,hh=townHour(t),prev=townHour(t-CYC);if(Math.floor(hh)===fw.hour&&Math.floor(prev)!==fw.hour){const n=seasonOf(t)==='winter'?fw.winterLogs:fw.logs;st.stock=Math.max(0,st.stock-n);if(st.stock<st.cap*0.75)st.wasFull=false}}
   st.full=st.stock>=st.cap&&(t>=LOGI||woodTarget(st,t)===undefined);
-  for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='fox'&&st.fish>0)st.fish--;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){const k=st.lv.silo>=1?Math.max(0,Math.min(2,D.silo.cap-foodSum(st))):2;st.acorns+=k;st.gathered+=k}
-    if(t>=FARM&&(p==='farm'||p==='help'))farmWork(st,t,c,p==='help');if(p==='berries'&&t>=FARM&&st.farm.harvests&&seasonOf(t)!=='winter'&&hash(c,99)<D.farm.wildBerriesPerDay/16)farmStore(st,'berry',1);
+  for(const ch of D.characters){const p=plan(ch.id,c,st);if(p==='drink')st.last[ch.id].drink=c;if(p==='eat'&&t>=FARM){meal(st,ch,t,c);st.last[ch.id].eat=c}else if(p==='eat'){st.last[ch.id].eat=c;if(ch.id==='fox'&&st.fish>0)st.fish--;if(ch.id==='nutley'&&st.acorns>0){st.acorns--;if(!st.acorns)st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(p==='gather'){const k=Math.max(0,Math.min(2,t>=FARM?D.silo.share.acorn-st.acorns:2,st.lv.silo>=1?D.silo.cap-foodSum(st):2));st.acorns+=k;st.gathered+=k;tally(st,'in','acorn',k)}
+    if(t>=FARM&&(p==='farm'||p==='help'))farmWork(st,t,c,p==='help');if(p==='berries'&&t>=FARM&&st.farm.harvests&&seasonOf(t)!=='winter'&&hash(c,99)<D.farm.wildBerriesPerDay/16)farmStore(st,'berry',1,'wild');
     if(p==='quarry'&&hash(c,91)<D.stone.perNight/60)st.cart++;
     if(p==='haulhome'){const j=stoneHome(st,t),k=Math.min(st.cart,D.projects[j.i].stone-st.stoneIn[j.i]);st.stoneIn[j.i]+=k;st.quarried+=k;st.cart-=k;finishProjects(st,t,c)}
-    if(p==='foodhaul'){const k=Math.min(st.mush,D.stone.cart*2,D.silo.share-st.siloMush,D.silo.cap-foodSum(st));st.mush-=k;st.siloMush+=k}
+    if(p==='foodhaul'){const k=Math.min(st.mush,D.stone.cart*2,D.silo.share.mushroom-st.siloMush,D.silo.cap-foodSum(st));st.mush-=k;st.siloMush+=k}
     if(p==='haul'){st.stone+=st.cart;st.quarried+=st.cart;st.cart=0}
-    if(p==='mushroom'&&hash(c,94)<D.mushrooms.perNight/18&&st.mush<D.mushrooms.chestCap)st.mush++;
+    if(p==='mushroom'&&hash(c,94)<D.mushrooms.perNight/18&&st.mush<D.mushrooms.chestCap){st.mush++;tally(st,'in','mushroom',1)}
     if(ch.id==='fox'){
       if(p==='deliver'){const j=haulJob(st,t);if(j.what==='log'){st.stock-=j.n;st.progs[j.i]+=j.n}else{st.stone-=j.n;st.stoneIn[j.i]+=j.n}if(st.stock<st.cap*.75)st.wasFull=false;finishProjects(st,t,c)}
-      if(p==='fish'&&fishHome(st,c))st.fish++;
+      if(p==='fish'&&fishHome(st,c)){st.fish++;tally(st,'in','fish',1)}
       if(p==='chop'){const ti=chooseTree(st);st.ptr=ti;st.trees[ti].hp--;st.chops.push(c);if(st.trees[ti].hp<=0){st.trees[ti]={s:'stump',ct:t};st.ptr=ti+1;st.felled++;st.fells.push(c);if(st.felled%D.forest.plantEvery===0)plantOne(st,t+CYC,c)}st.logs++;const wi=t>=LOGI?undefined:woodTarget(st,t);
         if(wi!==undefined){st.progs[wi]++;finishProjects(st,t,c)}
         else{st.stock=Math.min(st.cap,st.stock+1);if(st.stock>=st.cap&&!st.wasFull){st.news.push({c,txt:`${dateOf(t)}: Depot full! The fox went fishing.`});st.wasFull=true}}}
@@ -791,8 +813,8 @@ function route(id,c,act,st){
   else if(act==='drink'&&st.lv.townwell>=1){go([NB.well[0]+(id==='fox'?9:-9),NB.well[1]+2]);stay(30,'drink');roam()}
   else if(act==='drink'){go(SP.water);if(D.seasons[seasonOf(START+c*CYC)].ice&&id==='fox')stay(10,'ice');stay(30,'drink');roam()}
   else if(act==='gather'){go([SP.oak[0]+4,SP.oak[1]+12]);stay(80,'gather');if(st.lv.silo>=1){for(const p of [[264,250],[264,356],[282,357]])go(p);stay(8,'drop')}roam()}
-  else if(act==='eat'&&st.lv.silo>=1&&(id==='nutley'?st.acorns:st.fish)>0){if(pos[1]<310){go([264,248]);go([264,352])}go([SP.silo[0]+(id==='fox'?-9:-14),SP.silo[1]+12]);stay(40,'eat');roam()}
-  else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat');roam()}
+  else if(act==='eat'&&st.lv.silo>=1&&nextFood(st,id)){if(pos[1]<310){go([264,248]);go([264,352])}go([SP.silo[0]+(id==='fox'?-9:-14),SP.silo[1]+12]);stay(40,'eat',id==='nutley'?[nextFood(st,id),0]:undefined);roam()}
+  else if(act==='eat'){const spot=id==='nutley'?[SP.oak[0]+6,SP.oak[1]+12]:SP.berries[c%2];go(spot);stay(40,'eat',id==='nutley'&&START+c*CYC>=FARM?[nextFood(st,id)||'acorn',0]:undefined);roam()}
   else if(act==='fish'&&fishHome(st,c)){go([345,248]);go(SP.fish);stay(CYC/1000-2*t-60,'fish');for(const p of [[345,284],[303,290],[302,311],[313,320],[312,354],[302,357]])go(p,'carry',['fish',1]);stay(5,'drop',['fish',1]);go([264,356]);go([264,248]);go(H0);stay(600,'rest')}
   else if(act==='fish'){const by=st.lv.townwell>=1&&Math.hypot(pos[0]-H0[0],pos[1]-H0[1])<12;if(by)go([345,248]);go(SP.fish);stay(CYC/1000-2*t-3,'fish');if(by)go([345,248]);go(H0);stay(600,'rest')}
   else if(act==='plant'){go(near);stay(40,'plant');roam()}
@@ -936,7 +958,7 @@ function tags(g,st,t){const pr=activeProject(st,t);
   for(const id of ['townwell','badgerhouse']){const q=projOf(st,id),xy=id==='townwell'?[NB.well[0],NB.well[1]-20]:[NB.house[0],NB.house[1]-24];
     if(q&&q.on&&(id==='townwell'||q.wood||q.stone))levelTag(g,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
   if(t>=LOGI)for(const id of ['workshop','silo']){const q=projOf(st,id),[x,y]=SP[id],yy=y-(q?20:id==='silo'?52:38);if(q){if(q.wood||q.stone)levelTag(g,x,yy,`W${q.wood}/${q.p.wood}`+(q.p.stone?` S${q.stone}/${q.p.stone}`:''),'#f7e6bb')}else if(id==='silo')levelTag(g,x,yy,`${foodSum(st)}/${D.silo.cap}`)}
-  if(ARR[0]&&t>=ARR[0].t)levelTag(g,NB.store[0],NB.store[1]-25,`STORE ${st.mush}/${D.mushrooms.chestCap}`);
+  if(ARR[0]&&t>=ARR[0].t)levelTag(g,NB.store[0],NB.store[1]-25,`STORE ${Math.round(st.mush)}/${D.mushrooms.chestCap}`);
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
     if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`+(st.quarried?` STONE ${st.stone}`:'');
     const cabB=pr&&pr.place==='camp';if(p.id==='cabin')s=st.lv.camp>=2?'HOME':(cabB?`HOUSE ${st.prog}/${pr.wood}`:'');if(p.id==='camp'&&(lv>=2||cabB))continue;if(p.id==='sign'||p.id==='well'||(p.id==='cabin'&&!s))continue;levelTag(g,at[p.id][0],at[p.id][1],s,(pr&&pr.place===p.id)||(p.id==='cabin'&&cabB)?'#f7e6bb':'#f2c14e')}}
@@ -1045,7 +1067,7 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
     if(d.id==='rabbitcamp')status='Tent · the family sleeps here at night';
     if(d.id==='farm'){const n=st.farm.open;status=`${n} square${n===1?'':'s'} dug${n<tilesNeeded(t)?' · digging the next one':''} · ${Math.max(1,Math.round(n/farmMap().seq.length*100))}% of the land`}
-    if(d.id==='badgerstore')status=`${st.mush} mushrooms · ${D.wormBeds.beds*D.wormBeds.perBed} worms`;
+    if(d.id==='badgerstore')status=`${Math.round(st.mush)} mushrooms · ${Math.round(st.worms)} worms`;
     if(d.id==='workshop'||d.id==='silo'){const q=projOf(st,d.id);status=q?(d.id==='silo'&&st.lv.workshop<1?'Planned: comes after the workshop':`Under construction: ${projTxt(q)}`):d.id==='silo'?`${foodSum(st)}/${D.silo.cap} food in store`:'Finished · the hand cart is in use'}
     if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
     if(pr&&pr.place===d.id&&!['townwell','badgerhouse','workshop','silo'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
@@ -1053,21 +1075,23 @@ function cardUpdate(st,t,pt){if(!shown)return;
     if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${D.forest.growHours} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
     if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr&&TT<LOGI?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
     if(d.id==='depot'&&TT>=LOGI){const j=haulJob(st,TT);rows.push(['Next load',j?`${j.n} ${j.what}${j.n>1?'s':''} to the ${NICE[j.place]||j.place}`:'nothing to deliver right now']);rows.push(['Carried by',`the fox, ${st.lv.workshop>=1?`hand cart (${D.logistics.cart} at a time)`:'on his shoulder until the workshop makes a cart'}`])}
-    if(d.id==='silo')rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns],['Vegetables',Math.round(st.farm.veg)],['Berries',Math.round(st.farm.berry)]);if(d.id==='workshop')rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
+    if(d.id==='silo'){if(t<FARM)rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns]);else{const P=st.food,f1=v=>Math.round(v*10)/10,what=k=>{const L=Object.entries(st.farm.items).filter(([i,v])=>itemKind(i)===k&&v>=.5).sort((a,b)=>b[1]-a[1]).map(([i,v])=>`${foodName(i)} ${Math.round(v)}`);return L.length?` (${L.join(', ')})`:''};
+      for(const k of FOODS.slice(0,5)){const o=P.yOut[k]||0,i=P.yIn[k]||0;rows.push([FOODNAME[k],`${Math.round(stockOf(st,k))}${what(k)}`+(i||o?` · yesterday +${f1(i)} −${f1(o)}`:'')])}
+      if(st.lv.silo<1)rows.push(['Kept','at home, until the silo is finished']);rows.push(['Hungry',P.miss>.5?`${f1(P.miss)} portions missing today`:st.farm.harvests?'nobody':'nobody: they find something outside until the first harvest'])}}if(d.id==='workshop')rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
     if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
     if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
     if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
     if(d.id==='rabbitcamp'){rows.push(['Family',present(t).filter(c=>c.family==='rabbit').map(c=>c.name).join(', ')]);rows.push(['Carrots',seasonOf(t)==='winter'?'resting under the snow':['just planted','first green tips','growing well','ready to pull'][carrotStage(t)]])}
-    if(d.id==='farm'){const F=st.farm,n=farmNeed(t),f1=v=>Math.round(v*10)/10;const many=F.plots.length>6;if(many){const by={};for(const q of F.plots)if(q.crop)by[q.crop]=(by[q.crop]||0)+q.g.filter(g=>g>=0).length;rows.push(['Growing',Object.entries(by).map(([k,v])=>`${CROP[k].name} ×${v}`).join(', ')||'nothing right now'])}
+    if(d.id==='farm'){const F=st.farm,n=farmNeed(t,st),f1=v=>Math.round(v*10)/10;const many=F.plots.length>6;if(many){const by={};for(const q of F.plots)if(q.crop)by[q.crop]=(by[q.crop]||0)+q.g.filter(g=>g>=0).length;rows.push(['Growing',Object.entries(by).map(([k,v])=>`${CROP[k].name} ×${v}`).join(', ')||'nothing right now'])}
       F.plots.forEach((q,i)=>{if(many&&i!==shown.plot)return;const nm=q.crop&&cap1(CROP[q.crop].name),up=q.g.filter(g=>g>=0),ripe=q.crop?up.filter(g=>isRipe(q,g)).length:0,d1=q.crop&&CROP[q.crop].days-Math.max(0,...up)/864e5;rows.push([`Patch ${i+1}`+(i===shown.plot&&!many?' ◂':''),q.crop?`${nm} ×${up.length}: `+(q.sow?'being sown':ripe?`${ripe} ready to pick!`:`ready in ${fmtH(d1*24)}`):q.n<D.farm.patchStart?`${q.n} squares dug so far`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
       rows.push(['In store',`${Math.round(F.veg)} vegetables · ${Math.round(F.berry)} ${Math.round(F.berry)===1?'berry':'berries'}`],['Town eats',`${f1(n.veg)} vegetables${n.berry?` and ${f1(n.berry)} berries`:''} a day`],['One square',`1 portion each harvest, raspberries ${CROP.raspberry.yield}`],['Squares needed',`${tilesNeeded(t)} for ${present(t).length} residents. New neighbours mean new squares`])}
-    if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${st.mush}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds × ${W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
+    if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${Math.round(st.mush)}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds, ${Math.round(st.worms)}/${W.beds*W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
     $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}
   else{const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
-    $('cp').textContent=w.plan==='deliver'&&w.cargo?(w.cargo[1]?`Taking ${w.cargo[1]} ${w.cargo[0]}${w.cargo[1]>1?'s':''} from the depot to the building site`:'Going back for the next load'):w.cargo&&w.cargo[0]==='fish'?'Bringing a fish to the silo':w.plan==='foodhaul'&&w.cargo?(w.cargo[1]?'Taking mushrooms to the silo':'Pulling the empty cart home'):w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':LABEL[w.act]||w.act;
+    $('cp').textContent=w.plan==='deliver'&&w.cargo?(w.cargo[1]?`Taking ${w.cargo[1]} ${w.cargo[0]}${w.cargo[1]>1?'s':''} from the depot to the building site`:'Going back for the next load'):w.cargo&&w.cargo[0]==='fish'&&w.act!=='eat'?'Bringing a fish to the silo':w.plan==='foodhaul'&&w.cargo?(w.cargo[1]?'Taking mushrooms to the silo':'Pulling the empty cart home'):w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':w.act==='eat'&&w.cargo?`Eating ${foodName(w.cargo[0])}`:LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
     $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
-    $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${String(d.awake[1]).padStart(2,'0')}:00`],['Eats',d.diet]].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
+    $('cdl').innerHTML=[['Job',d.job],['Shift',`awake ${String(d.awake[0]).padStart(2,'0')}:00–${String(d.awake[1]).padStart(2,'0')}:00`],['Eats',t>=FARM&&D.food.diet[d.id]||d.diet],...(t>=FARM&&D.food.eats[d.id]?[['A day',Object.entries(D.food.eats[d.id]).map(([k,v])=>`${v} ${FOODNAME[k].toLowerCase()}`).join(' · ')],['Last meal',st.last[d.id].ate?foodName(st.last[d.id].ate):'something found outside']]:[])].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}}
 
 /* ---------- front views (side view, like the videos) ---------- */
 const fc=$('front'),fg=fc.getContext('2d');
@@ -1123,9 +1147,10 @@ Fox: ${LABEL[f.act]} · Nutley: ${LABEL[n.act]}
 Depot: ${st.stock}/${st.cap} logs${st.full?' (FULL, chopping stopped)':''} · logs cut so far: ${st.logs} · saplings planted: ${st.planted}
 Buildings: ${D.places.map(p=>`${p.name} LV${st.lv[p.id]}`).join(' · ')}
 Building now: ${activeProject(st,t)?`${activeProject(st,t).place} LV${activeProject(st,t).level} (${st.prog}/${activeProject(st,t).wood} wood)`:'nothing queued'}
-Acorns: ${st.acorns} (gathered ${st.gathered})
+Acorns: ${Math.round(st.acorns)} (gathered ${st.gathered})
 Season effect: ${D.seasons[seasonOf(t)].note}
-Stone: ${st.stone} in depot · cart ${st.cart}/${D.stone.cart} · quarried ${st.quarried} · mushrooms ${st.mush}
+Stone: ${st.stone} in depot · cart ${st.cart}/${D.stone.cart} · quarried ${st.quarried} · mushrooms ${Math.round(st.mush)}
+Food: ${FOODS.map(k=>`${FOODNAME[k].toLowerCase()} ${Math.round(stockOf(st,k))}`).join(' · ')}
 Decisions: ${st.lv.court>0?lawsAt(t).join(' · '):'none yet'}
 Latest news: ${st.news.slice(-3).map(n=>n.txt).join(' | ')}`}
 let planMode=false,gridCv=null;const G=D.grid;
@@ -1387,7 +1412,7 @@ const logCarry=(q,x,y)=>{q.rect(x-18,y-4,36,9,(X,Y)=>logsM(MT.wood,9)(X,Y-y+4));
 const idle=(pt,sd)=>({blink:(pt+sd*977)%4100<130,sway:[0,1,2,1,0,-1][Math.floor(pt/380+sd)%6],br:Math.floor(pt/900+sd)%2,ear:(pt+sd*1531)%5300<220});
 const stepOf=(mv,pt,ms)=>mv?1+Math.floor(pt/ms)%4:0,LEG=[[0,0,0,0],[4,0,-3,0],[1,-3,-1,0],[-3,0,4,0],[-1,0,1,-3]];
 function nutleyHD(g,n,pt){if(n.act==='nap'||n.act==='sleep')return;const say=n.act==='announce'||n.act==='wow',a=say?'pose':n.act,s=stepOf(a==='walk',pt,130),i=idle(pt,1),f2=Math.floor(pt/380)%2,fr=a==='pose'||a==='gather'||a==='eat'?f2:0,L=LEG[s],hat=HARDHAT;
-  sprite(g,'nut'+[a,s,i.blink,i.sway,i.br,i.ear,fr,hat,!!n.flip],n.x,n.y,[-13,-18,13,5],q=>{const b=s===2||s===4?-1:s?0:i.br,w=i.sway;q.shadow(-2,9,14,4);
+  const food=a==='eat'&&n.cargo?n.cargo[0]:'acorn';sprite(g,'nut'+[a,food,s,i.blink,i.sway,i.br,i.ear,fr,hat,!!n.flip],n.x,n.y,[-13,-18,13,5],q=>{const b=s===2||s===4?-1:s?0:i.br,w=i.sway;q.shadow(-2,9,14,4);
     // the famous tail
     const T=[[-6,5,4],[-11,1,5.4],[-15,-6,6.4],[-17,-14,6.8],[-17+w*.4,-22,6.6],[-15+w*.8,-29,5.8],[-12+w,-35,4.6],[-15+w*1.3,-39,3]];for(const p of [0,1,2])for(let k=0;k<T.length-1;k++)for(let u=0;u<1;u+=.2){const m=j=>T[k][j]+(T[k+1][j]-T[k][j])*u;p===0?q.ell(m(0),m(1),m(2),m(2),NC.t[1]):p===1?q.ell(m(0)+m(2)*.55,m(1)+1,m(2)*.42,m(2)*.6,NC.t[0]):q.ell(m(0)-m(2)*.3,m(1)-1,m(2)*.36,m(2)*.6,NC.t[2])}
     q.ell(T[7][0]+1,T[7][1]+1,2.4,2,'#f8cd92');
@@ -1400,11 +1425,14 @@ function nutleyHD(g,n,pt){if(n.act==='nap'||n.act==='sleep')return;const say=n.a
     if(hat){q.ell(hxx,hy-6,8.4,5,(X,Y)=>Y>hy-5?null:X<hxx?'#ffe08a':'#f2c14e');q.rect(hxx-9,hy-6,20,2,'#c8942c')}
     // arms
     if(a==='pose'){q.line(-1,-10,4,-7,3.4,NC.p);q.line(3,-10,12,-9,3.4,NC.f[1]);q.line(12,-9,17,-19-fr*3,3.2,NC.f[1]);q.ell(17,-20-fr*3,2.4,2.4,NC.p)}
-    else if(a==='eat'){q.line(0,-9+b,8,-11-fr,3.4,NC.p);acornHD(q,11,-12-fr)}
+    else if(a==='eat'){q.line(0,-9+b,8,-11-fr,3.4,NC.p);food==='acorn'?acornHD(q,11,-12-fr):snackHD(q,food,11,-12-fr)}
     else if(a==='gather'){q.line(0,-9,8,-3-fr*4,3.4,NC.p);acornHD(q,10,-4-fr*4);q.ell(-6,-4,5,6,'#a87440');q.ell(-7,-6,3,3,'#c8945a');q.rect(-9,-11,6,2,MT.wood[1])}
     else if(a==='walk'){q.line(-1,-9,-2+L[2]*.8,-2,3.4,NC.p);q.line(2,-9,4+L[0]*.6,-3,3.4,NC.p)}
     else{q.line(-3,-9+b,2,-5+b,3.4,NC.f[1]);q.line(-1,-5+b,8,-6+b,3.8,NC.p);if(a==='inspect'){q.rect(6,-13,7,9,'#f7f2e8');for(let k=0;k<3;k++)q.rect(7,-11+k*2,5,1,'#6a5a4a');q.rect(8,-14,3,1,MT.stone[2])}}},{flip:n.flip});
   const d=n.flip?-1:1;if(a==='inspect')bubble(g,n.x+7*d,n.y-15,'?','#2a1a10');if(say)speech(g,n.x,n.y-19,n.act==='wow'?['WOW!']:D.adventure.say);else if(a==='pose'&&f2)bubble(g,n.x+7*d,n.y-16,'!','#c83a2a');if(a==='drink')ripple(g,n.x+7*d,n.y+2,pt)}
+/* what Nutley holds when there are no acorns: a carrot, or whatever else came out of the silo */
+const snackHD=(q,id,x,y)=>{if(id==='carrot'){q.poly([[x-3,y-5],[x+4,y-5],[x+1,y+7]],(X,Y)=>X<x?'#ffa84a':(Y-y)%4===0?'#c85a14':'#ee7c22');for(const u of [-3,0,3])q.line(x,y-5,x+u,y-11,1.4,u?'#46983e':'#8cc848');return}
+  const c={berry:['#e0282e','#ff8a7a'],root:['#dc3468','#ffb0c4'],leaf:['#68aa36','#dcf49a'],fruit:['#327238','#a4d480']}[id==='wild'?'berry':GROUPS[id]]||['#68aa36','#dcf49a'];q.ell(x,y,4,4,c[0]);q.ell(x-1,y-1,1.6,1.6,c[1]);q.rect(x,y-6,1,3,'#2f7a34')};
 const acornHD=(q,x,y)=>{q.ell(x,y,2.6,3.2,'#c8823a');q.rect(x-1,y-1,1,2,'#e8b070');q.ell(x,y-2,3.2,1.8,'#6d421f');q.rect(x,y-5,1,2,'#6d421f')};
 const bubble=(g,x,y,s,c)=>sprite(g,'bub'+s,x,y,[-4,-6,5,5],q=>{q.ell(1,-2,9,9,'#fff8e8');q.poly([[-5,5],[0,5],[-6,12]],'#fff8e8');q.txt(s,-2,-9,c,3)});
 const speech=(g,x,y,L)=>{const w=Math.max(...L.map(l=>l.length))*12+8,h=L.length*20+8,l=Math.ceil(w/6)+2;sprite(g,'say'+L.join('|'),x,y,[-l,-Math.ceil(h/3)-5,l,2],q=>{const x0=-Math.round(w/2),y0=-h-9;q.rect(x0+2,y0,w-4,h,'#fff8e8');q.rect(x0,y0+2,w,h-4,'#fff8e8');q.poly([[-3,-10],[6,-10],[0,0]],'#fff8e8');L.forEach((s,i)=>q.txt(s,Math.round(-(s.length*12-3)/2),y0+6+i*20,'#2a1a10',3))})};
@@ -1889,7 +1917,7 @@ function frame(){
   if(sel&&sel.kind==='char'){const p=pos[sel.id];const up=CLASSIC?12:sel.id==='fox'?18:sel.id==='nutley'?16:11;poly(ctx,[[p.x-3,p.y-up-4],[p.x+3,p.y-up-4],[p.x,p.y-up]],'#f2c14e')}
   cardUpdate(st,t,pt);newsUpdate(st);if(view&&$('hbd'))$('hbd').textContent=dateOf(t)+' '+String(Math.floor(townHour(t))).padStart(2,'0')+':00';
   const pr=activeProject(st,t);
-  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span>${st.lv.silo>=1?`<i>Food</i><span>${foodSum(st)}/${D.silo.cap}</span>`:`<i>Acorns</i><span>${st.acorns}</span>`}<i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock)$('stock').innerHTML=lastStock=stockH;
+  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span>${st.lv.silo>=1?`<i>Food</i><span>${foodSum(st)}/${D.silo.cap}</span>`:t>=FARM?`<i>Food</i><span>${foodSum(st)}</span>`:`<i>Acorns</i><span>${st.acorns}</span>`}<i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock)$('stock').innerHTML=lastStock=stockH;
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
