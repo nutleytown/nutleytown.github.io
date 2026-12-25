@@ -90,7 +90,9 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #card h2{margin:0 44px 2px 0;font-size:22px;color:var(--gold);line-height:1.15}
 #card p{margin:4px 0}
 #card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:14px}
-#sheet table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}#sheet caption{text-align:left;color:var(--dim);font-size:12px;padding-bottom:3px}#sheet th{font-weight:600;color:var(--gold);text-align:left;padding:3px 6px 3px 0;vertical-align:top}#sheet td{padding:3px 6px 3px 0;vertical-align:top;border-top:1px solid var(--edge)}#sheet tbody th{color:var(--ink);border-top:1px solid var(--edge)}#sheet td small{display:block;line-height:1.3}#sheet .n{text-align:right;padding-right:0;white-space:nowrap}#sheet .s{text-align:right;padding-right:10px}#sheet .up{color:#8fd45c}#sheet .down{color:#f08a5c}#sheet tfoot th,#sheet tfoot td{border-top:2px solid var(--gold);color:var(--gold)}
+#sheetbg{position:fixed;inset:0;background:#0009;display:none;z-index:40}#sheetbg.on{display:block}
+#card.pop{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:calc(100% - 24px);overflow:auto;z-index:41}#card.pop .x{position:sticky;top:0;right:auto;float:right;margin:-4px -6px 0 8px}#card.pop #front{height:120px;object-fit:cover;object-position:50% 45%}#card.pop #fwrap small{display:none}@media(max-height:760px){#card.pop #front{height:84px}}
+#sheet table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}#sheet caption{text-align:left;color:var(--dim);font-size:12px;padding-bottom:3px}#sheet th{font-weight:600;color:var(--gold);text-align:left;padding:3px 6px 3px 0;vertical-align:top}#sheet td{padding:3px 6px 3px 0;vertical-align:top;border-top:1px solid var(--edge)}#sheet tbody th{color:var(--ink);border-top:1px solid var(--edge)}#sheet td small{display:block;white-space:nowrap;line-height:1.3}#sheet .n{text-align:right;padding-right:0;white-space:nowrap}#sheet .s{text-align:right;padding-right:10px}#sheet .up{color:#8fd45c}#sheet .down{color:#f08a5c}#sheet tfoot th,#sheet tfoot td{border-top:2px solid var(--gold);color:var(--gold)}@media(max-width:380px){#sheet table{font-size:12px}#sheet td small{font-size:11px}#sheet th,#sheet td{padding-right:3px}}
 #card dt{color:var(--dim)}#card dd{margin:0}
 #card .x{position:absolute;top:8px;right:8px;width:40px;height:40px;font-size:18px}
 #front{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:2px solid var(--edge);image-rendering:pixelated;margin-top:8px;background:#000}
@@ -105,6 +107,7 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 @media(max-width:560px){#follow{top:auto;bottom:66px}}
 @media(max-width:560px){#card{bottom:66px}}
 </style>
+<div id="sheetbg"></div>
 <div id="card" class="pill" role="dialog" aria-live="polite">
   <button class="x" id="cx" aria-label="Close">✕</button>
   <h2 id="cn"></h2><p id="cp"></p>
@@ -629,18 +632,18 @@ function farmJob(st,t,mom){const F=st.farm;if(!F||t<FARM)return null;const C=D.f
   if(i>=0){const q=F.plots[i];return{k:'sow',i,crop:q.crop,a:q.g.map((g,j)=>j).filter(j=>q.g[j]<0).slice(0,C.perSpell)}}
   i=F.plots.findIndex(q=>q.crop&&st.c-q.wet>dry);if(i>=0)return{k:'water',i};if(dig)return{k:'clear',i:farmMap().seq[F.open].k};
   let best=-1;F.plots.forEach((q,k)=>{if(q.crop&&!q.g.every(g=>g<0||isRipe(q,g))&&(best<0||q.weed<F.plots[best].weed))best=k});return best>=0?{k:'weed',i:best}:null}
-const farmStore=(st,kind,n,id)=>{const F=st.farm,k=Math.max(0,Math.min(n,D.farm.share[kind]-F[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));F[kind]+=k;F.items[id]=(F.items[id]||0)+k;tally(st,'in',kind,k,id);return k};
+const farmStore=(st,kind,n,id)=>{const F=st.farm,k=Math.max(0,Math.min(n,D.farm.share[kind]-F[kind],st.lv.silo>=1?D.silo.cap-foodSum(st):1e9));F[kind]+=k;F.items[id]=(F.items[id]||0)+k;tally(st,'in',id,k,id==='wild'?'wild':'farm');return k};
 /* ---------- the pantry (from D.farm.since): what comes in and who eats what ---------- */
 const FOODS=['veg','berry','acorn','fish','mushroom','worm'],FOODNAME={veg:'Vegetables',berry:'Berries',acorn:'Acorns',fish:'Fish',mushroom:'Mushrooms',worm:'Worms'};
 const foodName=id=>CROP[id]?CROP[id].name:id==='wild'?'wild berries':FOODNAME[id]?FOODNAME[id].toLowerCase():id;
-/* dir 'in' = produced, who = where it came from (a crop, a place, a finder); dir 'out' = eaten, who = the resident */
+/* every crop is counted by its own name. dir 'in' = produced, who = where it came from; dir 'out' = eaten, who = the resident */
 const tally=(st,dir,kind,n,who)=>{if(!(n>0))return;const o=st.food[dir][kind]=st.food[dir][kind]||{};o[who]=(o[who]||0)+n},itemKind=id=>CROP[id]?CROP[id].kind:id==='wild'?'berry':id;
 const stockOf=(st,k)=>k==='acorn'?st.acorns:k==='fish'?st.fish:k==='mushroom'?st.mush+st.siloMush:k==='worm'?st.worms:k==='veg'||k==='berry'?st.farm[k]:st.farm.items[k]||0;
 /* take up to n portions of k (a kind of food, or one crop); returns how much there was. Of a kind, the crop with the biggest pile goes first */
 function takeFood(st,k,n,who,L){const F=st.farm,kind=itemKind(k),got=Math.min(n,stockOf(st,k));if(got<=1e-6)return 0;let ate=k;
   if(k==='acorn')st.acorns-=got;else if(k==='fish')st.fish-=got;else if(k==='worm')st.worms-=got;else if(k==='mushroom'){const a=Math.min(got,st.mush);st.mush-=a;st.siloMush-=got-a}
-  else{let left=got;const ids=k===kind?Object.keys(F.items).filter(i=>itemKind(i)===kind).sort((a,b)=>F.items[b]-F.items[a]):[k];ate=ids[0];for(const i of ids){const e=Math.min(left,F.items[i]);F.items[i]-=e;left-=e;if(F.items[i]<1e-6)delete F.items[i]}F[kind]=Math.max(0,F[kind]-got)}
-  tally(st,'out',kind,got,who);L.ate=ate;return got}
+  else{let left=got;const ids=k===kind?Object.keys(F.items).filter(i=>itemKind(i)===kind).sort((a,b)=>F.items[b]-F.items[a]):[k];ate=ids[0];for(const i of ids){const e=Math.min(left,F.items[i]);tally(st,'out',i,e,who);F.items[i]-=e;left-=e;if(F.items[i]<1e-6)delete F.items[i]}F[kind]=Math.max(0,F[kind]-got)}
+  if(kind!=='veg'&&kind!=='berry')tally(st,'out',k,got,who);L.ate=ate;return got}
 const insteadOf=(id,k)=>(id==='fox'&&D.food.instead.fox[k])||D.food.instead[k]||[];
 /* what somebody would eat now: the first food on the list that is there */
 function nextFood(st,id){for(const k of Object.keys(D.food.eats[id]||{}))for(const f of [k,...insteadOf(id,k)])if(stockOf(st,f)>.05)return CROP[f]||itemKind(f)!==f||(f!=='veg'&&f!=='berry')?f:Object.keys(st.farm.items).filter(i=>itemKind(i)===f).sort((a,b)=>st.farm.items[b]-st.farm.items[a])[0];return null}
@@ -648,12 +651,12 @@ function nextFood(st,id){for(const k of Object.keys(D.food.eats[id]||{}))for(con
 function meal(st,ch,t,c){const e=D.food.eats[ch.id],L=st.last[ch.id];if(!e)return;const part=Math.min(144,c-Math.max(L.eat,Math.ceil((FARM-START)/CYC)))/144,had=st.acorns;
   for(const k in e){let n=e[k]*part;for(const f of [k,...insteadOf(ch.id,k)]){n-=takeFood(st,f,n,ch.id,L);if(n<1e-6)break;if(f==='acorn'&&had>0){st.acorns=0;st.news.push({c,txt:`${dateOf(t)}: Nutley ate the last acorn. He blames the fox.`})}}if(st.farm.harvests)st.food.miss+=Math.max(0,n)}
   if(ch.id==='nutley'&&L.ate==='carrot'&&!st.food.carrot){st.food.carrot=true;st.news.push({c,txt:`${dateOf(t)}: ${D.food.first}`})}}
-/* the table on the silo card: for every food what is there, what was produced and from where, what was eaten and by whom */
-const SOURCE={oak:'oak tree',river:'river (fox)',mom:'Mom Badger',beds:'worm beds',wild:'wild'},EATER={nutley:'Nutley',fox:'fox',rabbit:'rabbits',badger:'badgers'};
+/* the table in the silo window: for every food, each crop on its own line, what is there, what was produced and from where, what was eaten and by whom */
+const SOURCE={oak:'oak tree',river:'river (fox)',mom:'Mom Badger',beds:'worm beds',wild:'found wild',farm:'farm'},EATER={nutley:'Nutley',fox:'fox',rabbit:'rabbits',badger:'badgers'};
 function foodSheet(st){const P=st.food,last=Object.keys(P.yOut).length>0,In=last?P.yIn:P.in,Out=last?P.yOut:P.out,f=v=>(Math.round(v*10)/10).toString(),sg=v=>v>.04?`<span class="up">+${f(v)}</span>`:v<-.04?`<span class="down">−${f(-v)}</span>`:'0';
   const part=(o,name)=>{const by={};for(const k in o||{}){const n=name(k);by[n]=(by[n]||0)+o[k]}const L=Object.entries(by).filter(([,v])=>v>=.05).sort((a,b)=>b[1]-a[1]),sum=L.reduce((a,[,v])=>a+Math.round(v*10)/10,0);return[sum,L.length?`${f(sum)}<small>${L.map(([n,v])=>esc(L.length>1?`${n} ${f(v)}`:n)).join('<br>')}</small>`:'0']};
-  let a=0,b=0;const rows=FOODS.map(k=>{const [i,ih]=part(In[k],n=>SOURCE[n]||foodName(n)),[o,oh]=part(Out[k],n=>EATER[n]||EATER[D.characters.find(c=>c.id===n).family]);a+=i;b+=o;return`<tr><th scope="row">${FOODNAME[k]}</th><td class="s">${Math.round(stockOf(st,k))}</td><td>${ih}</td><td>${oh}</td><td class="n">${sg(i-o)}</td></tr>`}).join('');
-  return`<table><caption>${last?'Produced and eaten: yesterday':'Produced and eaten: today so far'} · in portions</caption><thead><tr><th>Food</th><th class="s">Stock</th><th>Produced</th><th>Eaten</th><th class="n">Net</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td class="s"></td><td>${f(a)}</td><td>${f(b)}</td><td class="n">${sg(a-b)}</td></tr></tfoot></table>`}
+  let a=0,b=0;let all=0;const crops=kind=>[...D.farm.crops.map(c=>c.id),'wild'].filter(k=>itemKind(k)===kind&&(stockOf(st,k)>.05||In[k]||Out[k]||st.farm.plots.some(q=>q.crop===k))).sort((x,y)=>stockOf(st,y)-stockOf(st,x)),rows=FOODS.flatMap(k=>k==='veg'||k==='berry'?crops(k):[k]).map(k=>{const [i,ih]=part(In[k],n=>SOURCE[n]),[o,oh]=part(Out[k],n=>EATER[n]||EATER[D.characters.find(c=>c.id===n).family]);a+=i;b+=o;all+=Math.round(stockOf(st,k));return`<tr><th scope="row">${esc(cap1(foodName(k)))}</th><td class="s">${Math.round(stockOf(st,k))}</td><td>${ih}</td><td>${oh}</td><td class="n">${sg(i-o)}</td></tr>`}).join('');
+  return`<table><caption>${last?'Produced and eaten: yesterday':'Produced and eaten: today so far'} · in portions</caption><thead><tr><th>Food</th><th class="s">Stock</th><th>Produced</th><th>Eaten</th><th class="n">Net</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><th scope="row">Total</th><td class="s">${all}</td><td>${f(a)}</td><td>${f(b)}</td><td class="n">${sg(a-b)}</td></tr></tfoot></table>`}
 function pantryDay(st,t,c){const P=st.food,W=D.wormBeds,full=W.beds*W.perBed,w=Math.min(full-st.worms,full*W.dailyPct/100/144);st.worms+=w;tally(st,'in','worm',w,'beds');
   if(dayOf(t+CYC)===dayOf(t))return;st.farm.short=P.miss;if(P.miss>1){st.farm.shortDays++;if(c-P.told>1000){P.told=c;st.news.push({c,txt:`${dateOf(t)}: The pantry came up ${Math.round(P.miss)} portion${Math.round(P.miss)===1?'':'s'} short. Everybody looked at Nutley.`})}}P.yIn=P.in;P.yOut=P.out;P.in={};P.out={};P.miss=0}
 function farmWork(st,t,c,mom){const j=farmJob(st,t,mom),F=st.farm;if(!j)return;const q=F.plots[j.i],say=x=>st.news.push({c,txt:`${dateOf(t)}: ${x}`});
@@ -1062,7 +1065,10 @@ let follow=null;function startFollow(id){follow=id;cam.z=Math.max(cam.z,4);$('fo
 function stopFollow(){follow=null;$('follow').classList.remove('on')}
 $('cx').onclick=()=>{pinned=null;hot=null;show(null)};
 $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;pinned={kind:'char',id};hot=pinned;show(pinned);startFollow(id)});
-function show(p){shown=p;$('card').classList.toggle('on',!!p);$('res').innerHTML='';if(!p)return;
+/* the silo opens as a window in the middle of the screen, over a dimmed map */
+function pop(on){$('card').classList.toggle('pop',on);$('card').setAttribute('aria-modal',on);$('sheetbg').classList.toggle('on',on)}
+$('sheetbg').onclick=()=>show(null);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('card').classList.contains('pop'))show(null)});
+function show(p){shown=p;if(!p)pop(false);$('card').classList.toggle('on',!!p);$('res').innerHTML='';if(!p)return;
   if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+present(nowT()).length+') · tap to follow</b>'+present(nowT()).map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
   if(p.kind==='place'){const d=D.places.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent=d.purpose;$('fwrap').style.display='';}
   else{const d=D.characters.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent='';$('fwrap').style.display='none'}}
@@ -1093,8 +1099,8 @@ if(d.id==='silo'){if(t<FARM)rows.push(['Fish',st.fish],['Mushrooms',st.siloMush]
       F.plots.forEach((q,i)=>{if(many&&i!==shown.plot)return;const nm=q.crop&&cap1(CROP[q.crop].name),up=q.g.filter(g=>g>=0),ripe=q.crop?up.filter(g=>isRipe(q,g)).length:0,d1=q.crop&&CROP[q.crop].days-Math.max(0,...up)/864e5;rows.push([`Patch ${i+1}`+(i===shown.plot&&!many?' ◂':''),q.crop?`${nm} ×${up.length}: `+(q.sow?'being sown':ripe?`${ripe} ready to pick!`:`ready in ${fmtH(d1*24)}`):q.n<D.farm.patchStart?`${q.n} squares dug so far`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
       rows.push(['In store',`${Math.round(F.veg)} vegetables · ${Math.round(F.berry)} ${Math.round(F.berry)===1?'berry':'berries'}`],['Town eats',`${f1(n.veg)} vegetables${n.berry?` and ${f1(n.berry)} berries`:''} a day`],['One square',`1 portion each harvest, raspberries ${CROP.raspberry.yield}`],['Squares needed',`${tilesNeeded(t)} for ${present(t).length} residents. New neighbours mean new squares`])}
     if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${Math.round(st.mush)}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds, ${Math.round(st.worms)}/${W.beds*W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
-    $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');$('sheet').innerHTML=sheet}
-  else{$('sheet').innerHTML='';const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
+    $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');$('sheet').innerHTML=sheet;pop(!!sheet)}
+  else{$('sheet').innerHTML='';pop(false);const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
     $('cp').textContent=w.plan==='deliver'&&w.cargo?(w.cargo[1]?`Taking ${w.cargo[1]} ${w.cargo[0]}${w.cargo[1]>1?'s':''} from the depot to the building site`:'Going back for the next load'):w.cargo&&w.cargo[0]==='fish'&&w.act!=='eat'?'Bringing a fish to the silo':w.plan==='foodhaul'&&w.cargo?(w.cargo[1]?'Taking mushrooms to the silo':'Pulling the empty cart home'):w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':w.act==='eat'&&w.cargo?`Eating ${foodName(w.cargo[0])}`:LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
     $('needs').innerHTML=bar('Water',n.thirst,'#4a93d1')+bar('Food',n.hunger,'#e8a040')+bar('Mood',n.mood,'#7ac04a');
