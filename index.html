@@ -96,11 +96,12 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #card p{margin:4px 0}
 #card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:14px}
 #sheetbg{position:fixed;inset:0;background:#0009;display:none;z-index:40}#sheetbg.on{display:block}
-#card.pop{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:calc(100% - 24px);overflow:auto;z-index:41}#card.pop .x{position:sticky;top:0;right:auto;float:right;margin:-4px -6px 0 8px}#card.pop #front{height:120px;object-fit:cover;object-position:50% 45%}#card.pop #fwrap small{display:none}@media(max-height:760px){#card.pop #front{height:84px}}
+#card.pop{top:50%;bottom:auto;transform:translate(-50%,-50%);max-height:calc(100% - 24px);overflow:auto;z-index:41}#card.pop .x{position:sticky;top:0;right:auto;float:right;margin:-4px -6px 0 8px}#card.pop #front{height:120px;object-fit:cover;object-position:50% 45%}@media(max-height:760px){#card.pop #front{height:84px}}
 #sheet table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;font-variant-numeric:tabular-nums}#sheet caption{text-align:left;color:var(--dim);font-size:12px;padding-bottom:3px}#sheet th{font-weight:600;color:var(--gold);text-align:left;padding:3px 6px 3px 0;vertical-align:top}#sheet td{padding:3px 6px 3px 0;vertical-align:top;border-top:1px solid var(--edge)}#sheet tbody th{color:var(--ink);border-top:1px solid var(--edge)}#sheet td small{display:block;white-space:nowrap;line-height:1.3}#sheet .n{text-align:right;padding-right:0;white-space:nowrap}#sheet .s{text-align:right;padding-right:10px}#sheet .up{color:#8fd45c}#sheet .down{color:#f08a5c}#sheet tfoot th,#sheet tfoot td{border-top:2px solid var(--gold);color:var(--gold)}@media(max-width:380px){#sheet table{font-size:12px}#sheet td small{font-size:11px}#sheet th,#sheet td{padding-right:3px}}
 #card dt{color:var(--dim)}#card dd{margin:0}
 #card .x{position:absolute;top:8px;right:8px;width:40px;height:40px;font-size:18px}
 #front{width:100%;aspect-ratio:16/9;display:block;border-radius:6px;border:2px solid var(--edge);image-rendering:pixelated;margin-top:8px;background:#000}
+#cmore{min-height:44px;margin-top:8px;padding:0 14px;border-radius:8px;border:2px solid var(--edge);background:#3a2418;color:var(--ink);font:inherit;cursor:pointer}#cinfo[hidden],#cmore[hidden]{display:none}#cd:empty,#cp:empty{display:none}
 #card small{color:var(--dim);font-size:12px}
 .bar{height:10px;border-radius:5px;background:#4a3020;overflow:hidden;margin-top:3px}.bar i{display:block;height:100%}
 #needs{display:grid;gap:6px;margin-top:8px}
@@ -136,10 +137,12 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 <div id="card" class="pill" role="dialog" aria-live="polite">
   <button class="x" id="cx" aria-label="Close">✕</button>
   <h2 id="cn"></h2><p id="cp"></p>
-  <div id="fwrap"><canvas id="front" width="200" height="112" aria-label="Front view"></canvas><small>Front view</small></div>
+  <div id="fwrap"><canvas id="front" width="200" height="112" aria-label="Front view"></canvas></div>
+  <button id="cmore" aria-expanded="false" aria-controls="cinfo">☰ Details</button>
+  <div id="cinfo"><p id="cd"></p>
   <div id="needs"></div><div id="res"></div>
   <dl id="cdl"></dl>
-  <div id="sheet"></div>
+  <div id="sheet"></div></div>
 </div>
 
 <style>
@@ -275,25 +278,25 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
     { "place": "court", "level": 2, "wood": 150, "after": "badgerhouse", "news": "Courthouse level 2: columns! Very democratic." }
   ],
   "places": [
-    { "id": "sign", "name": "The Sign", "purpose": "The town's first 'building'. Every newcomer reads it on the way in.", "runBy": "Nutley (he painted it)", "box": [151, 236, 86, 54], "level": 1 },
-    { "id": "camp", "name": "Founders' Camp", "purpose": "Where the town began: the fox's tent, the campfire and Nutley's hammock.", "runBy": "Nutley & the fox", "box": [226, 208, 40, 30], "level": 1 },
-    { "id": "cabin", "name": "Nutley's Log Cabin", "purpose": "Nutley's very own house. The fox builds every log of it. The fox keeps sleeping in the tent.", "runBy": "Nutley (owner, resident, inspector)", "box": [326, 206, 34, 30], "level": 1, "needs": "camp" },
-    { "id": "depot", "name": "Depot", "purpose": "Raw materials live here. Every building is paid for from this pile. When it's full, nobody chops.", "runBy": "The fox (does all the carrying)", "box": [212, 152, 52, 44], "level": 1 },
-    { "id": "court", "name": "Courthouse", "purpose": "Where the town's decisions are made. Democracy! Probably.", "runBy": "Nutley (self-appointed)", "box": [278, 128, 52, 60], "level": 0 },
-    { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on. Cut faster than you plant, and it runs out.", "runBy": "The fox (woodcutter)", "box": [100, 142, 44, 112], "level": 1 },
-    { "id": "laws", "name": "Law Board", "purpose": "Every decision made in the courthouse is posted here for everyone to read.", "runBy": "The courthouse", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
-    { "id": "townwell", "name": "The Well", "purpose": "Voted 3–1 at the first town meeting (Nutley wanted a statue). Built from the badgers' stones and the fox's logs.", "runBy": "The town (Nutley 'inspects')", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
-    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "Where the badger family lives: a green tent at the foot of the mountain, right by their own food store. Badgers work at night.", "runBy": "Mom Badger", "box": [97, -488, 32, 25], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "badgerstore", "name": "Mushroom & Worm Store", "purpose": "The badgers' pantry under a big mushroom roof. Mom Badger brings the mushrooms she picks and keeps the worm beds in front of the door. The whole family eats here.", "runBy": "Mom Badger", "box": [130, -499, 38, 47], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here every night and pulls them to the depot, 5 at a time.", "runBy": "Dad Badger", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
-    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family, next to their tent. They live in the tent until it is built.", "runBy": "The badger family", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
-    { "id": "rabbitcamp", "name": "Rabbit family's camp", "purpose": "A patched tent and a brand new carrot bed. The rabbits ran into town at night and stayed. Somebody always keeps one ear up.", "runBy": "Mom & Dad Rabbit", "box": [303, 289, 56, 34], "level": 1, "since": "2026-12-24T20:00:00Z" },
-    { "id": "farm", "name": "The Farm", "purpose": "One day everything between the village and the badgers' camp will be fields. The rabbits opened the first corner and decide what to sow: whatever fits the season and the town is short of.", "runBy": "The rabbit family (they opened the first part)", "box": [276, -22, 98, 98], "level": 1, "since": "2026-12-26T05:00:00Z" },
-    { "id": "workshop", "name": "Workshop", "purpose": "Where the town makes its tools. The first thing on the bench is a hand cart, so nobody has to carry logs on their back.", "runBy": "The fox", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
-    { "id": "silo", "name": "Food Silo", "purpose": "All the town's food in one place.", "runBy": "The town (Nutley wants the key)", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
-    { "id": "rabbithouse", "name": "Rabbit house", "purpose": "A wooden house with a grass roof, a few hops from the carrots. No more sleeping with one ear in the rain.", "runBy": "Mom & Dad Rabbit", "box": [320, 324, 38, 34], "level": 0, "since": "2027-01-01T05:00:00Z", "needsProject": "rabbithouse" },
-    { "id": "blossom", "name": "The Blossom Tree", "purpose": "The oldest cherry on the village green. When the town has something to celebrate, the long table comes out next to it.", "runBy": "Everybody", "box": [190, 308, 76, 84], "level": 1, "since": "2026-12-27T05:00:00Z" },
-    { "id": "well", "name": "Drinking spot", "purpose": "Everyone drinks from the same spot on the river. A well would be nice one day.", "runBy": "Nobody (it's a river)", "box": [370, 236, 26, 22], "level": 1 }
+    { "id": "sign", "name": "The Sign", "purpose": "Every newcomer reads it on the way in.", "box": [151, 236, 86, 54], "level": 1 },
+    { "id": "camp", "name": "Founders' Camp", "purpose": "Where the town began.", "box": [226, 208, 40, 30], "level": 1 },
+    { "id": "cabin", "name": "Nutley's Log Cabin", "purpose": "The fox built it. Nutley sleeps in it.", "box": [326, 206, 34, 30], "level": 1, "needs": "camp" },
+    { "id": "depot", "name": "Depot", "purpose": "Logs and stones for every building.", "box": [212, 152, 52, 44], "level": 1 },
+    { "id": "court", "name": "Courthouse", "purpose": "Where the town makes its decisions.", "box": [278, 128, 52, 60], "level": 0 },
+    { "id": "forest", "name": "Logging grove", "purpose": "The trees the town lives on.", "box": [100, 142, 44, 112], "level": 1 },
+    { "id": "laws", "name": "Law Board", "purpose": "The laws of the town.", "box": [328, 164, 28, 26], "level": 1, "needs": "court" },
+    { "id": "townwell", "name": "The Well", "purpose": "Fresh water for everybody.", "box": [286, 258, 30, 24], "level": 0, "since": "2026-12-22T10:00:00Z" },
+    { "id": "badgercamp", "name": "North Rocks camp", "purpose": "The badgers' tent. They work at night.", "box": [97, -488, 32, 25], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerstore", "name": "Mushroom & Worm Store", "purpose": "The badgers' pantry.", "box": [130, -499, 38, 47], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "quarry", "name": "Stone quarry", "purpose": "Dad Badger breaks stones here at night.", "box": [36, -542, 56, 46], "level": 1, "since": "2026-12-21T15:00:00Z" },
+    { "id": "badgerhouse", "name": "Badger house", "purpose": "A stone house for the badger family.", "box": [82, -457, 28, 22], "level": 0, "since": "2026-12-21T15:00:00Z", "needsProject": "badgerhouse" },
+    { "id": "rabbitcamp", "name": "Rabbit family's camp", "purpose": "The rabbits' tent. Somebody always keeps one ear up.", "box": [303, 289, 56, 34], "level": 1, "since": "2026-12-24T20:00:00Z" },
+    { "id": "farm", "name": "The Farm", "purpose": "The rabbits decide what to sow.", "box": [276, -22, 98, 98], "level": 1, "since": "2026-12-26T05:00:00Z" },
+    { "id": "workshop", "name": "Workshop", "purpose": "The fox makes the town's tools here.", "box": [154, 98, 44, 36], "level": 0, "since": "2026-12-24T18:00:00Z" },
+    { "id": "silo", "name": "Food Silo", "purpose": "All the town's food in one place.", "box": [276, 310, 32, 44], "level": 0, "since": "2026-12-24T18:00:00Z" },
+    { "id": "rabbithouse", "name": "Rabbit house", "purpose": "A wooden house for the rabbit family.", "box": [320, 324, 38, 34], "level": 0, "since": "2027-01-01T05:00:00Z", "needsProject": "rabbithouse" },
+    { "id": "blossom", "name": "The Blossom Tree", "purpose": "The oldest cherry on the green.", "box": [190, 308, 76, 84], "level": 1, "since": "2026-12-27T05:00:00Z" },
+    { "id": "well", "name": "Drinking spot", "purpose": "Water from the river.", "box": [370, 236, 26, 22], "level": 1 }
   ]
 }
 </script>
@@ -1186,44 +1189,42 @@ $('res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 /* the silo opens as a window in the middle of the screen, over a dimmed map */
 function pop(on){$('card').classList.toggle('pop',on);$('card').setAttribute('aria-modal',on);$('sheetbg').classList.toggle('on',on)}
 $('sheetbg').onclick=()=>show(null);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('card').classList.contains('pop'))show(null)});
+/* a place opens as a small card: name, one line, picture. Everything else waits behind its Details button */
+function details(on){$('cinfo').hidden=!on;$('cmore').setAttribute('aria-expanded',on);$('cmore').textContent=on?'✕ Hide details':'☰ Details'}
+$('cmore').onclick=()=>{details($('cinfo').hidden);cardUpdate(stateAt(nowT()),nowT(),performance.now())};
 function show(p){shown=p;if(!p)pop(false);$('card').classList.toggle('on',!!p);$('res').innerHTML='';if(!p)return;
   if(p.kind==='place'&&p.id==='court'&&stateAt(nowT()).lv.court>0)$('res').innerHTML='<b>Residents ('+present(nowT()).length+') · tap to follow</b>'+present(nowT()).map(c=>`<button data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('');
-  if(p.kind==='place'){const d=D.places.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent=d.purpose;$('fwrap').style.display='';}
-  else{const d=D.characters.find(x=>x.id===p.id);$('cn').textContent=d.name;$('cp').textContent='';$('fwrap').style.display='none'}}
+  const place=p.kind==='place',d=(place?D.places:D.characters).find(x=>x.id===p.id);details(!place);$('cmore').hidden=!place;$('fwrap').style.display=place?'':'none';
+  $('cn').textContent=d.name;$('cp').textContent='';$('cd').textContent=place?d.purpose:''}
 const NICE={townwell:'well',badgerhouse:'badger house',rabbithouse:'rabbit house',court:'courthouse',depot:'depot upgrade',camp:'house'};
+/* [the one line on the card, the few rows behind Details]. Keep both short: what it is doing now, no history, no explanations */
+function placeText(id,st,t){const pr=activeProject(st,t),lv=st.lv[id],q=projOf(st,id),many=(n,w)=>`${n} ${w}${n===1?'':'s'}`,build=done=>!q?done:q.on===false||!(q.wood||q.stone)?'Planned':`Building: ${projTxt(q)}`;
+  switch(id){
+    case'camp':return["The fox's tent",[]];
+    case'cabin':return[st.lv.camp>=2?'Nutley lives here':pr&&pr.place==='camp'?`Building: ${st.prog}/${pr.wood} wood`:'Planned',[]];
+    case'court':return[pr&&pr.place==='court'?`${lv?`Level ${lv} · upgrade`:'Building'}: ${st.prog}/${pr.wood} wood`:lv?`Level ${lv}`:'Not built yet',[]];
+    case'laws':return[many(lawsAt(t).length,'law'),lawsAt(t).map((l,i)=>[`#${i+1}`,l])];
+    case'depot':{const j=t>=LOGI&&haulJob(st,t),up=pr&&pr.place==='depot';return[`${st.stock}/${st.cap} logs · ${many(st.stone,'stone')}`,[...(up?[['Upgrade',`${st.prog}/${pr.wood} wood`]]:[]),['Next load',j?`${many(j.n,j.what)} to the ${NICE[j.place]||j.place}`:'none right now']]]}
+    case'forest':{const f=forestInfo(st,t);return[`${many(f.n.tree,'tree')} · ${many(f.n.sap,'sapling')}`,[['A day',`${Math.round(rates(st).chopH*24)} logs`],['Outlook',f.outlook]]]}
+    case'townwell':return[build('Everyone drinks here'),[]];
+    case'badgerhouse':return[build('The badgers live here'),[]];
+    case'rabbithouse':return[build('The rabbits live here'),[]];
+    case'badgercamp':return[st.lv.badgerhouse>=1?'Empty: they moved into their house':'The badgers live here',[]];
+    case'rabbitcamp':return[st.lv.rabbithouse>=1?'Empty: they moved into their house':'The rabbits live here',[['Carrots',seasonOf(t)==='winter'?'resting under the snow':['just planted','first green tips','growing well','ready to pull'][carrotStage(t)]]]];
+    case'blossom':{const e=evNow(t),n=treeDeco(t);return[e&&e.spot[1]>300&&e.spot[1]<400&&e.spot[0]<270?`Right now: ${e.title.toLowerCase()}`:n>=8?'Decorated':n?'Being decorated':'In full bloom',[]]}
+    case'quarry':return[`Cart: ${st.cart}/${D.stone.cart} stones`,[['A night',`about ${D.stone.perNight} stones`],['So far',`${st.quarried} stones`]]];
+    case'badgerstore':{const W=D.wormBeds;return[`${Math.round(st.mush)} mushrooms · ${Math.round(st.worms)} worms`,[['A night',`about ${D.mushrooms.perNight} mushrooms`],['A day',`${W.beds*W.perBed*W.dailyPct/100} worms, ${W.familyEats} eaten`]]]}
+    case'workshop':{if(q)return[build(''),[]];if(t<JOBS)return['The hand cart is in use',[]];const k=onBench(st),C=D.jobs.crafts,N=D.jobs.craftSteps,n=Math.floor(st.crafts/N);
+      return[`Making: ${k?INV[k].name:C[n%C.length]}`,[['Inventions',['nursery','axe'].map(i=>made(st,i)?`${INV[i].name} ✓`:`${INV[i].name} ${Math.floor((st.inv[i]||0)/INV[i].steps*100)}%`).join(' · ')],['Small things',`${n} made`]]]}
+    case'silo':return[build(`${foodSum(st)}/${siloCap(st)} food`),t<FARM||t<JOBS?[]:[['Cellar',made(st,'cellar')?'finished':`${Math.floor(st.inv.cellar/INV.cellar.steps*100)}%`]]];
+    case'farm':{const F=st.farm,p=F.plots[shown&&shown.plot],by={},n=farmNeed(t,st),f1=v=>Math.round(v*10)/10;for(const x of F.plots)if(x.crop)by[x.crop]=(by[x.crop]||0)+x.g.filter(g=>g>=0).length;let line=many(F.open,'square');
+      if(p&&p.crop){const up=p.g.filter(g=>g>=0),ripe=up.filter(g=>isRipe(p,g)).length;line=`${cap1(CROP[p.crop].name)}: ${p.sow?'being sown':ripe?`${ripe} ready to pick`:`ready in ${fmtH((CROP[p.crop].days-Math.max(0,...up)/864e5)*24)}`}`}
+      return[line,[...(p&&p.crop?[['Squares',F.open]]:[]),['Growing',Object.entries(by).map(([k,v])=>`${CROP[k].name} ×${v}`).join(', ')||'nothing right now'],['Eaten a day',`${f1(n.veg)} vegetables${n.berry?`, ${f1(n.berry)} berries`:''}`]]]}
+  }return['',[]]}
 function cardUpdate(st,t,pt){if(!shown)return;
   if(shown.kind==='place'){const d=D.places.find(x=>x.id===shown.id);frontView(d,st,pt);$('needs').innerHTML='';
-    const pr=activeProject(st,t),lv=st.lv[d.id];const rr=rates(st),fi=forestInfo(st,TT);let status=d.id==='forest'?`${fi.n.tree} grown · ${fi.n.stump} stumps · ${fi.n.sap} saplings`:d.id==='laws'?`${lawsAt(t).length} decision(s)`:d.id==='depot'?`${st.stock}/${st.cap} logs${st.full?' · FULL – chopping stopped':''}`:lv>0?`Level ${lv}`:'Not built yet';
-    if(d.id==='cabin')status=st.lv.camp>=2?'Finished · Nutley lives here':(pr&&pr.place==='camp'?`Under construction: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`:'Planned');
-    if(d.id==='townwell'){const q=projOf(st,'townwell');status=st.lv.townwell>=1?'Finished · everyone drinks here now':q&&q.on?`Under construction: ${projTxt(q)}`:'Voted 3–1! Building starts at night'}
-    if(d.id==='badgerhouse'){const q=projOf(st,'badgerhouse');status=st.lv.badgerhouse>=1?'Finished · the badgers live here':q&&q.on&&(q.wood||q.stone)?`Under construction: ${projTxt(q)}`:`Planned (needs ${q?q.p.stone:40} stone + ${q?q.p.wood:20} wood)`}
-    if(d.id==='badgercamp')status=st.lv.badgerhouse>=1?'The family moved into their house':'Tent · the family sleeps here by day';
-    if(d.id==='rabbitcamp')status=st.lv.rabbithouse>=1?'The family moved into their house':'Tent · the family sleeps here at night';
-    if(d.id==='rabbithouse'){const q=projOf(st,'rabbithouse');status=q?`Under construction: ${projTxt(q)}`:'Finished · the rabbits live here'}
-    if(d.id==='blossom'){const e=evNow(t),n=treeDeco(t);status=e&&e.spot[1]>300&&e.spot[1]<400&&e.spot[0]<270?`Right now: ${e.title.toLowerCase()}`:n>=8?'In full bloom, and decorated':n?'Being decorated':'In full bloom'}
-    if(d.id==='farm'){const n=st.farm.open;status=`${n} square${n===1?'':'s'} dug${n<tilesNeeded(t)?' · digging the next one':''} · ${Math.max(1,Math.round(n/farmMap().seq.length*100))}% of the land`}
-    if(d.id==='badgerstore')status=`${Math.round(st.mush)} mushrooms · ${Math.round(st.worms)} worms`;
-    if(d.id==='workshop'||d.id==='silo'){const q=projOf(st,d.id);status=q?(d.id==='silo'&&st.lv.workshop<1?'Planned: comes after the workshop':`Under construction: ${projTxt(q)}`):d.id==='silo'?`${foodSum(st)}/${siloCap(st)} food in store`:'Finished · the hand cart is in use'}
-    if(d.id==='quarry')status=`${st.quarried} stones quarried so far`;
-    if(pr&&pr.place===d.id&&!['townwell','badgerhouse','workshop','silo','rabbithouse'].includes(d.id))status+=` · Next level: ${st.prog}/${pr.wood} wood (~${fmtH((pr.wood-st.prog)/rr.chopH)})`;
-    const rows=[['Run by',d.runBy],['Status',status]];let sheet='';
-    if(d.id==='forest'){rows.push(['Pace (24h)',`${Math.round(rr.fellH*24)} trees felled · ${Math.round(rr.plantH*24)} planted · ${Math.round(rr.chopH*24)} logs`]);rows.push(['One tree gives',`${D.forest.logsPerTree} logs`]);rows.push(['Next sapling grows',fi.n.sap?(isFinite(fi.next)?`in ${fmtH(fi.next)}`:'waits for spring (no growth in winter)'):'no saplings']);rows.push(['This season',D.seasons[seasonOf(TT)].note]);rows.push(['Saplings need',`${Math.round(D.forest.growHours/(made(st,'nursery')?INV.nursery.growth:1))} h to grow (day and night)`]);rows.push(['Outlook',fi.outlook])}
-    if(d.id==='depot'){rows.push(['Full in',st.full?'already full – chopping stopped':pr&&TT<LOGI?`wood goes to ${pr.place==='camp'&&pr.level===2?'the house':pr.place} first`:fmtH((st.cap-st.stock)/rr.chopH)])}if(d.id==='laws')rows.push(['Decisions',lawsAt(t).map((l,i)=>`#${i+1} ${l}`).join(' · ')]);
-    if(d.id==='depot'&&TT>=LOGI){const j=haulJob(st,TT);rows.push(['Next load',j?`${j.n} ${j.what}${j.n>1?'s':''} to the ${NICE[j.place]||j.place}`:'nothing to deliver right now']);rows.push(['Carried by',`the fox, ${st.lv.workshop>=1?`hand cart (${D.logistics.cart} at a time)`:'on his shoulder until the workshop makes a cart'}`])}
-if(d.id==='silo'){if(t<FARM)rows.push(['Fish',st.fish],['Mushrooms',st.siloMush],['Acorns',st.acorns]);else{rows.shift();sheet=foodSheet(st);if(t>=JOBS)rows.push(['Cellar',made(st,'cellar')?'finished: 10 more vegetables, 10 more berries':`Dad Rabbit is digging: ${st.inv.cellar}/${INV.cellar.steps}`],['Soup',cooking(st,st.c)?'on the fire: vegetables last 10% longer':made(st,'basket')?'the pot is cold today':'after the baskets'])}}if(d.id==='workshop'){rows.push(['Makes',st.lv.workshop>=1?'the hand cart: 5 logs or stones in one trip':'first plan: a hand cart']);
-      if(t>=JOBS&&st.lv.workshop>=1){const C=D.jobs.crafts,N=D.jobs.craftSteps,n=Math.floor(st.crafts/N);const k=onBench(st);rows.push(['Inventions',['nursery','axe'].map(i=>made(st,i)?`${INV[i].name} ✓`:st.inv[i]?`${INV[i].name} ${Math.floor(st.inv[i]/INV[i].steps*100)}%`:INV[i].afterLogs&&st.logs<INV[i].afterLogs?`${INV[i].name} (after ${INV[i].afterLogs} logs, ${st.logs} so far)`:`${INV[i].name} (next)`).join(' · ')],['On the bench',k?`the ${INV[k].name} (${st.inv[k]}/${INV[k].steps})`:`a ${C[n%C.length]} (${st.crafts%N}/${N})`],['Small things made',n?C.map((k,i)=>[k,Math.floor((n+C.length-1-i)/C.length)]).filter(x=>x[1]).map(x=>`${x[1]} ${x[0]}${x[1]>1?'s':''}`).join(', '):'nothing yet'])}};
-    if(d.id==='depot')rows.push(['Stone',`${st.stone} in the depot · ${st.quarried} delivered by Dad Badger`]);
-    if(d.id==='quarry'){rows.push(['Cart',`${st.cart}/${D.stone.cart} stones (goes to the depot when full)`]);rows.push(['Pace',`about ${D.stone.perNight} stones a night`])}
-    if(d.id==='badgercamp'){rows.push(['Family',present(t).filter(c=>c.family==='badger').map(c=>c.name).join(', ')]);rows.push(['Hours','Badgers sleep by day and work at night'])}
-    if(d.id==='farm'&&t>=JOBS)rows.push(['Compost',`${fedNow(st,st.c)?'spread today: grows 5% faster':'none on the fields today'} · ${Math.floor(st.compost)} load${Math.floor(st.compost)===1?'':'s'} waiting at the worm beds`],['Baskets',made(st,'basket')?'4 plants in one go':`Mom Rabbit is weaving: ${st.inv.basket}/${INV.basket.steps}`]);
-    if(d.id==='forest'&&t>=JOBS)rows.push(['Tools',[made(st,'nursery')?'nursery: saplings grow 25% faster':'',made(st,'axe')?'sharp axe: 1 log in 10 is a bonus':''].filter(Boolean).join(' · ')||'the workshop is working on it']);
-    if(d.id==='badgerstore'&&t>=JOBS)rows.push(['Compost',`about ${INV.compost.perDay} loads a day from the worm beds, for the farm`]);
-    if(d.id==='rabbitcamp'){rows.push(['Family',present(t).filter(c=>c.family==='rabbit').map(c=>c.name).join(', ')]);rows.push(['Carrots',seasonOf(t)==='winter'?'resting under the snow':['just planted','first green tips','growing well','ready to pull'][carrotStage(t)]])}
-    if(d.id==='farm'){const F=st.farm,n=farmNeed(t,st),f1=v=>Math.round(v*10)/10;const many=F.plots.length>6;if(many){const by={};for(const q of F.plots)if(q.crop)by[q.crop]=(by[q.crop]||0)+q.g.filter(g=>g>=0).length;rows.push(['Growing',Object.entries(by).map(([k,v])=>`${CROP[k].name} ×${v}`).join(', ')||'nothing right now'])}
-      F.plots.forEach((q,i)=>{if(many&&i!==shown.plot)return;const nm=q.crop&&cap1(CROP[q.crop].name),up=q.g.filter(g=>g>=0),ripe=q.crop?up.filter(g=>isRipe(q,g)).length:0,d1=q.crop&&CROP[q.crop].days-Math.max(0,...up)/864e5;rows.push([`Patch ${i+1}`+(i===shown.plot&&!many?' ◂':''),q.crop?`${nm} ×${up.length}: `+(q.sow?'being sown':ripe?`${ripe} ready to pick!`:`ready in ${fmtH(d1*24)}`):q.n<D.farm.patchStart?`${q.n} squares dug so far`:chooseCrop(st,t,q)?'waiting to be sown':'resting under clover, there is enough food'])});
-      rows.push(['In store',`${Math.round(F.veg)} vegetables · ${Math.round(F.berry)} ${Math.round(F.berry)===1?'berry':'berries'}`],['Town eats',`${f1(n.veg)} vegetables${n.berry?` and ${f1(n.berry)} berries`:''} a day`],['One square',`1 portion each harvest, raspberries ${CROP.raspberry.yield}`],['Squares needed',`${tilesNeeded(t)} for ${present(t).length} residents. New neighbours mean new squares`])}
-    if(d.id==='badgerstore'){const W=D.wormBeds;rows.push(['Mushrooms',`${Math.round(st.mush)}/${D.mushrooms.chestCap} · about ${D.mushrooms.perNight} picked a night`]);rows.push(['Worm beds',`${W.beds} beds, ${Math.round(st.worms)}/${W.beds*W.perBed} worms · +${W.beds*W.perBed*W.dailyPct/100}/day, the family eats ${W.familyEats}/day`])}
-    $('cdl').innerHTML=rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('');$('sheet').innerHTML=sheet;pop(!!sheet)}
+    const [line,rows]=placeText(d.id,st,t),open=!$('cinfo').hidden,sheet=open&&d.id==='silo'&&t>=FARM?foodSheet(st):'';
+    $('cp').textContent=line;$('cdl').innerHTML=open?rows.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join(''):'';$('sheet').innerHTML=sheet;pop(!!sheet)}
   else{$('sheet').innerHTML='';pop(false);const d=D.characters.find(x=>x.id===shown.id),w=where(d.id,t,st),n=needs(d.id,t,st,w);
     $('cp').textContent=w.plan==='event'&&evOf(d.id,START+w.c*CYC)?evOf(d.id,START+w.c*CYC).label:w.plan==='deliver'&&w.cargo?(w.cargo[1]?`Taking ${w.cargo[1]} ${w.cargo[0]}${w.cargo[1]>1?'s':''} from the depot to the building site`:'Going back for the next load'):w.cargo&&w.cargo[0]==='fish'&&w.act!=='eat'?'Bringing a fish to the silo':w.plan==='foodhaul'&&w.cargo?(w.cargo[1]?'Taking mushrooms to the silo':'Pulling the empty cart home'):w.idle&&w.act==='walk'?'Wandering around':w.plan==='adventure'&&w.act==='walk'?'On a great adventure':w.act==='eat'&&w.cargo?`Eating ${foodName(w.cargo[0])}`:LABEL[w.act]||w.act;
     const bar=(l,v,c)=>`<div>${l} · ${v}%<div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`;
