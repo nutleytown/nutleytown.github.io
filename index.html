@@ -34,8 +34,8 @@ button{font-family:inherit}
 </style>
 <canvas id="map" aria-label="Town map"></canvas>
 <div id="title" class="pill"><b>Nutley &amp; Co.</b><span>Town map · drag · pinch or scroll to zoom · tap a place or a character</span></div>
+<button id="stockbtn" aria-expanded="false" aria-controls="stock">Town</button>
 <div id="stock" class="pill" aria-live="polite"></div>
-<div id="latest" class="pill"><a id="latestvid" target="_blank" rel="noopener"></a><button id="latestpoll" aria-haspopup="dialog"></button></div>
 
 <style>
 #zoom{position:fixed;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
@@ -74,9 +74,14 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 </style>
 <div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
 <div id="tt" class="pill" style="display:none"><label for="ff">Preview only · fast-forward: <b id="ffl">today</b></label><input id="ff" type="range" min="0" max="60" step="0.25" value="0"></div>
+<div id="menu">
+<div id="latest" class="pill"><a id="latestvid" target="_blank" rel="noopener"></a><button id="latestpoll" aria-haspopup="dialog"></button></div>
 <button id="pollbtn" aria-haspopup="dialog">🗳️ Polls</button>
 <button id="histbtn" aria-expanded="false" aria-controls="hist">History</button>
 <button id="newsbtn" aria-expanded="false" aria-controls="news">News</button>
+<p id="hint">Drag to move · pinch to zoom · tap a place or a character</p>
+</div>
+<button id="menubtn" aria-label="Menu" aria-expanded="false" aria-controls="menu">☰</button>
 <div id="hist" class="pill"></div>
 <div id="histbar" class="pill" aria-live="polite"></div>
 <div id="news" class="pill" aria-live="polite"></div>
@@ -106,6 +111,26 @@ button:focus-visible,#ff:focus-visible{outline:3px solid var(--gold);outline-off
 #follow{position:fixed;top:12px;left:50%;transform:translateX(-50%);display:none;font-size:14px}#follow.on{display:block}
 @media(max-width:560px){#follow{top:auto;bottom:66px}}
 @media(max-width:560px){#card{bottom:66px}}
+</style>
+<style>
+/* phones: the map stays clear; everything written waits behind the date button and the menu button (same query as PHONE below) */
+#menu{display:contents}#hint,#menubtn,#stockbtn{display:none}
+@media (max-width:560px),(max-height:480px){
+  #title{top:10px;left:10px;right:auto;height:44px;padding:0 12px;display:flex;align-items:center}#title span{display:none}
+  #stockbtn,#menubtn{display:block;position:fixed;right:10px;height:44px;border-radius:10px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font-weight:700;font-size:15px;box-shadow:0 3px 0 #0006;cursor:pointer}
+  #stockbtn{top:10px;padding:0 12px}#menubtn{bottom:12px;width:48px;font-size:22px;z-index:6}
+  #stock{display:none;top:62px;right:10px;z-index:6}#stock.on{display:grid}
+  #zoom{left:10px;flex-direction:row}
+  #menu{display:none;position:fixed;right:10px;bottom:66px;z-index:6;width:min(260px,calc(100% - 20px));padding:6px;gap:6px;background:var(--panel);border:2px solid var(--edge);border-radius:12px;box-shadow:0 3px 0 #0006}#menu.on{display:grid}
+  #menu #latest,#menu>button{position:relative;inset:auto;width:100%;height:auto;margin:0;padding:0 12px;border:2px solid var(--edge);border-radius:8px;background:#3a2418;box-shadow:none;font-size:15px;text-align:left}
+  #menu>button{height:44px}#menu #latest{display:block}#latest a{min-height:44px}#latestpoll{display:none!important}
+  #hint{display:block;margin:2px 6px 4px;font-size:13px;color:var(--dim)}
+  #menu:has(#pollbtn.new)+#menubtn::after{content:'';position:absolute;top:-5px;right:-5px;width:12px;height:12px;border-radius:50%;background:#e8604f;border:2px solid var(--panel)}
+  #news,#hist{right:10px;bottom:66px;z-index:6;max-height:calc(100% - 140px);overflow:auto}
+  #histbar{top:62px;bottom:auto;width:max-content;max-width:calc(100% - 20px)}
+  #card{bottom:66px;max-height:calc(100% - 130px);overflow:auto}#follow{top:auto;bottom:66px}
+  #card .x{position:sticky;top:0;right:auto;float:right;margin:-4px -6px 4px 8px}#card h2{margin-right:0}
+}
 </style>
 <div id="sheetbg"></div>
 <div id="card" class="pill" role="dialog" aria-live="polite">
@@ -1045,15 +1070,16 @@ function slotTrees(g,st,t,P){const c=Math.floor((t-START)/CYC),fx=where('fox',t,
     else if(tr.s==='sap'){const f=Math.max(0,(tr.g||0)/GROW);if(f<0.5){R(g,x,y,1,3,'#4a8a3a');R(g,x-1,y,3,1,'#5aa35c')}else drawTree(g,x,y,3+Math.round(f*3),P)}
     else{E(g,x,y,3,2,'#8a5a2a');E(g,x,y,1,1,'#d8b07a')}})}
 function levelTag(g,x,y,s,col){const w=tw(s)+4;R(g,x-w/2,y,w,7,'#2a1a14e6');text(g,s,x-w/2+2,y+1,col||'#f2c14e')}
-function tags(g,st,t){const pr=activeProject(st,t);
+/* phones: only the tapped place shows its numbers */
+function tags(g,st,t){const sel=pinned||hot,tag=(id,...a)=>{if(!PHONE.matches||sel&&sel.id===id)levelTag(g,...a)};const pr=activeProject(st,t);
   const at={court:[304,CLASSIC?120:117],depot:[238,CLASSIC?150:146],camp:[240,206],cabin:[342,CLASSIC?203:199],sign:[196,312],well:[383,234]};
   for(const id of ['townwell','badgerhouse']){const q=projOf(st,id),xy=id==='townwell'?[NB.well[0],NB.well[1]-20]:[NB.house[0],NB.house[1]-24];
-    if(q&&q.on&&(id==='townwell'||q.wood||q.stone))levelTag(g,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
-  if(t>=LOGI)for(const id of ['workshop','silo','rabbithouse']){const q=projOf(st,id),[x,y]=SP[id],yy=y-(q?20:id==='silo'?52:38);if(q){if(q.wood||q.stone)levelTag(g,x,yy,`W${q.wood}/${q.p.wood}`+(q.p.stone?` S${q.stone}/${q.p.stone}`:''),'#f7e6bb')}else if(id==='silo')levelTag(g,x,yy,`${foodSum(st)}/${siloCap(st)}`)}
-  if(ARR[0]&&t>=ARR[0].t)levelTag(g,NB.store[0],NB.store[1]-25,`STORE ${Math.round(st.mush)}/${D.mushrooms.chestCap}`);
+    if(q&&q.on&&(id==='townwell'||q.wood||q.stone))tag(id,xy[0],xy[1],`W${q.wood}/${q.p.wood} S${q.stone}/${q.p.stone}`,'#f7e6bb')}
+  if(t>=LOGI)for(const id of ['workshop','silo','rabbithouse']){const q=projOf(st,id),[x,y]=SP[id],yy=y-(q?20:id==='silo'?52:38);if(q){if(q.wood||q.stone)tag(id,x,yy,`W${q.wood}/${q.p.wood}`+(q.p.stone?` S${q.stone}/${q.p.stone}`:''),'#f7e6bb')}else if(id==='silo')tag(id,x,yy,`${foodSum(st)}/${siloCap(st)}`)}
+  if(ARR[0]&&t>=ARR[0].t)tag('badgerstore',NB.store[0],NB.store[1]-25,`STORE ${Math.round(st.mush)}/${D.mushrooms.chestCap}`);
   for(const p of D.places){if(!at[p.id])continue;const lv=st.lv[p.id];let s=lv>0?`LV${lv}`:'LV0';
     if(pr&&pr.place===p.id)s+=` > ${pr.level}: ${st.prog}/${pr.wood}`;if(p.id==='depot')s=`LV${lv} ${st.stock}/${st.cap}`+(st.quarried?` STONE ${st.stone}`:'');
-    const cabB=pr&&pr.place==='camp';if(p.id==='cabin')s=st.lv.camp>=2?'HOME':(cabB?`HOUSE ${st.prog}/${pr.wood}`:'');if(p.id==='camp'&&(lv>=2||cabB))continue;if(p.id==='sign'||p.id==='well'||(p.id==='cabin'&&!s))continue;levelTag(g,at[p.id][0],at[p.id][1],s,(pr&&pr.place===p.id)||(p.id==='cabin'&&cabB)?'#f7e6bb':'#f2c14e')}}
+    const cabB=pr&&pr.place==='camp';if(p.id==='cabin')s=st.lv.camp>=2?'HOME':(cabB?`HOUSE ${st.prog}/${pr.wood}`:'');if(p.id==='camp'&&(lv>=2||cabB))continue;if(p.id==='sign'||p.id==='well'||(p.id==='cabin'&&!s))continue;tag(p.id,at[p.id][0],at[p.id][1],s,(pr&&pr.place===p.id)||(p.id==='cabin'&&cabB)?'#f7e6bb':'#f2c14e')}}
 function lionCameo(g,t){const P=1200e3,w=t%P;if(w>50e3)return;const f=w/50e3;
   // walks in from the woods, stops to look at the town, turns round and goes back
   let x,dir,mv;if(f<0.4){x=30+(f/0.4)*110;dir=1;mv=1}else if(f<0.62){x=140;dir=f<0.58?1:-1;mv=0}else{x=140-((f-0.62)/0.38)*110;dir=-1;mv=1}
@@ -1115,6 +1141,18 @@ function clouds(g,t){g.globalAlpha=.85;for(let i=0;i<12;i++){const sp=4+hash(i,4
 function snow(g,t){for(let i=0;i<180;i++){const x=(hash(i,50)*W+Math.sin(t/900+i)*4)%W,y=(hash(i,51)*(H+NY)+t/40*(.5+hash(i,52)))%(H+NY)-NY;R(g,x,y,1,1,'#ffffff')}
   if(cam.y+innerHeight/cam.z>H)for(let i=0;i<130;i++)R(g,(hash(i,53)*SOUTH.w+Math.sin(t/900+i)*4)%SOUTH.w,H+(hash(i,54)*SOUTH.h+t/40*(.5+hash(i,55)))%SOUTH.h,1,1,'#ffffff')}
 
+/* ---------- phones: one panel at a time, closed by a tap on the map ---------- */
+const PHONE=matchMedia('(max-width:560px),(max-height:480px)');
+const PANELS={menu:'menubtn',stock:'stockbtn',news:'newsbtn',hist:'histbtn'},panelOpen=()=>Object.keys(PANELS).find(id=>$(id).classList.contains('on'));
+function closePanels(){const was=panelOpen();for(const id in PANELS){$(id).classList.remove('on');$(PANELS[id]).setAttribute('aria-expanded',false)}histOpen=newsOpen=false;menuIcon();return!!was}
+function menuIcon(){const o=panelOpen(),x=o&&o!=='stock';$('menubtn').textContent=x?'✕':'☰';$('menubtn').setAttribute('aria-label',x?'Close':'Menu')}
+function openPanel(id){closePanels();$(id).classList.add('on');$(PANELS[id]).setAttribute('aria-expanded',true);menuIcon()}
+$('menubtn').onclick=()=>{const o=panelOpen();if(o&&o!=='stock')closePanels();else openPanel('menu')};
+$('stockbtn').onclick=()=>panelOpen()==='stock'?closePanels():openPanel('stock');
+$('menu').addEventListener('click',e=>{if(PHONE.matches&&e.target.closest('#pollbtn,#latestvid'))closePanels()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PHONE.matches)closePanels()});
+PHONE.addEventListener('change',closePanels);
+
 /* ---------- camera ---------- */
 let cam={x:0,y:0,z:2},dpr=1;
 function fit(){const vw=innerWidth,vh=innerHeight;cam.z=Math.max(1,Math.min(vw/(vw<600?250:470),vh/330));cam.x=REVEAL.x-vw/2/cam.z;{const e=evNow(nowT()),k=e&&e.spot[1]>300&&e.spot[1]<400;cam.y=REVEAL.y+(k?28:0)-vh/2/cam.z;if(k&&vw<600)cam.x=e.spot[0]+10-vw/2/cam.z}clampCam()}
@@ -1140,7 +1178,7 @@ function pick(sx,sy){const [x,y]=toWorld(sx,sy);
   for(const id of Object.keys(pos)){const p=pos[id];if(p&&p.x>0&&Math.hypot(p.x-x,p.y-y)<(CH[id].look==='kid'?6:9))return{kind:'char',id}}
   const st=stateAt(nowT()),fn=farmMap().tileAt(Math.floor((x-FX)/FT),Math.floor((y-FY0)/FT));if(nowT()>=FARM&&fn>=0&&fn<st.farm.open)return{kind:'place',id:'farm',plot:farmMap().seq[fn].k};const p=D.places.find(p=>p.id!=='farm'&&placeOn(p,nowT())&&(!p.needs||st.lv[p.needs]>=(p.needsLv||1))&&x>=p.box[0]&&x<=p.box[0]+p.box[2]&&y>=p.box[1]&&y<=p.box[1]+p.box[3]);return p?{kind:'place',id:p.id}:null}
 function hover(sx,sy){if(planMode){const [x,y]=toWorld(sx,sy),cx=Math.floor(x/G),cy=Math.floor(y/G);$('cell').textContent=`Plan mode · cell ${cx},${cy} · ${cellInfo(cx,cy)}`}const p=pick(sx,sy);hot=p;cv.style.cursor=p?'pointer':'';if(!pinned)show(p)}
-function tap(sx,sy){const p=pick(sx,sy);pinned=p;hot=p;show(p);if(p&&p.kind==='char')startFollow(p.id);else if(p)stopFollow()}
+function tap(sx,sy){if(PHONE.matches&&closePanels())return;const p=pick(sx,sy);pinned=p;hot=p;show(p);if(p&&p.kind==='char')startFollow(p.id);else if(p)stopFollow()}
 let follow=null;function startFollow(id){follow=id;cam.z=Math.max(cam.z,4);$('follow').textContent=`Following ${CH[id].name} · drag the map to stop`;$('follow').classList.add('on')}
 function stopFollow(){follow=null;$('follow').classList.remove('on')}
 $('cx').onclick=()=>{pinned=null;hot=null;show(null)};
@@ -1232,10 +1270,10 @@ let TT=0;function frontView(p,st,t){if(!CLASSIC)return frontHD(p,st,t);const g=f
 function goLive(){view=null;$('histbar').classList.remove('on');sim={c:-1};if(location.hash.startsWith('#ep-'))history.replaceState(null,'',location.pathname+location.search)}
 function showEp(ep){view={kind:'hist',t:Date.parse(ep.date),at:Date.now()};sim={c:-1};$('histbar').innerHTML=`<span>🕰️ ${esc(ep.title)} · <b id="hbd"></b></span><button id="hlive">Back to live</button>`;$('histbar').classList.add('on');$('hlive').onclick=goLive}
 function lapse(){view={kind:'lapse',at:Date.now(),ms:60000,end:Date.now()+offsetDays*864e5};sim={c:-1};$('histbar').innerHTML=`<span>⏩ Timelapse · <b id="hbd"></b></span><button id="hlive">Stop</button>`;$('histbar').classList.add('on');$('hlive').onclick=goLive}
-let histOpen=false;$('histbtn').onclick=()=>{histOpen=!histOpen;$('hist').classList.toggle('on',histOpen);$('histbtn').setAttribute('aria-expanded',histOpen);
+let histOpen=false;$('histbtn').onclick=()=>{if(PHONE.matches)openPanel('hist');histOpen=!histOpen;$('hist').classList.toggle('on',histOpen);$('histbtn').setAttribute('aria-expanded',histOpen);
   if(histOpen)$('hist').innerHTML='<b>Look back in time</b>'+D.episodes.filter(e=>Date.now()>=Date.parse(e.date)).map(e=>`<button data-ep="${esc(e.id)}">${esc(e.title)} · ${esc(dateOf(Date.parse(e.date)))}</button>`).join('')+'<button data-ep="__lapse">⏩ Timelapse: founding → today (60 s)</button>'};
-$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;histOpen=false;$('hist').classList.remove('on');if(b.dataset.ep==='__lapse')return lapse();const ep=D.episodes.find(x=>x.id===b.dataset.ep);if(ep){showEp(ep);history.replaceState(null,'','#ep-'+ep.id)}});
-let newsOpen=false;$('newsbtn').onclick=()=>{newsOpen=!newsOpen;$('news').classList.toggle('on',newsOpen);$('newsbtn').setAttribute('aria-expanded',newsOpen)};
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;histOpen=false;$('hist').classList.remove('on');menuIcon();if(b.dataset.ep==='__lapse')return lapse();const ep=D.episodes.find(x=>x.id===b.dataset.ep);if(ep){showEp(ep);history.replaceState(null,'','#ep-'+ep.id)}});
+let newsOpen=false;$('newsbtn').onclick=()=>{if(PHONE.matches)openPanel('news');newsOpen=!newsOpen;$('news').classList.toggle('on',newsOpen);$('newsbtn').setAttribute('aria-expanded',newsOpen)};
 const clock=t=>{const h=townHour(t+1);return`${String(Math.floor(h)).padStart(2,'0')}:${String(Math.floor(h%1*60)).padStart(2,'0')}`};
 /* what is on right now, or what comes next within a day (town time) */
 const evLine=t=>{const e=evNow(t),n=!e&&EVS.filter(x=>x.f>t&&x.f-t<864e5).sort((a,b)=>a.f-b.f)[0],nm=x=>x.title.toLowerCase().replace(/(^| )[a-z]/g,c=>c.toUpperCase());return e?`Now: ${nm(e)}, until ${clock(e.t)} town time`:n?`Next: ${nm(n)}, ${dayOf(n.f+(TZ*36e5))===dayOf(t+TZ*36e5)||n.f-t<6*36e5?'':'tomorrow '}${clock(n.f)} town time`:''};
@@ -2096,7 +2134,7 @@ function frame(){
   if(sel&&sel.kind==='char'){const p=pos[sel.id];const up=CLASSIC?12:sel.id==='fox'?18:sel.id==='nutley'?16:11;poly(ctx,[[p.x-3,p.y-up-4],[p.x+3,p.y-up-4],[p.x,p.y-up]],'#f2c14e')}
   cardUpdate(st,t,pt);newsUpdate(st);if(view&&$('hbd'))$('hbd').textContent=dateOf(t)+' '+String(Math.floor(townHour(t))).padStart(2,'0')+':00';
   const pr=activeProject(st,t);
-  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span>${st.lv.silo>=1?`<i>Food</i><span>${foodSum(st)}/${siloCap(st)}</span>`:t>=FARM?`<i>Food</i><span>${foodSum(st)}</span>`:`<i>Acorns</i><span>${st.acorns}</span>`}<i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place==="rabbithouse"?"rabbit house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock)$('stock').innerHTML=lastStock=stockH;
+  const stockH=`<i>Date</i><span>${dateOf(t)}</span><i>Pop.</i><span>${present(t).length}</span><i>Wood</i><span>${st.stock}/${st.cap}${st.full?' FULL':''}</span><i>Stone</i><span>${st.stone}</span>${st.lv.silo>=1?`<i>Food</i><span>${foodSum(st)}/${siloCap(st)}</span>`:t>=FARM?`<i>Food</i><span>${foodSum(st)}</span>`:`<i>Acorns</i><span>${st.acorns}</span>`}<i>Building</i><span>${pr?`${pr.place==="camp"&&pr.level===2?"house":pr.place==="townwell"?"well":pr.place==="badgerhouse"?"badger house":pr.place==="rabbithouse"?"rabbit house":pr.place} ${st.prog}/${pr.wood}${pr.stone?` · ${st.stoneIn[st.pi]}/${pr.stone} stone`:''}`:'—'}</span>`;if(stockH!==lastStock){$('stock').innerHTML=lastStock=stockH;$('stockbtn').textContent=dateOf(t).split(' · ')[0]+' ▾'}
   requestAnimationFrame(frame);
 }
 addEventListener('resize',resize);resize();fit();routeHash();requestAnimationFrame(frame);
